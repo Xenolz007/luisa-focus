@@ -1,0 +1,358 @@
+// Luisa Focus – reine Logik (ohne DOM). Wird von der App und von den Node-Tests genutzt.
+
+export const DURATIONS = [15, 25, 30, 45, 60, 90, 120, 180];
+
+export const DEFAULT_CATEGORIES = [
+  'Pädagogik', 'Didaktik', 'Bildungswissenschaften', 'Psychologie', 'Unterrichtsvorbereitung',
+  'Hausarbeiten', 'Prüfungsvorbereitung', 'Praktikum', 'Vorlesungen',
+];
+
+export const MESSAGES = [
+  'Luisa, die Reels laufen dir nicht weg. Dein Traum wartet auf dich.',
+  'Kleine Schritte machen große Lehrerinnen.',
+  'Dein zukünftiges Ich wird dir dafür danken.',
+  'Noch ein bisschen Fokus, Luisa. Du schaffst das!',
+  'Deine zukünftigen Schülerinnen und Schüler können sich auf dich freuen.',
+  'Instagram kann warten. Deine Ziele nicht.',
+  'Du musst nicht perfekt sein. Nur dranbleiben.',
+  'Heute Studentin, morgen Lieblingslehrerin.',
+  'Ein ruhiger Moment für dich und deine Gedanken.',
+  'Jede Minute, die du lernst, ist ein Geschenk an dein späteres Ich.',
+  'Du bist klüger, als du manchmal denkst.',
+  'Atme tief durch – du bist genau da, wo du sein sollst.',
+  'Ein Kind wird sich eines Tages an dich erinnern. Lern für dieses Kind.',
+  'Fokus ist ein Muskel. Heute trainierst du ihn.',
+  'Du machst das wirklich gut, Luisa.',
+  'Erst die Zeit für dich, dann der Rest der Welt.',
+  'Die besten Lehrerinnen haben auch mal angefangen. So wie du jetzt.',
+  'Ein Kapitel nach dem anderen.',
+  'Es muss nicht heute alles fertig werden. Nur der nächste Schritt.',
+  'Du lernst nicht für eine Note, sondern für Menschen, die dich brauchen werden.',
+  'Dein Tee wartet, dein Wissen wächst.',
+  'Mach es dir gemütlich und bleib bei der Sache.',
+  'Stell dir vor, wie stolz du in einem Jahr zurückblickst.',
+  'Ablenkung ist nur ein Gedanke – der Fokus ist deine Entscheidung.',
+  'Du hast schon so viel geschafft. Weiter geht’s, sanft und stetig.',
+  'Dein Garten wächst mit jeder Minute.',
+  'Konzentration ist eine Form von Selbstfürsorge.',
+  'Das Handy kann kurz warten. Du bist wichtiger.',
+  'Schritt für Schritt wird aus einem Traum ein Beruf.',
+  'Gute Lehrerinnen sind neugierig. Bleib neugierig!',
+  'Du darfst stolz auf dich sein – gerade jetzt.',
+  'Nur dieses eine Thema, dann gönnst du dir eine Pause.',
+  'Ruhe im Kopf, Klarheit im Plan.',
+  'Du bist auf dem richtigen Weg, Luisa.',
+  'Lernen darf auch schön sein.',
+  'Was du heute verstehst, erklärst du morgen mit Leichtigkeit.',
+  'Eine Klasse voller Kinder wartet auf deine Geduld und dein Wissen.',
+  'Bleib dran – die Pause hast du dir gleich verdient.',
+  'Dein Fokus ist dein Superpower.',
+  'Du bist nicht allein auf diesem Weg. Aber der Weg ist deiner.',
+  'Heute ein bisschen mehr als gestern – das reicht völlig.',
+  'Mit jedem Absatz wirst du sicherer.',
+  'Dein Traum vom Klassenzimmer fängt genau hier an.',
+];
+
+export const GREETING_SUBTITLES = [
+  'Bereit, deinem Traum ein Stück näherzukommen?',
+  'Schön, dass du da bist. Was packen wir heute an?',
+  'Ein ruhiger Moment für dich – magst du starten?',
+];
+
+export function greeting(date = new Date(), name = 'Luisa') {
+  const h = date.getHours();
+  let g;
+  if (h >= 5 && h < 11) g = 'Guten Morgen';
+  else if (h >= 11 && h < 17) g = 'Hallo';
+  else if (h >= 17 && h < 22) g = 'Guten Abend';
+  else g = 'Gute Nacht';
+  return `${g}, ${name} ♡`;
+}
+
+export function messageAt(index) {
+  const n = MESSAGES.length;
+  return MESSAGES[((index % n) + n) % n];
+}
+
+// ---------- Zeit-Helfer ----------
+export function dayKey(ts) {
+  const d = new Date(ts);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+export function startOfDay(ts) {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+export function startOfWeek(ts) { // Montag
+  const d = new Date(startOfDay(ts));
+  const wd = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - wd);
+  return d.getTime();
+}
+
+export function startOfMonth(ts) {
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+}
+
+export function formatClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(s).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+export function formatDuration(minutes) {
+  const m = Math.round(minutes);
+  if (m < 60) return `${m} Min.`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h} Std. ${r} Min.` : `${h} Std.`;
+}
+
+// ---------- Sessions ----------
+// Eine Session: { id, start, plannedMin, actualMin, completed, category, strict, pomodoro, endedAt }
+export function createRun({ now, plannedMin, category, strict = false, pomodoro = null, allowLearningVideos = false }) {
+  return {
+    id: `s${now}`,
+    start: now,
+    endAt: now + plannedMin * 60000,
+    plannedMin,
+    category: category || null,
+    strict,
+    pomodoro, // { focusMin, breakMin } oder null
+    allowLearningVideos,
+  };
+}
+
+export function runRemaining(run, now) {
+  return Math.max(0, run.endAt - now);
+}
+
+export function runProgress(run, now) {
+  const total = run.endAt - run.start;
+  return Math.min(1, Math.max(0, (now - run.start) / total));
+}
+
+// Pomodoro-Phase: Fokus/Pause im Wechsel innerhalb der Gesamtdauer.
+export function pomodoroPhase(run, now) {
+  if (!run.pomodoro) return null;
+  const f = run.pomodoro.focusMin * 60000;
+  const b = run.pomodoro.breakMin * 60000;
+  const cycle = f + b;
+  const elapsed = Math.min(now, run.endAt) - run.start;
+  const inCycle = elapsed % cycle;
+  const cycleIndex = Math.floor(elapsed / cycle);
+  if (inCycle < f) return { phase: 'focus', cycleIndex, remainingMs: f - inCycle };
+  return { phase: 'break', cycleIndex, remainingMs: cycle - inCycle };
+}
+
+// Beendet einen Lauf. Vorzeitiges Beenden wird NIE bestraft: tatsächliche Minuten zählen.
+export function finishRun(run, now) {
+  const end = Math.min(now, run.endAt);
+  let ms = Math.max(0, end - run.start);
+  if (run.pomodoro) {
+    // Pausenzeit zählt nicht als Lernzeit
+    const f = run.pomodoro.focusMin * 60000;
+    const cycle = f + run.pomodoro.breakMin * 60000;
+    const full = Math.floor(ms / cycle);
+    const rest = ms % cycle;
+    ms = full * f + Math.min(rest, f);
+  }
+  const actualMin = Math.round(ms / 60000);
+  return {
+    id: run.id,
+    start: run.start,
+    plannedMin: run.plannedMin,
+    actualMin,
+    completed: now >= run.endAt,
+    category: run.category,
+    strict: run.strict,
+    pomodoro: !!run.pomodoro,
+    endedAt: end,
+  };
+}
+
+// ---------- Auswertung ----------
+export function sumMinutes(sessions, from = -Infinity, to = Infinity) {
+  return sessions.reduce((a, s) => (s.start >= from && s.start < to ? a + s.actualMin : a), 0);
+}
+
+export function totals(sessions, now) {
+  const dayStart = startOfDay(now);
+  return {
+    today: sumMinutes(sessions, dayStart),
+    week: sumMinutes(sessions, startOfWeek(now)),
+    month: sumMinutes(sessions, startOfMonth(now)),
+    total: sumMinutes(sessions),
+    count: sessions.filter((s) => s.completed).length,
+    avg: sessions.length ? Math.round(sessions.reduce((a, s) => a + s.actualMin, 0) / sessions.length) : 0,
+  };
+}
+
+export function byCategory(sessions) {
+  const map = {};
+  for (const s of sessions) {
+    const k = s.category || 'Ohne Kategorie';
+    map[k] = (map[k] || 0) + s.actualMin;
+  }
+  return Object.entries(map).map(([name, minutes]) => ({ name, minutes })).sort((a, b) => b.minutes - a.minutes);
+}
+
+export function lastDays(sessions, now, n = 7) {
+  const out = [];
+  const base = startOfDay(now);
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(d.getDate() - i);
+    const from = d.getTime();
+    const to = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+    out.push({ key: dayKey(from), ts: from, minutes: sumMinutes(sessions, from, to) });
+  }
+  return out;
+}
+
+// Lernserie: aufeinanderfolgende Tage mit Lernzeit. Heute noch ohne Lernzeit unterbricht die Serie nicht.
+export function streak(sessions, now) {
+  const days = new Set(sessions.filter((s) => s.actualMin > 0).map((s) => dayKey(s.start)));
+  let count = 0;
+  const d = new Date(startOfDay(now));
+  if (!days.has(dayKey(d.getTime()))) d.setDate(d.getDate() - 1);
+  while (days.has(dayKey(d.getTime()))) {
+    count++;
+    d.setDate(d.getDate() - 1);
+  }
+  return count;
+}
+
+export function bests(sessions) {
+  if (!sessions.length) return { longest: 0, bestDay: { key: null, minutes: 0 } };
+  const perDay = {};
+  for (const s of sessions) perDay[dayKey(s.start)] = (perDay[dayKey(s.start)] || 0) + s.actualMin;
+  let best = { key: null, minutes: 0 };
+  for (const [key, minutes] of Object.entries(perDay)) if (minutes > best.minutes) best = { key, minutes };
+  return { longest: Math.max(...sessions.map((s) => s.actualMin)), bestDay: best };
+}
+
+// ---------- Garten ----------
+export const GARDEN_STEP_MIN = 20; // alle 20 Minuten Lernzeit wächst etwas Neues
+export const PLANTS = ['🌱', '🌷', '🌿', '🌼', '🌸', '🍀', '🌻', '🪴', '🌺', '🌳', '🪻', '🌹', '🍄', '🌾', '🦋', '🌲'];
+
+export function gardenPlants(totalMinutes) {
+  const n = Math.floor(totalMinutes / GARDEN_STEP_MIN);
+  return Array.from({ length: n }, (_, i) => PLANTS[i % PLANTS.length]);
+}
+
+export function gardenNext(totalMinutes) {
+  const into = totalMinutes % GARDEN_STEP_MIN;
+  return { minutesLeft: GARDEN_STEP_MIN - into, progress: into / GARDEN_STEP_MIN };
+}
+
+// ---------- Erfolge ----------
+export const ACHIEVEMENTS = [
+  { id: 'first', title: 'Der erste Schritt', text: 'Erste abgeschlossene Lernsession', test: (c) => c.completedCount >= 1 },
+  { id: 'ten', title: 'Kleine Schritte, große Ziele', text: '10 abgeschlossene Sessions', test: (c) => c.completedCount >= 10 },
+  { id: 'five_h', title: 'Fokus-Queen', text: '5 Stunden konzentriert gelernt', test: (c) => c.totalMin >= 300 },
+  { id: 'twentyfive_h', title: 'Zukünftige Lieblingslehrerin', text: '25 Stunden gelernt', test: (c) => c.totalMin >= 1500 },
+  { id: 'fifty_h', title: 'Bibliotheksprofi', text: '50 Stunden gelernt', test: (c) => c.totalMin >= 3000 },
+  { id: 'hundred_h', title: 'Wissensgärtnerin', text: '100 Stunden gelernt', test: (c) => c.totalMin >= 6000 },
+  { id: 'break', title: 'Zeit für dich', text: 'Eine Lernpause bewusst eingehalten', test: (c) => c.breaksTaken >= 1 },
+  { id: 'streak3', title: 'Dranbleiberin', text: '3 Tage in Folge gelernt', test: (c) => c.bestStreak >= 3 },
+  { id: 'streak7', title: 'Wochenheldin', text: '7 Tage in Folge gelernt', test: (c) => c.bestStreak >= 7 },
+  { id: 'long', title: 'Tiefes Eintauchen', text: 'Eine Session von mindestens 90 Minuten abgeschlossen', test: (c) => c.longestCompleted >= 90 },
+  { id: 'garden10', title: 'Grüner Daumen', text: '10 Pflanzen im Lerngarten', test: (c) => Math.floor(c.totalMin / GARDEN_STEP_MIN) >= 10 },
+  { id: 'cats3', title: 'Vielseitig interessiert', text: 'In 3 verschiedenen Kategorien gelernt', test: (c) => c.categories >= 3 },
+  { id: 'goal', title: 'Ziel erreicht', text: 'Ein Tagesziel erreicht', test: (c) => c.goalReached },
+  { id: 'todo', title: 'Aufgabe erledigt', text: 'Fünf Aufgaben abgehakt', test: (c) => c.tasksDone >= 5 },
+  { id: 'early', title: 'Frühstarterin', text: 'Vor 8 Uhr eine Session gestartet', test: (c) => c.early },
+  { id: 'night', title: 'Nachteule', text: 'Nach 21 Uhr eine Session abgeschlossen', test: (c) => c.late },
+];
+
+export function achievementContext(state, now = Date.now()) {
+  const sessions = state.sessions;
+  const completed = sessions.filter((s) => s.completed);
+  const perDay = {};
+  for (const s of sessions) perDay[dayKey(s.start)] = (perDay[dayKey(s.start)] || 0) + s.actualMin;
+  // bester Streak aller Zeiten
+  const keys = Object.keys(perDay).filter((k) => perDay[k] > 0).sort();
+  let best = 0, cur = 0, prev = null;
+  for (const k of keys) {
+    const [y, m, d] = k.split('-').map(Number);
+    const t = new Date(y, m - 1, d).getTime();
+    if (prev !== null) {
+      const nd = new Date(prev); nd.setDate(nd.getDate() + 1);
+      cur = nd.getTime() === t ? cur + 1 : 1;
+    } else cur = 1;
+    best = Math.max(best, cur);
+    prev = t;
+  }
+  return {
+    completedCount: completed.length,
+    totalMin: sumMinutes(sessions),
+    breaksTaken: state.breaksTaken || 0,
+    bestStreak: best,
+    longestCompleted: completed.reduce((a, s) => Math.max(a, s.plannedMin), 0),
+    categories: new Set(sessions.filter((s) => s.category && s.actualMin > 0).map((s) => s.category)).size,
+    goalReached: Object.values(perDay).some((m) => m >= (state.settings.dailyGoalMin || 120)),
+    tasksDone: state.tasks.filter((t) => t.done).length,
+    early: sessions.some((s) => new Date(s.start).getHours() < 8),
+    late: completed.some((s) => new Date(s.endedAt).getHours() >= 21),
+  };
+}
+
+export function unlockedAchievements(state, now) {
+  const ctx = achievementContext(state, now);
+  return ACHIEVEMENTS.filter((a) => a.test(ctx)).map((a) => a.id);
+}
+
+// ---------- Zustand ----------
+export function defaultState() {
+  return {
+    version: 1,
+    settings: {
+      name: 'Luisa',
+      dailyGoalMin: 120,
+      theme: 'auto',
+      haptics: true,
+      categories: [...DEFAULT_CATEGORIES],
+      pomodoro: { focusMin: 25, breakMin: 5 },
+      lastDuration: 25,
+      lastCategory: null,
+      strictWaitSec: 15,
+      platforms: { instagram: true, tiktok: true, youtube: true, snapchat: true, facebook: false, reddit: false, pinterest: false, x: false, threads: false },
+      allowLearningVideos: false,
+      socialPause: null, // { until: ts, label }
+    },
+    sessions: [],
+    activeRun: null,
+    tasks: [],
+    exams: [],
+    deadlines: [],
+    notes: '',
+    breaksTaken: 0,
+    unlocked: [],
+    messageIndex: 0,
+  };
+}
+
+export function mergeState(saved) {
+  const d = defaultState();
+  if (!saved || typeof saved !== 'object') return d;
+  return {
+    ...d,
+    ...saved,
+    settings: { ...d.settings, ...(saved.settings || {}), platforms: { ...d.settings.platforms, ...((saved.settings || {}).platforms || {}) } },
+  };
+}
+
+export function daysUntil(ts, now) {
+  return Math.ceil((startOfDay(ts) - startOfDay(now)) / 86400000);
+}

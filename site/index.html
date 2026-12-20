@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Für Luisa ♡ – Luisa Focus</title>
+<meta name="description" content="Ein kleines Geschenk für Luisa: Luisa Focus – Focus on You.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="app/icons/icon-192.png">
+<link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#FAF7F2">
+<style>
+:root{--bg:#FAF7F2;--card:#fff;--beige:#E8DED2;--ink:#34343A;--muted:#66666e;--sage:#A8B5A2;--sage-d:#5E7059;--rose:#D8A7B1;--lav:#C5B9DC;--serif:"New York","Iowan Old Style",Georgia,serif;--font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#1F1F24;--card:#2A2A31;--beige:#3A3733;--ink:#F3EEE8;--muted:#B2B0B8;--sage-d:#BCD0B5}}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px 60px}
+.gift{text-align:center;padding:34px 20px 28px;border-radius:32px;background:linear-gradient(160deg,color-mix(in srgb,var(--rose) 55%,var(--card)),color-mix(in srgb,var(--lav) 55%,var(--card)));position:relative;overflow:hidden}
+.gift img{width:132px;height:132px;border-radius:30px;box-shadow:0 14px 34px rgba(52,52,58,.25);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.gift img{animation:none}}
+h1{font-family:var(--serif);font-size:2.3rem;margin:18px 0 6px;font-weight:600;line-height:1.1}
+h2{font-family:var(--serif);font-size:1.4rem;margin:34px 0 10px;font-weight:600}
+.lead{font-family:var(--serif);font-style:italic;font-size:1.1rem}
+.btn{display:block;text-align:center;background:var(--sage-d);color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem;padding:16px;border-radius:18px;margin-top:18px;border:0;width:100%;font-family:inherit;box-shadow:0 8px 22px rgba(52,52,58,.18)}
+.btn.alt{background:var(--beige);color:var(--ink);box-shadow:none}
+.card{background:var(--card);border-radius:22px;padding:18px;border:1px solid rgba(52,52,58,.1);margin-top:14px}
+ol{padding-left:0;list-style:none;counter-reset:s;margin:0}ol li{counter-increment:s;display:flex;gap:12px;margin:12px 0}
+ol li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage);color:#10170f;font-weight:800;display:grid;place-content:center}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feat div{background:var(--card);border:1px solid rgba(52,52,58,.1);border-radius:18px;padding:12px;font-size:.92rem}
+.feat b{display:block;font-size:1.3rem}
+.qr{text-align:center}.qr img{width:200px;height:200px;border-radius:16px;background:#fff;padding:10px}
+.note{border-left:4px solid var(--lav);background:color-mix(in srgb,var(--lav) 22%,var(--card));padding:12px 14px;border-radius:0 14px 14px 0;font-size:.92rem;margin-top:14px}
+.shot{display:block;margin:18px auto 0;width:min(240px,70%);border-radius:28px;border:6px solid var(--ink);box-shadow:0 14px 34px rgba(52,52,58,.25)}
+small,.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <section class="gift">
+    <img src="app/icons/icon-512.png" alt="App-Icon von Luisa Focus">
+    <h1>Für Luisa ♡</h1>
+    <p class="lead">Für deine Ziele, deine Träume und deinen Weg zur Lehrerin.</p>
+    <p>Ein kleiner Begleiter, der dir hilft, dich auf die Dinge zu konzentrieren, die dir wirklich wichtig sind.</p>
+    <a class="btn" href="#installieren" id="install-btn">So bekommst du die App</a>
+  </section>
+
+  <img class="shot" src="preview.png" alt="Vorschau der App: Begrüßung, Tagesziel und Lernsession starten" onerror="this.remove()">
+
+  <h2 id="installieren">Installation auf dem iPhone</h2>
+  <div class="card"><ol>
+    <li><span>Öffne diese Seite in <b>Safari</b> (nicht in Instagram, WhatsApp o. Ä. – dort geht die Installation nicht).</span></li>
+    <li><span>Tippe unten auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil nach oben).</span></li>
+    <li><span>Scrolle und wähle <b>„Zum Home-Bildschirm“</b>.</span></li>
+    <li><span>Tippe auf <b>„Hinzufügen“</b>. Fertig – Luisa Focus liegt jetzt auf deinem Homescreen. ♡</span></li>
+  </ol>
+  <a class="btn alt" href="app/index.html">App direkt im Browser öffnen</a>
+  <button class="btn" id="a2hs" hidden>Jetzt installieren</button></div>
+  <p class="muted"><small>Kostenlos, ohne Konto, ohne Werbung. Nach dem ersten Öffnen funktioniert die App auch offline. Deine Daten bleiben auf deinem Gerät.</small></p>
+
+  <h2>QR-Code</h2>
+  <div class="card qr"><img src="qr.png" alt="QR-Code, der zu dieser Seite führt" onerror="this.parentElement.hidden=true"><p class="muted"><small>Mit der iPhone-Kamera scannen, dann in Safari öffnen.</small></p></div>
+
+  <h2>Was die App kann</h2>
+  <div class="feat">
+    <div><b>⏳</b>Fokus-Timer von 15 bis 180 Min. oder eigene Dauer</div>
+    <div><b>🌸</b>Lerngarten, der mit dir wächst</div>
+    <div><b>🍅</b>Pomodoro mit Pausen</div>
+    <div><b>🗓️</b>Aufgaben, Prüfungen, Fristen</div>
+    <div><b>📊</b>Statistik mit echten Zahlen</div>
+    <div><b>💬</b>40+ liebevolle Motivationssprüche</div>
+  </div>
+
+  <div class="note"><b>Ganz ehrlich:</b> Diese kostenlose Web-App kann keine anderen Apps wie Instagram oder TikTok sperren – das erlaubt iOS Web-Apps nicht. Sie hilft dir mit Timer, Garten und bewusster Entscheidung. Eine echte Sperre braucht eine native App und ein bezahltes Apple-Entwicklerkonto; der Quellcode dafür liegt bereit.</div>
+</main>
+<script>
+let dp; addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.getElementById('a2hs');b.hidden=false;b.onclick=()=>dp.prompt();});
+</script>
+</body>
+</html>
