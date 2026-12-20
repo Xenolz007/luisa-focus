@@ -82,7 +82,7 @@ let lastPhase = null;
 function tick() {
   const run = state.activeRun; if (!run) return;
   const now = Date.now();
-  if (now >= run.endAt) { notify('Geschafft, Luisa ♡', 'Deine Fokuszeit ist vorbei.'); endRun(now); return; }
+  if (now >= run.endAt) { notify('Geschafft, Luisa', 'Deine Fokuszeit ist vorbei.'); endRun(now); return; }
   const rem = C.runRemaining(run, now);
   const t = $('#f-time'); if (!t) return;
   t.textContent = C.formatClock(rem);
@@ -125,7 +125,7 @@ function viewFocus() {
     </svg><div class="center"><div class="time" id="f-time" role="timer" aria-label="Verbleibende Zeit">${C.formatClock(rem)}</div><div class="lbl" id="f-prog"></div></div></div>
     ${ph ? `<p id="f-phase" class="chip on" style="display:inline-block"></p>` : ''}
     <p class="msg">„${esc(msg)}“</p>
-    ${platforms.length ? `<p class="muted small">Du verzichtest gerade auf: ${esc(platforms.join(', '))}.<br>Die Web-App kann andere Apps nicht sperren – das ist deine bewusste Entscheidung. ♡</p>` : ''}
+    ${platforms.length ? `<p class="muted small">Du verzichtest gerade auf: ${esc(platforms.join(', '))}.<br>Die Web-App kann andere Apps nicht sperren – das ist deine bewusste Entscheidung.</p>` : ''}
     <div style="height:14px"></div>
     <button class="btn secondary" data-act="end-early">Session beenden</button>
   </section>`;
@@ -188,7 +188,7 @@ function viewPlan() {
   if (p === 'tasks') {
     const open = state.tasks.filter((t) => !t.done), done = state.tasks.filter((t) => t.done);
     body = `<div class="card"><form data-form="task"><label for="nt">Neue Aufgabe oder Lernziel</label><input id="nt" name="text" placeholder="z. B. Kapitel 3 zusammenfassen" required maxlength="140"><label for="nd">Geplant für (optional)</label><input id="nd" name="day" type="date"><div style="height:10px"></div><button class="btn small">Hinzufügen</button></form></div>
-    <div class="card">${open.length ? open.map(taskRow).join('') : '<p class="muted">Keine offenen Aufgaben – genieße den Moment. ♡</p>'}${done.length ? `<h3 style="margin-top:14px">Erledigt</h3>${done.map(taskRow).join('')}` : ''}</div>`;
+    <div class="card">${open.length ? open.map(taskRow).join('') : '<p class="muted">Keine offenen Aufgaben – genieße den Moment.</p>'}${done.length ? `<h3 style="margin-top:14px">Erledigt</h3>${done.map(taskRow).join('')}` : ''}</div>`;
   } else if (p === 'exams' || p === 'deadlines') {
     const list = state[p], what = p === 'exams' ? 'Prüfung' : 'Abgabe';
     body = `<div class="card"><form data-form="${p}"><label for="en">${what}</label><input id="en" name="text" placeholder="${p === 'exams' ? 'z. B. Klausur Pädagogik' : 'z. B. Hausarbeit Didaktik'}" required maxlength="100"><label for="ed">Datum</label><input id="ed" name="date" type="date" required><div style="height:10px"></div><button class="btn small">Hinzufügen</button></form></div>
@@ -274,9 +274,9 @@ function viewMore() {
     <h2>Deine Daten</h2><div class="card"><p class="small">Alles bleibt auf diesem Gerät. Kein Konto, kein Tracking, keine Cloud.</p><button class="btn secondary" data-act="export">Daten exportieren (JSON)</button><div style="height:8px"></div><label class="btn secondary" style="margin:0">Daten importieren<input type="file" accept="application/json" data-import hidden></label><div style="height:8px"></div><button class="btn rose" data-act="wipe">Alle Daten löschen</button></div>`;
   }
   if (m === 'notes') return `<button class="link" data-more="">‹ Zurück</button><h1>Notizen</h1><p class="sub">Nur für dich, nur auf diesem Gerät.</p><textarea id="notes" aria-label="Notizen" placeholder="Gedanken, Ideen, Merksätze …">${esc(state.notes)}</textarea>`;
-  if (m === 'about') return `<button class="link" data-more="">‹ Zurück</button><h1>Über Luisa Focus</h1><div class="card"><p>Ein persönliches Geschenk – gemacht für Luisa, ihren Weg zur Lehrerin und ihre Konzentration.</p><p class="small">Keine Werbung, keine Tracker, keine Konten, keine In-App-Käufe. Alle Daten bleiben lokal auf deinem Gerät. Die App funktioniert offline.</p><p class="small muted">Version 1.0.0 (Web-App)</p></div>`;
+  if (m === 'about') return `<button class="link" data-more="">‹ Zurück</button><h1>Über Luisa Focus</h1><div class="card"><p>Eine persönliche Lern-App, gemacht für Luisa und ihr Lehramtsstudium.</p><p class="small">Keine Werbung, keine Tracker, keine Konten, keine In-App-Käufe. Alle Daten bleiben lokal auf deinem Gerät. Die App funktioniert offline.</p><p class="small muted">Version 1.0.0 (Web-App)</p></div>`;
   return `<h1>Mehr</h1><p class="sub">Alles, was dir gehört.</p>
-  <div class="card">${[['blocks', '🛡️', 'Sperren & Grenzen', 'Was technisch möglich ist'], ['notes', '📝', 'Notizen', 'Gedanken festhalten'], ['settings', '⚙️', 'Einstellungen', 'Name, Ziele, Fächer, Daten'], ['about', '♡', 'Über die App', 'Datenschutz & Version']].map(([k, ic, t, d]) => `<button class="item" style="width:100%;text-align:left" data-more="${k}"><div class="ach"><div class="ic">${ic}</div><div><b>${t}</b><div class="muted small">${d}</div></div></div></button>`).join('')}</div>`;
+  <div class="card">${[['blocks', '🛡️', 'Sperren & Grenzen', 'Was technisch möglich ist'], ['notes', '📝', 'Notizen', 'Gedanken festhalten'], ['settings', '⚙️', 'Einstellungen', 'Name, Ziele, Fächer, Daten'], ['about', 'ℹ️', 'Über die App', 'Datenschutz & Version']].map(([k, ic, t, d]) => `<button class="item" style="width:100%;text-align:left" data-more="${k}"><div class="ach"><div class="ic">${ic}</div><div><b>${t}</b><div class="muted small">${d}</div></div></div></button>`).join('')}</div>`;
 }
 
 // ---------- Render ----------
@@ -301,7 +301,7 @@ function earlyEnd() {
     return;
   }
   let left = state.settings.strictWaitSec;
-  openSheet(`<h2 style="margin-top:0">Strenger Fokus</h2><p>Du hast dir vorgenommen durchzuhalten. Atme einmal tief durch. Wenn du wirklich beenden möchtest, kannst du das gleich bestätigen.</p><p class="note" id="sw-t">Noch ${left} Sekunden …</p><button class="btn" data-act="sheet-close">Ich bleibe dran ♡</button><div style="height:8px"></div><button class="btn secondary" id="sw-b" disabled data-act="end-now">Trotzdem beenden</button><div style="height:14px"></div><button class="link small" data-act="end-now">Das ist ein Notfall – sofort beenden</button>`);
+  openSheet(`<h2 style="margin-top:0">Strenger Fokus</h2><p>Du hast dir vorgenommen durchzuhalten. Atme einmal tief durch. Wenn du wirklich beenden möchtest, kannst du das gleich bestätigen.</p><p class="note" id="sw-t">Noch ${left} Sekunden …</p><button class="btn" data-act="sheet-close">Ich bleibe dran</button><div style="height:8px"></div><button class="btn secondary" id="sw-b" disabled data-act="end-now">Trotzdem beenden</button><div style="height:14px"></div><button class="link small" data-act="end-now">Das ist ein Notfall – sofort beenden</button>`);
   const iv = setInterval(() => {
     const t = $('#sw-t'); if (!t) return clearInterval(iv);
     left--; if (left <= 0) { clearInterval(iv); t.textContent = 'Du entscheidest. Beenden ist jederzeit möglich.'; $('#sw-b').disabled = false; } else t.textContent = `Noch ${left} Sekunden …`;

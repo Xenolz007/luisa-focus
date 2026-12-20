@@ -2,7 +2,7 @@
 
 ```
 site/                 veröffentlichte Seite (GitHub Pages)
-  index.html          Geschenk- & Installationsseite, QR-Code
+  index.html          Installationsseite, QR-Code
   app/                die PWA (kein Build-Schritt, kein Framework, keine Abhängigkeiten)
     core.js           reine Logik (Timer, Statistik, Garten, Erfolge) – von Tests abgedeckt
     app.js            UI/Rendering, Persistenz (localStorage)

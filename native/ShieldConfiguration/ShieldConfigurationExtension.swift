@@ -17,8 +17,8 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterial,
             backgroundColor: UIColor(red: 0.98, green: 0.97, blue: 0.95, alpha: 1),
-            icon: UIImage(systemName: "heart.fill"),
-            title: ShieldConfiguration.Label(text: "Fokuszeit ♡", color: UIColor(red: 0.2, green: 0.2, blue: 0.23, alpha: 1)),
+            icon: UIImage(systemName: "book.fill"),
+            title: ShieldConfiguration.Label(text: "Fokuszeit", color: UIColor(red: 0.2, green: 0.2, blue: 0.23, alpha: 1)),
             subtitle: ShieldConfiguration.Label(text: messages.randomElement()! + (rest.map { "\nNoch \($0) Min." } ?? ""), color: .darkGray),
             primaryButtonLabel: ShieldConfiguration.Label(text: "Zurück", color: .white),
             primaryButtonBackgroundColor: UIColor(red: 0.37, green: 0.44, blue: 0.35, alpha: 1))

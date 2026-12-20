@@ -27,10 +27,6 @@ def draw(size, maskable=False):
     d.line([cx,cy-bh*.6,cx,cy-bh*1.5], fill="#5E7059", width=int(.014*s))
     d.ellipse([cx-.07*s,cy-bh*1.9,cx,cy-bh*1.35], fill="#A8B5A2")
     d.ellipse([cx,cy-bh*1.75,cx+.065*s,cy-bh*1.3], fill="#7E8F79")
-    # Herz
-    hx,hy = P(.5,.84); hs=.04*s
-    d.ellipse([hx-hs*1.7,hy-hs*1.2,hx,hy+hs*.5], fill="#FAF7F2"); d.ellipse([hx,hy-hs*1.2,hx+hs*1.7,hy+hs*.5], fill="#FAF7F2")
-    d.polygon([(hx-hs*1.65,hy-hs*.2),(hx+hs*1.65,hy-hs*.2),(hx,hy+hs*1.9)], fill="#FAF7F2")
     return im.resize((size,size), Image.LANCZOS)
 out="site/app/icons/"
 draw(512).save(out+"icon-512.png"); draw(192).save(out+"icon-192.png")

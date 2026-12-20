@@ -17,7 +17,7 @@ export const MESSAGES = [
   'Du musst nicht perfekt sein. Nur dranbleiben.',
   'Heute Studentin, morgen Lieblingslehrerin.',
   'Ein ruhiger Moment für dich und deine Gedanken.',
-  'Jede Minute, die du lernst, ist ein Geschenk an dein späteres Ich.',
+  'Jede Minute, die du lernst, zahlt sich später aus.',
   'Du bist klüger, als du manchmal denkst.',
   'Atme tief durch – du bist genau da, wo du sein sollst.',
   'Ein Kind wird sich eines Tages an dich erinnern. Lern für dieses Kind.',
@@ -66,7 +66,7 @@ export function greeting(date = new Date(), name = 'Luisa') {
   else if (h >= 11 && h < 17) g = 'Hallo';
   else if (h >= 17 && h < 22) g = 'Guten Abend';
   else g = 'Gute Nacht';
-  return `${g}, ${name} ♡`;
+  return `${g}, ${name}`;
 }
 
 export function messageAt(index) {

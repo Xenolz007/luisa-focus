@@ -1,4 +1,4 @@
-# Luisa Focus ♡ – Focus on You
+# Luisa Focus – Focus on You
 Persönliche Lern-Fokus-App für Luisa (Lehramt), komplett deutsch, privat, ohne Werbung.
 
 **Was fertig ist:** installierbare Web-App (PWA) mit Fokus-Timer, Pomodoro, strengem Fokus, Lerngarten, Erfolgen, Statistik, Planer, Notizen. Details: [INSTALLATION.md](INSTALLATION.md).
