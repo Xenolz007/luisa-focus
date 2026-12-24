@@ -7,6 +7,8 @@
 | Abläufe der Web-Fassung in WebKit: Timer, Neustart, strenger Modus, Notfall, Planer, Statistik, 320 px; offline in Chromium | bestanden |
 | Filter an den echten Seiten in WebKit, ohne Anmeldung, mit Gegenprobe ohne Filter: Instagram, YouTube, TikTok | bestanden |
 | Veröffentlichte Fassung ohne Anmeldung abrufbar (Expo Go 58 und 59) | bestanden |
-| Start in Expo Go auf dem iOS-Simulator, Reels-Sperre im WebView | siehe Workflow „iOS-Simulator“ |
+| iOS-Simulator (iOS 26.2) in Expo Go 58 und 59: Start, Timer, „Social“, Reels-Sperre | bestanden |
+| iOS-Simulator, nur Expo Go 58: YouTube-Suche ohne Shorts-Tab, Meldung bei Serverfehler | bestanden |
+| iOS-Simulator: Instagrams Anmeldeseite | nicht prüfbar, Instagram weist den Test-Mac ab (Status 429, auch mit curl; in Safari blieb die Seite leer) |
 
 **Noch offen, nur auf einem iPhone mit eigenem Konto prüfbar:** Instagram-Anmeldung, Nachrichten senden, Feed und Suche nach der Anmeldung, TikTok-Nachrichten, Mitteilung bei gesperrtem Bildschirm, Kurzbefehl, Installation des Safari-Filters, VoiceOver.
