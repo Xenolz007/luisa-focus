@@ -1,5 +1,8 @@
 appId: host.exp.Exponent
 ---
-- tapOn: { text: "Open|Öffnen", optional: true }
-- extendedWaitUntil: { visible: "Reels sind gesperrt", timeout: 60000 }
+- extendedWaitUntil: { visible: "Reels sind gesperrt", timeout: 90000 }
 - takeScreenshot: 05-reels-gesperrt
+- tapOn: "Zu den Nachrichten"
+- waitForAnimationToEnd: { timeout: 15000 }
+- assertNotVisible: "Reels sind gesperrt"
+- takeScreenshot: 06-nach-sperre

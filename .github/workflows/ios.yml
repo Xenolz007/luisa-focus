@@ -5,10 +5,12 @@ permissions: { contents: read }
 jobs:
   simulator:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       APP: exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04
       MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "400000"
+      npm_config_fetch_retries: "6"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,18 +32,23 @@ jobs:
           APPDIR=$(find go -maxdepth 3 -name '*.app' | head -1); [ -n "$APPDIR" ] || { T=$(find go -name '*.tar.gz' | head -1); mkdir -p go/x.app; tar xzf "$T" -C go/x.app; APPDIR=go/x.app; }
           xcrun simctl install $UDID "$APPDIR"
           xcrun simctl openurl $UDID "$APP?channel-name=main"
-      - name: Ablauf
-        run: |
-          mkdir -p out && cd out
-          printf 'appId: host.exp.Exponent\n---\n- tapOn: { text: "Open|Öffnen", optional: true }\n' > open.yaml
-          maestro --device $UDID test open.yaml || true
-          maestro --device $UDID test ../app/.maestro/flow.yaml
+      - name: Öffnen
+        run: mkdir -p out && cd out && maestro --device $UDID test ../app/.maestro/open.yaml
+      # Zuerst die Sperre: Direktlink auf /reels/ im Filter-Browser der App.
       - name: Reels-Sperre
-        if: ${{ !cancelled() }}
         run: |
           cd out
           xcrun simctl openurl $UDID "$APP/--/browser/instagram?channel-name=main&path=%2Freels%2F"
+          maestro --device $UDID test ../app/.maestro/open.yaml
           maestro --device $UDID test ../app/.maestro/reels.yaml
+      - name: Ablauf
+        if: ${{ !cancelled() }}
+        run: |
+          cd out
+          xcrun simctl terminate $UDID host.exp.Exponent || true
+          xcrun simctl openurl $UDID "$APP?channel-name=main"
+          maestro --device $UDID test ../app/.maestro/open.yaml
+          maestro --device $UDID test ../app/.maestro/flow.yaml
       - if: always()
         run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
       - if: always()
