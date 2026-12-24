@@ -1,0 +1,5 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "YouTube", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: 08-youtube

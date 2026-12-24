@@ -19,6 +19,7 @@ export default function Browser() {
   const { c, s } = useUI();
   const ref = useRef<WebView<{}>>(null);
   const [back, setBack] = useState(false);
+  const [httpError, setHttpError] = useState(0);
   const run = state.activeRun, st = state.settings;
   const endAt = run?.endAt ?? 0;
   const opts = useMemo(() => JSON.stringify({ active: st.blockWhen === 'always' || endAt > 0, focus: endAt > 0, learnVideos: st.allowLearningVideos, allowedVideos: st.allowedVideos, endAt, messages: C.MESSAGES }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ''), [st.blockWhen, st.allowLearningVideos, st.allowedVideos, endAt]);
@@ -37,6 +38,8 @@ export default function Browser() {
       injectedJavaScriptBeforeContentLoaded={script} injectedJavaScript={script}
       onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m?.type === 'blocked') update((p) => ({ ...p, blockedCount: p.blockedCount + 1 })); } catch {} }}
       onNavigationStateChange={(n) => setBack(n.canGoBack)}
+      onLoadStart={() => setHttpError(0)}
+      onHttpError={(e) => setHttpError(e.nativeEvent.statusCode)}
       onShouldStartLoadWithRequest={(r) => {
         if (r.url === 'about:blank' || r.isTopFrame === false) return true;
         if (hostAllowed(r.url, x.hosts)) return true;
@@ -47,5 +50,9 @@ export default function Browser() {
       setSupportMultipleWindows={false} sharedCookiesEnabled allowsBackForwardNavigationGestures allowsInlineMediaPlayback mediaPlaybackRequiresUserAction pullToRefreshEnabled startInLoadingState
       renderLoading={() => <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg }}><ActivityIndicator color={c.accent} /></View>}
       renderError={() => <View style={{ position: 'absolute', inset: 0, justifyContent: 'center', padding: 24, gap: 14, backgroundColor: c.bg }}><T style={{ textAlign: 'center' }}>Die Seite konnte nicht geladen werden. Prüfe deine Internetverbindung.</T><Btn title="Erneut versuchen" onPress={() => ref.current?.reload()} /></View>} />}
+    {httpError > 0 && <View style={{ position: 'absolute', top: 120, bottom: 0, left: 0, right: 0, justifyContent: 'center', padding: 24, gap: 14, backgroundColor: c.bg }}>
+      <T style={{ textAlign: 'center' }}>{`${x.name} antwortet gerade nicht (Fehler ${httpError}). ${httpError === 429 ? 'Es gab zu viele Anfragen. Warte ein paar Minuten.' : 'Versuche es gleich noch einmal.'}`}</T>
+      <Btn title="Erneut versuchen" onPress={() => ref.current?.reload()} />
+    </View>}
   </SafeAreaView>;
 }

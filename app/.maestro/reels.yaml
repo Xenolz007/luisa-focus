@@ -6,3 +6,6 @@ appId: host.exp.Exponent
 - waitForAnimationToEnd: { timeout: 15000 }
 - assertNotVisible: "Reels sind gesperrt"
 - takeScreenshot: 06-nach-sperre
+# Nie eine leere Seite: entweder Instagrams Anmeldung oder die Fehlermeldung der App.
+- extendedWaitUntil: { visible: "Log [Ii]n|Anmelden|.*antwortet gerade nicht.*", timeout: 40000 }
+- takeScreenshot: 07-anmeldung

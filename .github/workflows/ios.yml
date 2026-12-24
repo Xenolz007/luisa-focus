@@ -41,6 +41,20 @@ jobs:
           xcrun simctl openurl $UDID "$APP/--/browser/instagram?channel-name=main&path=%2Freels%2F"
           maestro --device $UDID test ../app/.maestro/open.yaml
           maestro --device $UDID test ../app/.maestro/reels.yaml
+      - name: Gegenprobe ohne App (Statuscode und Safari)
+        if: ${{ !cancelled() }}
+        run: |
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
+          for p in direct/inbox/ accounts/login/ reels/; do curl -s -m 20 -o /dev/null -A "$UA" -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' -w "GEGENPROBE /$p %{http_code} %{size_download} %{redirect_url}\n" "https://www.instagram.com/$p"; done
+          xcrun simctl openurl $UDID "https://www.instagram.com/direct/inbox/"; sleep 25
+          xcrun simctl io $UDID screenshot out/safari-instagram.png
+      - name: YouTube
+        if: ${{ !cancelled() }}
+        run: |
+          cd out
+          xcrun simctl openurl $UDID "$APP/--/browser/youtube?channel-name=main&path=%2Fresults%3Fsearch_query%3Ddidaktik"
+          maestro --device $UDID test ../app/.maestro/open.yaml
+          maestro --device $UDID test ../app/.maestro/youtube.yaml
       - name: Ablauf
         if: ${{ !cancelled() }}
         run: |
