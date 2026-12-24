@@ -1,11 +1,10 @@
 name: iOS-Simulator
 # Öffnet die veröffentlichte App in Expo Go auf einem iOS-Simulator und prüft die Reels-Sperre.
-on: { workflow_dispatch: {} }
+on: { workflow_dispatch: { inputs: { runner: { default: macos-latest, type: string }, sdk: { default: '58', type: string } } } }
 permissions: { contents: read }
 jobs:
   simulator:
-    runs-on: macos-latest
-    strategy: { fail-fast: false, matrix: { sdk: [58, 59] } }
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     env:
       APP: exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04
@@ -22,7 +21,7 @@ jobs:
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot $UDID &
           (curl -fsSL https://get.maestro.mobile.dev | bash) > /dev/null &
-          mkdir -p go && cd go && npx --yes expo-go download ios ${{ matrix.sdk }}
+          mkdir -p go && cd go && npx --yes expo-go download ios ${{ inputs.sdk }}
           wait
           ls -la
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
@@ -46,4 +45,4 @@ jobs:
         run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "ios-${{ matrix.sdk }}", path: out }
+        with: { name: "ios-${{ inputs.sdk }}", path: out }
