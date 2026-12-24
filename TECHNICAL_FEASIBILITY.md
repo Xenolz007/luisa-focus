@@ -1,46 +1,26 @@
-# Technische Machbarkeit
+# Was geht, was nicht
 
-Stand: Dezember 2026. Quellen: Apple Developer Documentation und Developer Forums (siehe unten). Nicht alles konnte ohne Mac/iPhone praktisch geprüft werden – das ist jeweils vermerkt.
+**Korrektur zu Version 1:** Dort stand, ein ablenkungsfreier Social-Browser sei nicht machbar. Das galt für eingebettete Seiten in einer Web-App. In einer nativen App mit WebView geht es, und so macht es Version 2.
 
-## Ergebnis in einer Tabelle
-
-| Wunsch | Web-App (PWA) | Native App (Screen Time) | Safari-Erweiterung |
+| | In Luisa Focus | Safari mit Nutzerskript | Normale Apps |
 |---|---|---|---|
-| Fokus-Timer, Garten, Statistik, Planer | ✅ umgesetzt & getestet (Browser) | ✅ (Quellcode-Gerüst) | – |
-| Timer korrekt bei geschlossener App/Neustart | ✅ (Zeitstempel-basiert, Logik getestet) | ✅ | – |
-| Andere Apps (Instagram, TikTok …) komplett sperren | ❌ technisch unmöglich | ✅ ganze App/Domain (ManagedSettings) – *nicht auf Gerät getestet* | – |
-| **Nur Reels / For-You / Shorts / Spotlight innerhalb der nativen App sperren** | ❌ | ❌ **iOS bietet das nicht** (Shield gilt für die ganze App) | – |
-| Reels/Shorts-**Webseiten** in Safari sperren | ❌ | – | ⚠️ Content Blocker / Web Extension möglich, nicht umgesetzt/getestet |
-| Eigener Sperrbildschirm mit Nachricht | ❌ | ✅ ShieldConfiguration (Text/Icon/Farbe; **kein** freies Layout, keine Live-Timer-Animation) | – |
-| Automatisches Entsperren nach Session | – | ✅ DeviceActivityMonitor | – |
-| „Verhinderte Ablenkungsversuche“ zählen | ❌ | ⚠️ nur eingeschränkt (Shield-Action-Callbacks); daher nicht angezeigt | – |
+| Instagram: nur Reels sperren | ja | ja | nein, nur die ganze App (Apples Bildschirmzeit) |
+| YouTube: nur Shorts sperren | ja | ja | nein, nur die ganze App |
+| TikTok: Feed sperren | ja | ja | nein, nur die ganze App |
+| Snapchat | nein | nein | nur die ganze App |
 
-## Kernaussage
-iOS erlaubt es **keiner** App, Funktionen *innerhalb* einer fremden App (z. B. Instagram Reels) auszublenden. Möglich ist das Abschirmen ganzer Apps, App-Kategorien und Web-Domains per FamilyControls/ManagedSettings/DeviceActivity. Die gewünschte feinkörnige Sperre ist daher nativ **nicht** machbar; die ehrliche Alternative ist: App sperren + (optional) Safari-Erweiterung für die Webversion.
+## Grenzen
+- Instagram, YouTube und TikTok können ihre Seiten ändern. Adressregeln (`/reels/`, `/shorts/`) sind stabil, das Ausblenden einzelner Elemente kann Nacharbeit brauchen.
+- TikTok leitet Nachrichten im mobilen Web ohne Anmeldung auf den Feed um. Ob sie nach Anmeldung gehen, ist nicht geprüft.
+- Keine Push-Mitteilungen von Instagram im Filter-Browser. Einzelne Funktionen der App (z. B. Anrufe) fehlen im Web.
+- Dienste können eingebettete Browser ablehnen. Google-Anmeldung ist in WebViews gesperrt; YouTube funktioniert ohne Anmeldung.
+- Der Filter ist eine Hilfe zur Selbstkontrolle, kein Kinderschutz.
 
-## Der Konflikt „kostenlos“ vs. „Sperren“
-- Family Controls erfordert ein Entitlement. Für die Verteilung (TestFlight/App Store) muss es bei Apple gesondert beantragt werden (siehe Apple-Dokumentation „Configuring Family Controls“). Bearbeitungszeiten sind laut Forum unvorhersehbar.
-- Kostenlose „Personal Team“-Konten unterstützen die Family-Controls-Capability laut Forenberichten nicht. Zusätzlich laufen Signaturen kostenloser Konten nach **7 Tagen** ab (max. 3 Apps).
-- TestFlight und App Store erfordern das **Apple Developer Program (99 €/Jahr)**.
-- Alternative Marktplätze in der EU: Konditionen konnten nicht verifiziert werden; Screen-Time-Entitlement dort ungeklärt → **nicht empfohlen/nicht getestet**.
+## Verteilung
+| Weg | Kosten | Haken |
+|---|---|---|
+| **Expo Go + EAS Update** (gewählt) | 0 € | Expo Go unterstützt immer nur eine SDK-Version. Bei jedem Wechsel im App Store muss eine passende Fassung veröffentlicht sein; 58 und 59 sind es. Expo empfiehlt Expo Go zum Testen, nicht als Dauerlösung. |
+| Safari-Nutzerskript | 0 € | Nur Filter, kein Timer |
+| Eigenes App-Symbol über TestFlight/App Store | 99 €/Jahr | Apple Developer Program; der Code ist dafür vorbereitet |
 
-**Darum:** dauerhaft kostenlos + per Link installierbar geht nur die **PWA** – ohne Sperren. Native Sperren sind nur mit bezahltem Konto realistisch (und selbst dann hängt es an Apples Entitlement-Freigabe). Die Entscheidung dafür trifft der Besitzer des Entwicklerkontos; bis dahin ist die PWA die lieferbare Lösung.
-
-## Bewertung der Installationswege
-| Weg | Kosten | Aufwand | Ablauf | Sperren | Zuverlässigkeit |
-|---|---|---|---|---|---|
-| PWA via GitHub Pages | 0 € | sehr gering (Link/QR → Safari → Home-Bildschirm) | keiner | keine | hoch; iOS kann Web-Speicher nach ~7 Tagen Nichtnutzung im *Browser* räumen, installierte Home-Bildschirm-Apps sind davon ausgenommen – Export-Funktion vorhanden |
-| Xcode + kostenloses Konto | 0 € (Mac nötig) | hoch | 7 Tage | vermutlich nicht (Entitlement) | gering |
-| Xcode + bezahltes Konto | 99 €/Jahr | mittel | 1 Jahr | ja, ganze Apps | mittel |
-| TestFlight | 99 €/Jahr | mittel | 90 Tage je Build | ja (mit Distribution-Entitlement) | mittel–hoch |
-| App Store | 99 €/Jahr | hoch (Review) | keiner | ja | hoch |
-
-## Weitere Punkte
-- **Kurzbefehle/App Intents:** Eine Automation „Wenn Instagram geöffnet wird → Luisa Focus öffnen“ ist möglich (Erinnerung, keine Sperre, Nutzer kann ablehnen). Nicht auf Gerät getestet.
-- **Ablenkungsfreier Social-Browser:** Instagram/TikTok/YouTube verbieten Einbettung (X-Frame-Options/CSP) und eine Neuverpackung würde Plattformbedingungen verletzen und Passwörter berühren. **Nicht umgesetzt.**
-- **PWA-Benachrichtigungen:** Web-Push benötigt einen Server; lokale geplante Benachrichtigungen gibt es im Web nicht. Die Web-App zeigt Ende/Pausen daher nur, solange sie geöffnet ist; beim nächsten Öffnen wird die Session korrekt abgeschlossen.
-
-## Quellen
-- https://developer.apple.com/documentation/xcode/configuring-family-controls
-- https://developer.apple.com/documentation/familycontrols
-- Apple Developer Forums (Family Controls, Personal Team, Provisioning-Ablauf)
+Quellen: docs.expo.dev (Expo Go sign-in, version mismatch, WebView, EAS Update), developer.apple.com (Family Controls).

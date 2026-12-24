@@ -31,6 +31,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "publish:expo": "node scripts/publish-expo.mjs",
     "build:web": "node scripts/build-web.mjs",
     "build:filter": "node scripts/build-filter.mjs",
     "test": "node --test tests/core.test.mjs tests/filter.test.mjs",

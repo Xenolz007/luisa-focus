@@ -1,8 +1,24 @@
-# Luisa Focus – Focus on You
-Persönliche Lern-Fokus-App für Luisa (Lehramt), komplett deutsch, privat, ohne Werbung.
+# Luisa Focus
 
-**Was fertig ist:** installierbare Web-App (PWA) mit Fokus-Timer, Pomodoro, strengem Fokus, Lerngarten, Erfolgen, Statistik, Planer, Notizen. Details: [INSTALLATION.md](INSTALLATION.md).
+Lernzeit planen und Instagram ohne Reels nutzen. Installieren: https://xenolz007.github.io/luisa-focus/
 
-**Was nicht geht (ehrlich):** Die PWA kann keine anderen Apps sperren. Native Sperren ganzer Apps brauchen ein bezahltes Apple-Konto; einzelne Funktionen wie „nur Reels“ kann iOS gar nicht sperren. Siehe [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md).
+Expo-App (SDK 58), läuft kostenlos in Expo Go. Die Tabs „Lernen“, „Planer“ und „Fortschritt“ gibt es auch als Web-Version.
 
-`npm test` · Doku: ARCHITECTURE, PRIVACY, TESTING, CHANGELOG.
+| Ordner | Inhalt |
+|---|---|
+| `app/` | App (Expo Router), Filter (`filter/engine.js`), Tests |
+| `site/` | Installationsseite; `site/app` wird beim Bauen erzeugt |
+| `native/` | Alter Swift-Entwurf für Apples Bildschirmzeit, nie kompiliert, nicht Teil der App |
+
+```
+cd app
+npm install
+npx expo start            # Entwicklung
+npm test                  # Logik und Filterregeln
+npm run build:web && npm run test:app   # Abläufe in WebKit
+npm run test:live         # Filter an den echten Seiten
+npm run publish:expo      # neue Fassung für Expo Go
+npm run publish:expo -- 59 expo@next    # zusätzlich für Expo Go 59
+```
+
+Ein Push auf `main` testet und veröffentlicht die Webseite. Der Workflow „iOS-Simulator“ prüft die veröffentlichte App in Expo Go.

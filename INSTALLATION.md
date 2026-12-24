@@ -1,21 +1,7 @@
-# Installation (für Luisa)
-1. Link oder QR-Code in **Safari** öffnen (nicht in Instagram/WhatsApp-Browsern).
-2. Teilen-Symbol → **Zum Home-Bildschirm** → **Hinzufügen**.
-3. Luisa Focus vom Homescreen öffnen. Beim ersten Mal Internet nötig, danach funktioniert alles offline.
+# Installation
+1. Expo Go aus dem App Store laden (kostenlos, kein Konto nötig).
+2. https://xenolz007.github.io/luisa-focus/ in Safari öffnen und „Luisa Focus öffnen“ antippen.
+3. In der App: Social, Instagram, dort anmelden.
+4. Social, „Anleitung ansehen“: die normale Instagram-App löschen oder per Bildschirmzeit sperren.
 
-Kostenlos, kein Apple-Konto nötig, keine Ablaufzeit.
-
-## Veröffentlichung (für den Besitzer)
-```
-gh auth login
-gh repo create luisa-focus --public --source . --push
-gh api -X POST repos/<NUTZER>/luisa-focus/pages -f "source[branch]=main" -f "source[path]=/"   # oder via Actions-Workflow
-python tools/make_qr.py https://<NUTZER>.github.io/luisa-focus/
-```
-Der Workflow `.github/workflows/pages.yml` veröffentlicht `site/` automatisch bei jedem Push.
-
-## Kurzbefehle-Erinnerung (optional)
-Kurzbefehle → Automation → App → Instagram „wird geöffnet“ → „App öffnen: Luisa Focus“. Das ist nur eine Erinnerung.
-
-## Native App (optional, kostet 99 €/Jahr)
-Siehe [native/README.md](native/README.md).
+Meldet Expo Go eine unpassende Version, muss eine neue Fassung veröffentlicht werden: siehe `publish:expo` im README.
