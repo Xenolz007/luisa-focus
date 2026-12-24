@@ -1,6 +1,6 @@
 name: iOS-Simulator
 # Öffnet die veröffentlichte App in Expo Go auf einem iOS-Simulator und prüft die Reels-Sperre.
-on: { workflow_dispatch: { inputs: { runner: { default: macos-latest, type: string }, sdk: { default: '58', type: string } } } }
+on: { workflow_dispatch: { inputs: { runner: { default: macos-15-intel, type: string }, sdk: { default: '58', type: string } } } }
 permissions: { contents: read }
 jobs:
   simulator:
@@ -37,6 +37,7 @@ jobs:
           maestro --device $UDID test open.yaml || true
           maestro --device $UDID test ../app/.maestro/flow.yaml
       - name: Reels-Sperre
+        if: ${{ !cancelled() }}
         run: |
           cd out
           xcrun simctl openurl $UDID "$APP/--/browser/instagram?channel-name=main&path=%2Freels%2F"

@@ -1,6 +1,12 @@
 appId: host.exp.Exponent
 ---
-- extendedWaitUntil: { visible: "Lernzeit starten", timeout: 90000 }
+- extendedWaitUntil: { visible: "Continue|Lernzeit starten", timeout: 90000 }
+- tapOn: { text: "Continue", optional: true }
+- waitForAnimationToEnd
+- tapOn: { point: "50%,8%", optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: 00-nach-hinweis
+- extendedWaitUntil: { visible: "Lernzeit starten", timeout: 20000 }
 - takeScreenshot: 01-start
 - tapOn: "45 Min."
 - tapOn: "Lernzeit starten"
