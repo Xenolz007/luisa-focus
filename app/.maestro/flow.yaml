@@ -1,0 +1,15 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Lernzeit starten", timeout: 90000 }
+- takeScreenshot: 01-start
+- tapOn: "45 Min."
+- tapOn: "Lernzeit starten"
+- tapOn: { text: "Allow|Erlauben|OK", optional: true }
+- extendedWaitUntil: { visible: "Beenden", timeout: 15000 }
+- takeScreenshot: 02-timer
+- tapOn: "Social.*"
+- extendedWaitUntil: { visible: "Social ohne Sog", timeout: 10000 }
+- takeScreenshot: 03-social
+- tapOn: "Instagram.*"
+- waitForAnimationToEnd: { timeout: 12000 }
+- takeScreenshot: 04-instagram

@@ -1,0 +1,51 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Platform, Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import * as C from '../../lib/core.js';
+import { ENGINE_SOURCE } from '../../lib/engineSource';
+import { hostAllowed, SERVICES } from '../../lib/services';
+import { useStore } from '../../lib/store';
+import { Btn, T, useUI } from '../../lib/ui';
+
+export default function Browser() {
+  const { service, path } = useLocalSearchParams<{ service: string; path?: string }>();
+  const x = SERVICES.find((e) => e.id === service) ?? SERVICES[0];
+  // Optionaler Startpfad per Link, z. B. aus einem Kurzbefehl. Bleibt immer auf der Domain des Dienstes.
+  const uri = path && /^\/(?!\/)/.test(path) ? new URL(x.url).origin + path : x.url;
+  const { state, now, update } = useStore();
+  const { c, s } = useUI();
+  const ref = useRef<WebView<{}>>(null);
+  const [back, setBack] = useState(false);
+  const run = state.activeRun, st = state.settings;
+  const endAt = run?.endAt ?? 0;
+  const opts = useMemo(() => JSON.stringify({ active: st.blockWhen === 'always' || endAt > 0, focus: endAt > 0, learnVideos: st.allowLearningVideos, allowedVideos: st.allowedVideos, endAt, messages: C.MESSAGES }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ''), [st.blockWhen, st.allowLearningVideos, st.allowedVideos, endAt]);
+  // Startet vor dem Laden jeder Seite, also bevor ein Reel spielen kann.
+  const script = `(function(){${ENGINE_SOURCE}\nluisaInstall(${opts});})();true;`;
+  useEffect(() => { ref.current?.injectJavaScript(`window.__luisaFilter&&window.__luisaFilter.update(${opts});true;`); }, [opts]);
+  const btn = (icon: 'close' | 'chevron-back' | 'refresh', label: string, on: () => void, off = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={on} hitSlop={8} style={{ padding: 8, opacity: off ? 0.3 : 1 }}><Ionicons name={icon} size={24} color={c.ink} /></Pressable>;
+  return <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={[s.row, { paddingHorizontal: 10, minHeight: 48 }]}>
+      {btn('close', 'Schließen', () => (router.canGoBack() ? router.back() : router.replace('/social')))}
+      {btn('chevron-back', 'Eine Seite zurück', () => ref.current?.goBack(), !back)}
+      <View style={{ flex: 1, alignItems: 'center' }}><T v="head">{x.name}</T><T v="muted">{run ? `Noch ${C.formatClock(C.runRemaining(run as any, now))}` : st.blockWhen === 'always' ? 'Filter aktiv' : 'Filter nur beim Lernen aktiv'}</T></View>
+      {btn('refresh', 'Neu laden', () => ref.current?.reload())}
+    </View>
+    {Platform.OS === 'web' ? <T style={{ padding: 20 }}>Nur in der iPhone-App verfügbar.</T> : <WebView<{}> ref={ref} source={{ uri }} style={{ flex: 1, backgroundColor: c.bg }}
+      injectedJavaScriptBeforeContentLoaded={script} injectedJavaScript={script}
+      onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m?.type === 'blocked') update((p) => ({ ...p, blockedCount: p.blockedCount + 1 })); } catch {} }}
+      onNavigationStateChange={(n) => setBack(n.canGoBack)}
+      onShouldStartLoadWithRequest={(r) => {
+        if (r.url === 'about:blank' || r.isTopFrame === false) return true;
+        if (hostAllowed(r.url, x.hosts)) return true;
+        // Fremde Links in Safari öffnen; App-Links (instagram://) werden bewusst ignoriert.
+        if (r.url.startsWith('https://') && r.navigationType === 'click' && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
+        return false;
+      }}
+      setSupportMultipleWindows={false} sharedCookiesEnabled allowsBackForwardNavigationGestures allowsInlineMediaPlayback mediaPlaybackRequiresUserAction pullToRefreshEnabled startInLoadingState
+      renderLoading={() => <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg }}><ActivityIndicator color={c.accent} /></View>}
+      renderError={() => <View style={{ position: 'absolute', inset: 0, justifyContent: 'center', padding: 24, gap: 14, backgroundColor: c.bg }}><T style={{ textAlign: 'center' }}>Die Seite konnte nicht geladen werden. Prüfe deine Internetverbindung.</T><Btn title="Erneut versuchen" onPress={() => ref.current?.reload()} /></View>} />}
+  </SafeAreaView>;
+}

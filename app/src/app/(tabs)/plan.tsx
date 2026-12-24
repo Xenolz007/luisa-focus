@@ -1,0 +1,43 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import * as C from '../../lib/core.js';
+import { useStore, type Item } from '../../lib/store';
+import { Btn, Card, Chip, Field, Page, T, useUI } from '../../lib/ui';
+
+type Kind = 'tasks' | 'exams' | 'deadlines';
+const KINDS: [Kind, string][] = [['tasks', 'Aufgabe'], ['exams', 'Prüfung'], ['deadlines', 'Abgabe']];
+// „24.1.“ oder „24.1.2027“; ohne Jahr ist der nächste passende Tag gemeint.
+export function parseDay(v: string, now: number): number | null {
+  const m = /^\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{4})?\s*$/.exec(v); if (!m) return null;
+  const mk = (y: number) => { const d = new Date(y, +m[2] - 1, +m[1], 12); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? d.getTime() : null; };
+  const y = new Date(now).getFullYear(), t = mk(m[3] ? +m[3] : y);
+  return t !== null && !m[3] && t < C.startOfDay(now) ? mk(y + 1) : t;
+}
+export default function Plan() {
+  const { state, now, update } = useStore();
+  const { c, s } = useUI();
+  const [kind, setKind] = useState<Kind>('tasks'); const [text, setText] = useState(''); const [date, setDate] = useState('');
+  const ts = parseDay(date, now), badDate = date.trim() !== '' && ts === null;
+  const ok = text.trim() !== '' && !badDate && (kind === 'tasks' || ts !== null);
+  const add = () => { if (!ok) return; const item: Item = { id: 'i' + Date.now(), text: text.trim(), ...(kind === 'tasks' ? { day: ts ? C.dayKey(ts) : null, done: false } : { ts: ts! }) }; update((p) => ({ ...p, [kind]: [...p[kind], item] })); setText(''); setDate(''); };
+  const del = (k: Kind, id: string) => update((p) => ({ ...p, [k]: p[k].filter((i) => i.id !== id) }));
+  const dates = [...state.exams.map((e) => ({ ...e, k: 'exams' as Kind, l: 'Prüfung' })), ...state.deadlines.map((e) => ({ ...e, k: 'deadlines' as Kind, l: 'Abgabe' }))].sort((a, b) => a.ts! - b.ts!);
+  const tasks = [...state.tasks].sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.day ?? '9').localeCompare(b.day ?? '9'));
+  const X = ({ k, i }: { k: Kind; i: Item }) => <Pressable accessibilityRole="button" accessibilityLabel={`${i.text} löschen`} hitSlop={10} onPress={() => del(k, i.id)}><Ionicons name="close" size={20} color={c.muted} /></Pressable>;
+  return <Page>
+    <T v="title">Planer</T>
+    <Card>
+      <View style={s.wrap}>{KINDS.map(([k, l]) => <Chip key={k} label={l} on={kind === k} onPress={() => setKind(k)} />)}</View>
+      <Field placeholder={kind === 'tasks' ? 'Was steht an?' : kind === 'exams' ? 'Welche Prüfung?' : 'Was gibst du ab?'} value={text} onChangeText={setText} maxLength={120} />
+      <Field placeholder={kind === 'tasks' ? 'Tag, z. B. 24.1. (freiwillig)' : 'Tag, z. B. 24.1.'} value={date} onChangeText={setDate} keyboardType="numbers-and-punctuation" />
+      {badDate && <T v="muted" style={{ color: c.rose }}>Bitte so eingeben: 24.1. oder 24.1.2027</T>}
+      <Btn title="Hinzufügen" kind="soft" disabled={!ok} onPress={add} />
+    </Card>
+    {dates.length > 0 && <Card><T v="head">Termine</T>{dates.map((e) => { const d = C.daysUntil(e.ts!, now); return <View key={e.id} style={s.row}><View style={{ flex: 1 }}><T>{e.text}</T><T v="muted">{e.l} · {new Date(e.ts!).toLocaleDateString('de-DE')}</T></View><T v="head" style={{ color: d >= 0 && d <= 7 ? c.rose : c.ink }}>{d < 0 ? 'vorbei' : d === 0 ? 'heute' : d === 1 ? 'morgen' : `${d} Tage`}</T><X k={e.k} i={e} /></View>; })}</Card>}
+    <Card><T v="head">Aufgaben</T>{tasks.length === 0 && <T v="muted">Noch nichts eingetragen.</T>}{tasks.map((t) => <View key={t.id} style={s.row}>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!t.done }} accessibilityLabel={t.text} style={[s.row, { flex: 1, minHeight: 44 }]} onPress={() => update((p) => { const n = { ...p, tasks: p.tasks.map((q) => (q.id === t.id ? { ...q, done: !q.done } : q)) }; return { ...n, unlocked: [...new Set([...p.unlocked, ...C.unlockedAchievements(n as any, Date.now())])] }; })}>
+        <Ionicons name={t.done ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={c.accent} /><View style={{ flex: 1 }}><T style={t.done ? { textDecorationLine: 'line-through', color: c.muted } : undefined}>{t.text}</T>{!!t.day && <T v="muted">{new Date(t.day + 'T12:00').toLocaleDateString('de-DE')}</T>}</View></Pressable><X k="tasks" i={t} /></View>)}</Card>
+    <Card><T v="head">Notizen</T><Field multiline defaultValue={state.notes} onChangeText={(v) => update((p) => ({ ...p, notes: v }))} placeholder="Nur auf diesem Gerät" style={{ minHeight: 110, paddingTop: 12, textAlignVertical: 'top' }} /></Card>
+  </Page>;
+}

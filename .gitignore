@@ -1,1 +1,7 @@
 node_modules
+app/dist
+app/.expo
+site/app
+site/404.html
+app/.claude
+app/.maestro-out

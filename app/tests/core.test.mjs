@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as C from '../site/app/core.js';
+import * as C from '../src/lib/core.js';
 
 const T0 = new Date(2026, 0, 14, 10, 0, 0).getTime(); // Mittwoch
 const MIN = 60000;
@@ -13,7 +13,7 @@ test('Begrüßung passt zur Tageszeit', () => {
   assert.match(C.greeting(new Date(2026, 0, 1, 8)), /^Guten Morgen, Luisa/);
   assert.match(C.greeting(new Date(2026, 0, 1, 13)), /^Hallo, Luisa/);
   assert.match(C.greeting(new Date(2026, 0, 1, 19)), /^Guten Abend, Luisa/);
-  assert.match(C.greeting(new Date(2026, 0, 1, 23)), /^Gute Nacht, Luisa/);
+  assert.match(C.greeting(new Date(2026, 0, 1, 23)), /^Guten Abend, Luisa/);
 });
 test('Timer basiert auf Zeitstempeln (Hintergrund/Neustart-sicher)', () => {
   const run = C.createRun({ now: T0, plannedMin: 25 });

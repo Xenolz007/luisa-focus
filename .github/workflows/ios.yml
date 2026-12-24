@@ -1,0 +1,48 @@
+name: iOS-Simulator
+# Öffnet die veröffentlichte App in Expo Go auf einem iOS-Simulator und prüft die Reels-Sperre.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      APP: exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Simulator, Expo Go und Maestro
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot $UDID &
+          (curl -fsSL https://get.maestro.mobile.dev | bash) > /dev/null &
+          mkdir -p go && cd go && npx --yes expo-go download ios 58
+          wait
+          ls -la
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - run: |
+          xcrun simctl bootstatus $UDID -b
+          APPDIR=$(find go -maxdepth 3 -name '*.app' | head -1); [ -n "$APPDIR" ] || { T=$(find go -name '*.tar.gz' | head -1); mkdir -p go/x.app; tar xzf "$T" -C go/x.app; APPDIR=go/x.app; }
+          xcrun simctl install $UDID "$APPDIR"
+          xcrun simctl openurl $UDID "$APP?channel-name=main"
+      - name: Ablauf
+        run: |
+          mkdir -p out && cd out
+          printf 'appId: host.exp.Exponent\n---\n- tapOn: { text: "Open|Öffnen", optional: true }\n' > open.yaml
+          maestro --device $UDID test open.yaml || true
+          maestro --device $UDID test ../app/.maestro/flow.yaml
+      - name: Reels-Sperre
+        run: |
+          cd out
+          xcrun simctl openurl $UDID "$APP/--/browser/instagram?channel-name=main&path=%2Freels%2F"
+          maestro --device $UDID test ../app/.maestro/reels.yaml
+      - if: always()
+        run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: ios, path: out }

@@ -28,7 +28,7 @@ def draw(size, maskable=False):
     d.ellipse([cx-.07*s,cy-bh*1.9,cx,cy-bh*1.35], fill="#A8B5A2")
     d.ellipse([cx,cy-bh*1.75,cx+.065*s,cy-bh*1.3], fill="#7E8F79")
     return im.resize((size,size), Image.LANCZOS)
-out="site/app/icons/"
+out="public/icons/"
 draw(512).save(out+"icon-512.png"); draw(192).save(out+"icon-192.png")
 draw(180).save(out+"apple-touch-icon.png"); draw(512, True).save(out+"icon-maskable-512.png")
-draw(1024).save("site/icon-1024.png")
+draw(1024).save("assets/icon.png")

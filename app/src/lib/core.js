@@ -28,14 +28,14 @@ export const MESSAGES = [
   'Ein Kapitel nach dem anderen.',
   'Es muss nicht heute alles fertig werden. Nur der nächste Schritt.',
   'Du lernst nicht für eine Note, sondern für Menschen, die dich brauchen werden.',
-  'Dein Tee wartet, dein Wissen wächst.',
+  'Tee holen, Buch aufschlagen, loslegen.',
   'Mach es dir gemütlich und bleib bei der Sache.',
   'Stell dir vor, wie stolz du in einem Jahr zurückblickst.',
   'Ablenkung ist nur ein Gedanke – der Fokus ist deine Entscheidung.',
   'Du hast schon so viel geschafft. Weiter geht’s, sanft und stetig.',
   'Dein Garten wächst mit jeder Minute.',
   'Konzentration ist eine Form von Selbstfürsorge.',
-  'Das Handy kann kurz warten. Du bist wichtiger.',
+  'Das Handy kann kurz warten.',
   'Schritt für Schritt wird aus einem Traum ein Beruf.',
   'Gute Lehrerinnen sind neugierig. Bleib neugierig!',
   'Du darfst stolz auf dich sein – gerade jetzt.',
@@ -46,7 +46,7 @@ export const MESSAGES = [
   'Was du heute verstehst, erklärst du morgen mit Leichtigkeit.',
   'Eine Klasse voller Kinder wartet auf deine Geduld und dein Wissen.',
   'Bleib dran – die Pause hast du dir gleich verdient.',
-  'Dein Fokus ist dein Superpower.',
+  'Eine Sache nach der anderen.',
   'Du bist nicht allein auf diesem Weg. Aber der Weg ist deiner.',
   'Heute ein bisschen mehr als gestern – das reicht völlig.',
   'Mit jedem Absatz wirst du sicherer.',
@@ -56,7 +56,7 @@ export const MESSAGES = [
 export const GREETING_SUBTITLES = [
   'Bereit, deinem Traum ein Stück näherzukommen?',
   'Schön, dass du da bist. Was packen wir heute an?',
-  'Ein ruhiger Moment für dich – magst du starten?',
+  'Ein ruhiger Moment zum Lernen.',
 ];
 
 export function greeting(date = new Date(), name = 'Luisa') {
@@ -64,8 +64,7 @@ export function greeting(date = new Date(), name = 'Luisa') {
   let g;
   if (h >= 5 && h < 11) g = 'Guten Morgen';
   else if (h >= 11 && h < 17) g = 'Hallo';
-  else if (h >= 17 && h < 22) g = 'Guten Abend';
-  else g = 'Gute Nacht';
+  else g = 'Guten Abend';
   return `${g}, ${name}`;
 }
 

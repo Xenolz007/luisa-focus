@@ -3,77 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Für Luisa – Luisa Focus</title>
-<meta name="description" content="Luisa Focus – Focus on You.">
+<title>Luisa Focus</title>
+<meta name="description" content="Lernzeit planen und Instagram ohne Reels nutzen.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" href="app/icons/icon-192.png">
-<link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{--bg:#FAF7F2;--card:#fff;--beige:#E8DED2;--ink:#34343A;--muted:#66666e;--sage:#A8B5A2;--sage-d:#5E7059;--rose:#D8A7B1;--lav:#C5B9DC;--serif:"New York","Iowan Old Style",Georgia,serif;--font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#1F1F24;--card:#2A2A31;--beige:#3A3733;--ink:#F3EEE8;--muted:#B2B0B8;--sage-d:#BCD0B5}}
-[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased}
-main{max-width:560px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px 60px}
-.gift{text-align:center;padding:34px 20px 28px;border-radius:32px;background:linear-gradient(160deg,color-mix(in srgb,var(--rose) 55%,var(--card)),color-mix(in srgb,var(--lav) 55%,var(--card)));position:relative;overflow:hidden}
-.gift img{width:132px;height:132px;border-radius:30px;box-shadow:0 14px 34px rgba(52,52,58,.25);animation:float 5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.gift img{animation:none}}
-h1{font-family:var(--serif);font-size:2.3rem;margin:18px 0 6px;font-weight:600;line-height:1.1}
-h2{font-family:var(--serif);font-size:1.4rem;margin:34px 0 10px;font-weight:600}
-.lead{font-family:var(--serif);font-style:italic;font-size:1.1rem}
-.btn{display:block;text-align:center;background:var(--sage-d);color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem;padding:16px;border-radius:18px;margin-top:18px;border:0;width:100%;font-family:inherit;box-shadow:0 8px 22px rgba(52,52,58,.18)}
-.btn.alt{background:var(--beige);color:var(--ink);box-shadow:none}
-.card{background:var(--card);border-radius:22px;padding:18px;border:1px solid rgba(52,52,58,.1);margin-top:14px}
-ol{padding-left:0;list-style:none;counter-reset:s;margin:0}ol li{counter-increment:s;display:flex;gap:12px;margin:12px 0}
-ol li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--sage);color:#10170f;font-weight:800;display:grid;place-content:center}
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feat div{background:var(--card);border:1px solid rgba(52,52,58,.1);border-radius:18px;padding:12px;font-size:.92rem}
-.feat b{display:block;font-size:1.3rem}
-.qr{text-align:center}.qr img{width:200px;height:200px;border-radius:16px;background:#fff;padding:10px}
-.note{border-left:4px solid var(--lav);background:color-mix(in srgb,var(--lav) 22%,var(--card));padding:12px 14px;border-radius:0 14px 14px 0;font-size:.92rem;margin-top:14px}
-.shot{display:block;margin:18px auto 0;width:min(240px,70%);border-radius:28px;border:6px solid var(--ink);box-shadow:0 14px 34px rgba(52,52,58,.25)}
-small,.muted{color:var(--muted)}
+:root{color-scheme:light dark;--bg:#FAF7F2;--card:#fff;--soft:#EFE8DE;--ink:#34343A;--muted:#66666E;--accent:#5E7059;--on:#fff;--line:#E6DFD5}
+@media(prefers-color-scheme:dark){:root{--bg:#1C1C20;--card:#27272C;--soft:#35353B;--ink:#F3EEE8;--muted:#B2B0B8;--accent:#A8B5A2;--on:#1C1C20;--line:#3A3A41}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:40px 20px 60px}
+header{text-align:center;margin-bottom:28px}header img{width:96px;height:96px;border-radius:22px}
+h1{font-size:30px;margin:14px 0 4px;line-height:1.2}h2{font-size:21px;margin:36px 0 10px}h3{font-size:17px;margin:0 0 6px}p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.btn{display:block;text-align:center;background:var(--accent);color:var(--on);text-decoration:none;font-weight:600;padding:14px;border-radius:14px}.soft{background:var(--soft);color:var(--ink)}
+a{color:var(--accent)}ol{margin:0 0 12px;padding-left:22px}li{margin:6px 0}
+.shots{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:4px 20px 14px}.shots img{height:400px;border-radius:20px;border:1px solid var(--line)}
+.qr{text-align:center}.qr img{width:190px;border-radius:12px;background:#fff;padding:8px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:28px}details>*:not(summary){margin-top:10px}
 </style>
 </head>
-<body>
-<main>
-  <section class="gift">
-    <img src="app/icons/icon-512.png" alt="App-Icon von Luisa Focus">
-    <h1>Für Luisa</h1>
-    <p class="lead">Für deine Ziele, deine Träume und deinen Weg zur Lehrerin.</p>
-    <p>Ein kleiner Begleiter, der dir hilft, dich auf die Dinge zu konzentrieren, die dir wirklich wichtig sind.</p>
-    <a class="btn" href="#installieren" id="install-btn">So bekommst du die App</a>
-  </section>
+<body><main>
+<header><img src="icon.png" alt="App-Symbol"><h1>Luisa Focus</h1><p>Lernzeit planen. Instagram nutzen, ohne in Reels hängen zu bleiben.</p></header>
 
-  <img class="shot" src="preview.png" alt="Vorschau der App: Begrüßung, Tagesziel und Lernsession starten" onerror="this.remove()">
+<div class="card"><h3>1. Expo Go installieren</h3><p class="muted">Kostenlos aus dem App Store. Luisa Focus läuft darin; ein Konto brauchst du nicht.</p><a class="btn soft" href="https://apps.apple.com/de/app/expo-go/id982107779">Zum App Store</a></div>
+<div class="card"><h3>2. Luisa Focus öffnen</h3><p class="muted">Auf dem iPhone antippen und „Öffnen“ bestätigen. Danach steht die App in Expo Go unter den zuletzt geöffneten.</p><a class="btn" href="exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04?channel-name=main">Luisa Focus öffnen</a></div>
+<div class="card"><h3>3. Bei Instagram anmelden</h3><p class="muted" style="margin:0">In der App auf „Social“, dann „Instagram“. Du meldest dich direkt bei Instagram an. Unter „Anleitung ansehen“ steht, wie du die normale Instagram-App sperrst.</p></div>
 
-  <h2 id="installieren">Installation auf dem iPhone</h2>
-  <div class="card"><ol>
-    <li><span>Öffne diese Seite in <b>Safari</b> (nicht in Instagram, WhatsApp o. Ä. – dort geht die Installation nicht).</span></li>
-    <li><span>Tippe unten auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil nach oben).</span></li>
-    <li><span>Scrolle und wähle <b>„Zum Home-Bildschirm“</b>.</span></li>
-    <li><span>Tippe auf <b>„Hinzufügen“</b>. Fertig – Luisa Focus liegt jetzt auf deinem Homescreen.</span></li>
-  </ol>
-  <a class="btn alt" href="app/index.html">App direkt im Browser öffnen</a>
-  <button class="btn" id="a2hs" hidden>Jetzt installieren</button></div>
-  <p class="muted"><small>Kostenlos, ohne Konto, ohne Werbung. Nach dem ersten Öffnen funktioniert die App auch offline. Deine Daten bleiben auf deinem Gerät.</small></p>
+<div class="shots"><img src="bild-start.png" alt="Startseite mit Auswahl der Lernzeit"><img src="bild-sperre.png" alt="Hinweis: Reels sind gesperrt"><img src="bild-fortschritt.png" alt="Fortschritt mit Lerngarten"></div>
 
-  <h2>QR-Code</h2>
-  <div class="card qr"><img src="qr.png" alt="QR-Code, der zu dieser Seite führt" onerror="this.parentElement.hidden=true"><p class="muted"><small>Mit der iPhone-Kamera scannen, dann in Safari öffnen.</small></p></div>
+<h2>Was gesperrt wird</h2>
+<div class="card"><p><b>Instagram:</b> Reels und Empfehlungen. Nachrichten, Profile, Beiträge und Storys bleiben.</p><p><b>YouTube:</b> Shorts und Vorschläge. Beim Lernen auch alle Videos, die nicht freigegeben sind.</p><p style="margin:0"><b>TikTok:</b> Feed und Videos. Suche und Profile bleiben. Nachrichten bietet TikTok im mobilen Web oft nicht an.</p></div>
+<p class="muted">Der Filter wirkt in Luisa Focus, nicht in den normalen Apps von Instagram, YouTube und TikTok. Snapchat lässt sich nur als ganze App über Apples Bildschirmzeit sperren. Mitteilungen über neue Nachrichten gibt es im Filter-Browser nicht.</p>
 
-  <h2>Was die App kann</h2>
-  <div class="feat">
-    <div><b>⏳</b>Fokus-Timer von 15 bis 180 Min. oder eigene Dauer</div>
-    <div><b>🌸</b>Lerngarten, der mit dir wächst</div>
-    <div><b>🍅</b>Pomodoro mit Pausen</div>
-    <div><b>🗓️</b>Aufgaben, Prüfungen, Fristen</div>
-    <div><b>📊</b>Statistik mit echten Zahlen</div>
-    <div><b>💬</b>40+ aufmunternde Motivationssprüche</div>
-  </div>
+<h2>Andere Wege</h2>
+<details id="safari"><summary>Der gleiche Filter in Safari</summary><ol><li>Die kostenlose App <a href="https://apps.apple.com/de/app/userscripts/id1463298887">Userscripts</a> laden, einmal öffnen und einen Ordner festlegen.</li><li>In den iPhone-Einstellungen unter Safari, Erweiterungen „Userscripts“ einschalten und für instagram.com, youtube.com und tiktok.com erlauben.</li><li>In Safari den <a href="app/luisa-filter.user.js">Filter öffnen</a>, in der Adressleiste auf das Erweiterungs-Symbol und „Userscripts“ tippen, dann installieren.</li></ol><p class="muted">Danach fehlen Reels und Shorts auch auf instagram.com und youtube.com in Safari.</p></details>
+<details><summary>Nur Timer und Planer, ohne Expo Go</summary><p>Die Web-Version in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Der Instagram-Filter ist darin nicht enthalten.</p><a class="btn soft" href="app/">Web-Version öffnen</a></details>
+<details><summary>Datenschutz</summary><p>Lernzeiten, Aufgaben und Notizen bleiben auf dem Gerät. Keine Werbung, kein Tracking. Luisa Focus liest weder Passwörter noch Nachrichten.</p></details>
 
-  <div class="note"><b>Ganz ehrlich:</b> Diese kostenlose Web-App kann keine anderen Apps wie Instagram oder TikTok sperren – das erlaubt iOS Web-Apps nicht. Sie hilft dir mit Timer, Garten und bewusster Entscheidung. Eine echte Sperre braucht eine native App und ein bezahltes Apple-Entwicklerkonto; der Quellcode dafür liegt bereit.</div>
+<h2>Weitergeben</h2><div class="card qr"><img src="qr.png" alt="QR-Code zu dieser Seite"><p class="muted" style="margin:0">Mit der iPhone-Kamera scannen</p></div>
 </main>
-<script>
-let dp; addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.getElementById('a2hs');b.hidden=false;b.onclick=()=>dp.prompt();});
-</script>
-</body>
-</html>
+<script>if(location.hash==='#safari')document.getElementById('safari').open=true</script>
+</body></html>

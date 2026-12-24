@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Luisa Focus",
+    "slug": "luisa-focus",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "luisafocus",
+    "userInterfaceStyle": "automatic",
+    "runtimeVersion": "exposdk:58.0.0",
+    "ios": {
+      "bundleIdentifier": "app.luisafocus",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.luisafocus"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FAF7F2",
+          "image": "./assets/splash.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "da3922d0-5223-4ea8-92e5-da102adb6a04"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04"
+    }
+  }
+}
