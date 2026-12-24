@@ -14,4 +14,13 @@ appId: host.exp.Exponent
     commands:
       - tapOn: { text: "Continue", optional: true }
       - waitForAnimationToEnd: { timeout: 4000 }
+# Expo Gos eigenes Menü: schwebenden Knopf ausschalten, dann schließen.
+- extendedWaitUntil: { visible: "Tools button", timeout: 8000, optional: true }
+- repeat:
+    times: 3
+    while: { visible: "Tools button" }
+    commands:
+      - tapOn: { point: "85%,86%" }
+      - tapOn: { point: "91%,50%" }
+      - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: 01-offen

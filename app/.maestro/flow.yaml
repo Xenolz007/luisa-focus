@@ -10,6 +10,6 @@ appId: host.exp.Exponent
 - tapOn: "Nachrichten ohne Reels"
 - extendedWaitUntil: { visible: "Social ohne Sog", timeout: 30000 }
 - takeScreenshot: 03-social
-- tapOn: "Instagram.*Ohne Reels.*"
+- tapOn: "Instagram öffnen"
 - waitForAnimationToEnd: { timeout: 20000 }
 - takeScreenshot: 04-instagram

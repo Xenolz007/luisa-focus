@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, Switch, View } from 'react-native';
 import * as C from '../../lib/core.js';
@@ -27,10 +27,7 @@ function Start() {
   const days = C.streak(state.sessions as any, now);
   const valid = Number.isInteger(min) && min >= 1 && min <= 600;
   return <Page>
-    <View style={[s.row, { justifyContent: 'space-between' }]}>
-      <T v="title" style={{ flex: 1 }}>{C.greeting(new Date(now), st.name)}</T>
-      <Link href="/settings" asChild><Pressable accessibilityRole="button" accessibilityLabel="Einstellungen" hitSlop={10}><Ionicons name="settings-outline" size={24} color={c.muted} /></Pressable></Link>
-    </View>
+    <T v="title">{C.greeting(new Date(now), st.name)}</T>
     <T style={{ color: c.muted }}>{C.messageAt(state.messageIndex)}</T>
     <Card>
       <T v="head">Wie lange möchtest du lernen?</T>
@@ -51,6 +48,7 @@ function Start() {
       <Bar value={today / Math.max(1, st.dailyGoalMin)} />
       {days > 1 && <T v="muted">{days} Tage in Folge</T>}
     </Card>
+    <Btn title="Einstellungen" kind="plain" onPress={() => router.push('/settings')} />
   </Page>;
 }
 

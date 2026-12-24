@@ -15,7 +15,7 @@ export default function Social() {
     <T v="title">Social ohne Sog</T>
     <T style={{ color: c.muted }}>Nachrichten und Profile ja, Reels und Shorts nein.</T>
     {web ? <Card><T v="head">Im Browser: Safari-Filter</T><T>Diese Web-Version kann Instagram nicht selbst öffnen. Mit dem kostenlosen Safari-Filter sperrst du Reels direkt auf instagram.com.</T><Btn title="So geht’s" onPress={() => { Linking.openURL('https://xenolz007.github.io/luisa-focus/#safari'); }} /></Card>
-      : <Card>{SERVICES.map((x, i) => <Pressable key={x.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/browser/[service]', params: { service: x.id } })} style={({ pressed }) => [s.row, { minHeight: 60, opacity: pressed ? 0.6 : 1, borderTopWidth: i ? 1 : 0, borderTopColor: c.line, paddingTop: i ? 12 : 0 }]}>
+      : <Card>{SERVICES.map((x, i) => <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={`${x.name} öffnen`} accessibilityHint={x.info} onPress={() => router.push({ pathname: '/browser/[service]', params: { service: x.id } })} style={({ pressed }) => [s.row, { minHeight: 60, opacity: pressed ? 0.6 : 1, borderTopWidth: i ? 1 : 0, borderTopColor: c.line, paddingTop: i ? 12 : 0 }]}>
         <Ionicons name={x.icon as ComponentProps<typeof Ionicons>['name']} size={26} color={c.accent} />
         <View style={{ flex: 1 }}><T v="head">{x.name}</T><T v="muted">{x.info}</T></View><Ionicons name="chevron-forward" size={18} color={c.muted} /></Pressable>)}</Card>}
     {!web && <Card>
