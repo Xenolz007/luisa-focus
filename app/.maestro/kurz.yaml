@@ -1,0 +1,15 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 60000 }
+- takeScreenshot: 02-start
+- tapOn: "Andere"
+- tapOn: "Eigene Dauer in Minuten"
+- eraseText: 4
+- inputText: "1"
+- tapOn: "Wie lange möchtest du lernen.*"
+- scrollUntilVisible: { element: "Lernzeit starten", direction: DOWN, centerElement: true, timeout: 40000 }
+- tapOn: "Lernzeit starten"
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: { text: "Allow|Erlauben", optional: true }
+- extendedWaitUntil: { visible: "Hier wächst.*", timeout: 30000 }
+- pressKey: Home

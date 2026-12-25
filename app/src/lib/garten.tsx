@@ -4,7 +4,8 @@ import { WebView } from 'react-native-webview';
 import { useGarten, type GartenProps } from './gartenstand';
 import { Btn, T, useUI } from './ui';
 
-const SEITE = 'https://xenolz007.github.io/luisa-focus/app/lerngarten/index.html';
+// Der Vorschaukanal zeigt den Garten aus dem geprüften Stand (scripts/publish-expo.mjs).
+const SEITE = process.env.EXPO_PUBLIC_GARTEN || 'https://xenolz007.github.io/luisa-focus/app/lerngarten/index.html';
 export function Garten({ mini }: GartenProps) {
   const { c } = useUI();
   const ref = useRef<WebView<{}>>(null), [da, setDa] = useState(false), [fehler, setFehler] = useState(false);

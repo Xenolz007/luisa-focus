@@ -37,7 +37,7 @@
     "publish:expo": "node scripts/publish-expo.mjs",
     "build:web": "node scripts/build-web.mjs",
     "build:filter": "node scripts/build-filter.mjs",
-    "test": "node --test tests/core.test.mjs tests/filter.test.mjs",
+    "test": "node --test tests/core.test.mjs tests/filter.test.mjs tests/langzeit.test.mjs",
     "test:app": "node scripts/test-app.mjs",
     "test:rand": "node scripts/test-rand.mjs",
     "test:live": "node scripts/test-live.mjs",

@@ -15,4 +15,8 @@ appId: host.exp.Exponent
 - takeScreenshot: 03-social
 - tapOn: "Instagram öffnen"
 - waitForAnimationToEnd: { timeout: 20000 }
+- extendedWaitUntil: { visible: "Noch \\d.*", timeout: 30000 }
 - takeScreenshot: 04-instagram
+- tapOn: "Schließen"
+- tapOn: "Lernen.*"
+- extendedWaitUntil: { visible: "Hier wächst.*", timeout: 20000 }

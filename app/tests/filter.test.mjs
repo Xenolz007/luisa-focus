@@ -45,3 +45,17 @@ test('Filter-Browser bleibt auf erlaubten Seiten', async () => {
   for (const u of ['https://www.instagram.com/direct/', 'https://instagram.com', 'https://INSTAGRAM.com:443/x?y']) assert.ok(erlaubt(u), u);
   for (const u of ['https://instagram.com:x@fremd.de/', 'https://instagram.com@fremd.de/', 'https://instagram.com.fremd.de/', 'https://xinstagram.com/', 'http://instagram.com/', 'https://instagram.com\\@fremd.de/']) assert.ok(!erlaubt(u), u);
 });
+test('Schreibweisen und Umwege: Reels und Videos bleiben zu, Erlaubtes bleibt offen', () => {
+  for (const p of ['//reels/', '/%72eels/', '/REELS/', '/reel/A//']) assert.equal(reason(IG + p), 'reels', p);
+  for (const u of ['https://www.facebook.com/reel/1', 'https://m.facebook.com/watch/?v=1', 'https://www.facebook.com/reels/']) assert.equal(reason(u), 'reels', u);
+  for (const u of ['https://www.facebook.com/login.php', 'https://m.facebook.com/dialog/oauth', 'https://www.facebook.com/', IG + '/explorewithlea/', IG + '/reels.fan/', IG + '/tv.fan/', IG + '/%E0%A4%A']) assert.equal(reason(u), null, u);
+  for (const p of ['/v/zzz', '/e/zzz', '/clip/zzz', '/watch/zzz']) assert.equal(reason(YT + p), 'video', p);
+  assert.equal(reason('https://music.youtube.com/watch?v=zzz'), 'video'); assert.equal(reason('https://youtu.be/abc123/'), null);
+  for (const p of ['/about', '/community-guidelines']) assert.equal(reason(TT + p), null, p);
+});
+test('Links nach draußen: Weiterleitungen werden erkannt, App-Links bleiben beim Filter', () => {
+  const quelle = readFileSync(new URL('../src/lib/services.ts', import.meta.url), 'utf8'), re = new Function('return ' + /istWeiterleitung = \(url: string\) => (\/.*\/i)\.test/.exec(quelle)[1])();
+  for (const u of ['https://l.instagram.com/?u=https%3A%2F%2Funi.de', 'https://l.facebook.com/l.php?u=x', 'https://www.youtube.com/redirect?q=x']) assert.ok(re.test(u), u);
+  for (const u of ['https://www.instagram.com/lea/', 'https://fremd.de/?l.instagram.com/', 'https://l.instagram.com.fremd.de/']) assert.ok(!re.test(u), u);
+  assert.match(readFileSync(new URL('../src/app/browser/[service].tsx', import.meta.url), 'utf8'), /originWhitelist=\{\['\*'\]\}/);
+});

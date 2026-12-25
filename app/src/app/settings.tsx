@@ -21,11 +21,11 @@ export default function Settings() {
   const [cat, setCat] = useState(''); const [vid, setVid] = useState('');
   const Row = ({ t, on }: { t: string; on: () => void }) => <View style={[s.row, { minHeight: 36 }]}><T style={{ flex: 1 }}>{t}</T><Pressable accessibilityRole="button" accessibilityLabel={`${t} entfernen`} hitSlop={10} onPress={on}><Ionicons name="close" size={20} color={c.muted} /></Pressable></View>;
   const wipe = () => { const go = () => replaceAll(null); if (Platform.OS === 'web') { if (window.confirm('Alle Daten unwiderruflich löschen?')) go(); } else Alert.alert('Alle Daten löschen?', 'Lernzeiten, Garten, Planer und Notizen sind danach weg.', [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Löschen', style: 'destructive', onPress: go }]); };
-  const exportData = () => { const j = JSON.stringify(state, null, 2); if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' })); a.download = 'isi-focus.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); } else Share.share({ message: j }).catch(() => {}); };
+  const exportData = () => { const j = JSON.stringify(state); if (Platform.OS === 'web') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' })); a.download = 'isi-focus.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); } else Share.share({ message: j }).catch(() => {}); };
   const [text, setText] = useState<string | null>(null), [meldung, setMeldung] = useState('');
   const einspielen = (roh: string) => {
     const b = C.parseBackup(roh); if (!b) return setMeldung('Das ist keine Sicherung aus Isi Focus.');
-    const go = () => { replaceAll(b); setText(null); setMeldung(`Eingespielt: ${b.sessions.length} Lernzeiten.`); }, frage = 'Die jetzigen Daten auf diesem Gerät werden ersetzt.';
+    const n = C.mergeState(b).sessions.length, go = () => { replaceAll(b); setText(null); setMeldung(`Eingespielt: ${n} ${n === 1 ? 'Lernzeit' : 'Lernzeiten'}.`); }, frage = 'Die jetzigen Daten auf diesem Gerät werden ersetzt.';
     if (Platform.OS === 'web') { if (window.confirm(`Sicherung einspielen? ${frage}`)) go(); } else Alert.alert('Sicherung einspielen?', frage, [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Einspielen', onPress: go }]);
   };
   const importData = () => { setMeldung(''); if (Platform.OS !== 'web') return setText(text === null ? '' : null); const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.hidden = true; document.body.append(i); i.onchange = () => { i.files?.[0]?.text().then(einspielen, () => setMeldung('Die Datei lässt sich nicht lesen.')); i.remove(); }; i.click(); };

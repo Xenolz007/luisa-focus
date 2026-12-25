@@ -5,7 +5,7 @@ import { Modal, Pressable, Switch, useWindowDimensions, View } from 'react-nativ
 import * as C from '../../lib/core.js';
 import { Garten } from '../../lib/garten';
 import { ARTEN } from '../../lib/gartenarten.js';
-import { useStore } from '../../lib/store';
+import { useSekunde, useStore } from '../../lib/store';
 import { F } from '../../lib/theme';
 import { Bar, Bild, BLUME, Btn, Card, Chip, Field, Page, T, useUI } from '../../lib/ui';
 
@@ -17,7 +17,7 @@ export default function Learn() {
 }
 
 function Start() {
-  const { state, now, start } = useStore();
+  const { state, now, speicherFehler, start } = useStore();
   const { c, s } = useUI();
   const st = state.settings;
   const [min, setMin] = useState(st.lastDuration);
@@ -36,6 +36,7 @@ function Start() {
   return <Page>
     <T v="title">{C.greeting(new Date(now), st.name)}</T>
     <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex, state.settings.name)}</T>
+    {speicherFehler && <Card><T accessibilityLiveRegion="polite" style={{ color: c.rose }}>Gerade lässt sich nichts speichern. Prüfe den freien Speicherplatz und öffne die App neu.</T></Card>}
     <Pressable accessibilityRole="button" accessibilityLabel={`${art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}. ${blumen} ${blumen === 1 ? 'Blume' : 'Blumen'}, Garten öffnen`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: flach ? 108 : 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
       {offen && <Garten mini />}
       <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: c.card, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -69,7 +70,7 @@ function Start() {
 }
 
 function Running() {
-  const { state, now, stop } = useStore();
+  const { state, stop } = useStore(), now = useSekunde();
   const { c, s } = useUI();
   const [ask, setAsk] = useState(false);
   const [wait, setWait] = useState(0);

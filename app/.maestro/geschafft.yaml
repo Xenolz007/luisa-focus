@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+---
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: "Geschafft!", timeout: 30000 }
+- assertVisible: "1 Min. gelernt"
+- takeScreenshot: 03-geschafft
+- scrollUntilVisible: { element: "Fertig", direction: DOWN, timeout: 20000 }
+- tapOn: "Fertig"

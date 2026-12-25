@@ -8,7 +8,7 @@ const opts = { active: true, focus: false, learnVideos: true, allowedVideos: [],
 writeFileSync(new URL('public/luisa-filter.user.js', root), `// ==UserScript==
 // @name         Isi Focus: ohne Reels & Shorts
 // @namespace    luisa-focus
-// @version      2.1.0
+// @version      2.2.0
 // @description  Sperrt Instagram Reels, YouTube Shorts und den TikTok-Feed. Nachrichten, Profile und Suche bleiben.
 // @match        https://*.instagram.com/*
 // @match        https://*.youtube.com/*

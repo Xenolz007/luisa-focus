@@ -1,0 +1,19 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Lernen.*", timeout: 60000 }
+- takeScreenshot: ${ART}-1-lernen
+- tapOn: "Social.*"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: ${ART}-2-social
+- tapOn: "Planer.*"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: ${ART}-3-planer
+- tapOn: "Erfolge.*"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: ${ART}-4-erfolge
+- tapOn: "Lernen.*"
+- scrollUntilVisible: { element: "Einstellungen", direction: DOWN, timeout: 40000 }
+- tapOn: "Einstellungen"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: ${ART}-5-einstellungen
+- tapOn: "Zurück|Isi Focus"

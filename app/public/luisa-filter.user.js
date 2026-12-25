@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Isi Focus: ohne Reels & Shorts
 // @namespace    luisa-focus
-// @version      2.1.0
+// @version      2.2.0
 // @description  Sperrt Instagram Reels, YouTube Shorts und den TikTok-Feed. Nachrichten, Profile und Suche bleiben.
 // @match        https://*.instagram.com/*
 // @match        https://*.youtube.com/*
@@ -21,25 +21,29 @@ function luisaDecide(href, opts) {
   if (!opts || !opts.active) return null;
   let u;
   try { u = new URL(href); } catch (e) { return null; }
-  const host = u.hostname.replace(/^(www|m)\./, '');
-  const path = u.pathname.replace(/\/+$/, '') || '/';
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  let path = u.pathname;
+  try { path = decodeURIComponent(path); } catch (e) {}
+  path = path.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
 
   if (host === 'instagram.com') {
     if (/^\/(u\/)?(reels?|tv)(\/|$)/i.test(path)) return { service: 'instagram', reason: 'reels' };
     if (/^\/[^/]+\/reels?(\/|$)/i.test(path) && !/^\/(direct|accounts|explore|stories|p)\//i.test(path)) return { service: 'instagram', reason: 'reels' };
     return null;
   }
+  // Facebook ist nur für die Anmeldung erreichbar, seine Reels bleiben ebenfalls zu.
+  if (/(^|\.)facebook\.com$/.test(host)) return /^\/(reels?|watch)(\/|$)/i.test(path) ? { service: 'instagram', reason: 'reels' } : null;
   if (host === 'youtube.com' || host === 'youtu.be') {
     if (/^\/shorts(\/|$)/i.test(path)) return { service: 'youtube', reason: 'shorts' };
     if (/^\/feed\/(trending|explore)/i.test(path)) return { service: 'youtube', reason: 'feed' };
-    const id = host === 'youtu.be' ? path.slice(1) : path === '/watch' ? u.searchParams.get('v') : (path.match(/^\/(?:embed|live)\/([\w-]+)/) || [])[1];
+    const id = host === 'youtu.be' ? path.slice(1) : path === '/watch' ? u.searchParams.get('v') : (path.match(/^\/(?:embed|live|v|e|clip|watch)\/([\w-]+)/) || [])[1];
     if (id && opts.focus && !opts.learnVideos && (opts.allowedVideos || []).indexOf(id) < 0) return { service: 'youtube', reason: 'video' };
     return null;
   }
   if (host === 'tiktok.com') {
     // Positivliste: alles, was kein Feed ist.
     const p = path.replace(/^\/[a-z]{2}(-[A-Za-z]{2,4})?(?=\/|$)/, '') || '/';
-    if (/^\/(login|signup|logout|inbox|messages|profile|search|setting|settings|legal|business|passport)(\/|$)/i.test(p)) return null;
+    if (/^\/(login|signup|logout|inbox|messages|profile|search|setting|settings|legal|business|passport|about|community-guidelines)(\/|$)/i.test(p)) return null;
     if (/^\/@[^/]+$/.test(p)) return null;
     return { service: 'tiktok', reason: 'feed' };
   }
@@ -48,7 +52,7 @@ function luisaDecide(href, opts) {
 
 function luisaInstall(initial) {
   if (window.__luisaFilter) { window.__luisaFilter.update(initial); return; }
-  let opts = initial, last = '', blocked = null, overlay = null, style = null;
+  let opts = initial, last = '', blocked = null, overlay = null, style = null, grund = '', rest = null;
   const TEXT = {
     reels: ['Reels sind gesperrt', 'Nachrichten, Profile und Beiträge kannst du ganz normal nutzen.'],
     shorts: ['Shorts sind gesperrt', 'Über die Suche findest du weiterhin normale Videos.'],
@@ -66,7 +70,7 @@ function luisaInstall(initial) {
     H + ' a[href="/reels/"]', H + ' a[href*="applink.instagram.com"]',
     H + '[data-luisa="ig-feed"] article:has(a[href*="/reel/"])', H + '[data-luisa="ig-feed"] article:has(video)',
     H + '[data-luisa="ig-explore"] a[href*="/p/"]', H + '[data-luisa="ig-explore"] a[href*="/reel/"]', H + '[data-luisa="ig-explore"] video',
-    H + '[data-luisa^="ig"] a[href$="/reels/"]',
+    H + '[data-luisa^="ig"]:not([data-luisa="ig-chat"]) a[href$="/reels/"]',
     // YouTube: Shorts überall, Startseiten-Feed, Vorschläge neben/unter Videos
     H + ' ytm-shorts-lockup-view-model', H + ' ytm-reel-shelf-renderer', H + ' ytd-reel-shelf-renderer', H + ' grid-shelf-view-model:has(a[href^="/shorts"])',
     H + ' ytm-pivot-bar-item-renderer:has(.pivot-shorts)', H + ' ytm-video-with-context-renderer:has(a[href^="/shorts"])',
@@ -80,15 +84,22 @@ function luisaInstall(initial) {
   function kind() {
     if (!opts.active) return null;
     const h = location.hostname.replace(/^(www|m)\./, ''), p = location.pathname;
-    if (h === 'instagram.com') return p === '/' ? 'ig-feed' : p.indexOf('/explore') === 0 ? 'ig-explore' : 'ig';
+    if (h === 'instagram.com') return p === '/' ? 'ig-feed' : /^\/explore(\/|$)/.test(p) ? 'ig-explore' : /^\/direct(\/|$)/.test(p) ? 'ig-chat' : 'ig';
     if (h === 'youtube.com') return p === '/' ? 'yt-home' : p === '/watch' ? 'yt-watch' : 'yt';
     if (h === 'tiktok.com') return 'tt';
     return null;
   }
   function pauseAll() { document.querySelectorAll('video,audio').forEach((v) => { try { v.pause(); } catch (e) {} }); }
   function el(tag, css, text) { const n = document.createElement(tag); n.style.cssText = css; if (text) n.textContent = text; return n; }
+  function restzeit() {
+    if (!rest) return;
+    const m = opts.endAt ? Math.ceil((opts.endAt - Date.now()) / 60000) : 0, t = m > 0 ? 'Noch ' + m + ' Min. Lernzeit' : '';
+    if (rest.textContent !== t) rest.textContent = t;
+  }
   function show(b) {
+    if (overlay && grund === b.service + b.reason) return; // gleicher Grund: Spruch nicht mitten im Lesen wechseln
     if (overlay) overlay.remove();
+    grund = b.service + b.reason;
     const t = TEXT[b.reason], home = HOME[b.service], font = 'font-family:-apple-system,system-ui,sans-serif;';
     overlay = el('div', 'position:fixed;inset:0;z-index:2147483647;background:#FFF6F1;color:#3A2A35;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;box-sizing:border-box;' + font);
     overlay.id = 'luisa-block';
@@ -97,9 +108,10 @@ function luisaInstall(initial) {
     const msgs = opts.messages || [];
     if (msgs.length) overlay.appendChild(el('div', 'font-size:17px;line-height:1.45;max-width:300px;margin-bottom:10px;', msgs[Math.floor(Math.random() * msgs.length)]));
     overlay.appendChild(el('div', 'font-size:15px;line-height:1.45;color:#75616E;max-width:300px;margin-bottom:24px;', t[1]));
-    if (opts.endAt && opts.endAt > Date.now()) overlay.appendChild(el('div', 'font-size:15px;color:#75616E;margin-bottom:24px;', 'Noch ' + Math.ceil((opts.endAt - Date.now()) / 60000) + ' Min. Lernzeit'));
+    rest = el('div', 'font-size:15px;color:#75616E;margin-bottom:24px;');
+    overlay.appendChild(rest); restzeit();
     const go = el('button', 'border:0;border-radius:22px;background:#C93F6D;color:#fff;font-size:17px;font-weight:600;padding:15px 26px;min-width:240px;' + font, home[0]);
-    go.addEventListener('click', () => { location.assign(home[1]); });
+    go.addEventListener('click', () => { location.replace(home[1]); /* „Zurück“ führt so nicht wieder in die Sperre */ });
     overlay.appendChild(go);
     overlay.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     document.documentElement.appendChild(overlay);
@@ -119,7 +131,7 @@ function luisaInstall(initial) {
         if (fresh && window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'blocked', service: b.service, reason: b.reason }));
       } else { blocked = null; if (overlay) { overlay.remove(); overlay = null; } }
     }
-    if (blocked) { pauseAll(); if (overlay && !overlay.isConnected) root.appendChild(overlay); }
+    if (blocked) { pauseAll(); restzeit(); if (overlay && !overlay.isConnected) root.appendChild(overlay); }
   }
   ['pushState', 'replaceState'].forEach((n) => {
     const orig = history[n];
@@ -132,6 +144,8 @@ function luisaInstall(initial) {
   setInterval(check, 250); // Netz, falls die Seite ohne History-API umschaltet
   window.__luisaFilter = { update(o) { opts = o; check(true); }, state: () => blocked };
   check();
+  // Gibt es die Seite noch gar nicht, sofort prüfen, sobald sie entsteht.
+  if (!document.documentElement) { const o = new MutationObserver(() => { if (document.documentElement) { o.disconnect(); check(); } }); o.observe(document, { childList: true }); }
 }
 
 

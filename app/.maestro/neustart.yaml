@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Hier wächst.*", timeout: 60000 }
+- takeScreenshot: 05-nach-neustart
+- tapOn: "Beenden"
+- extendedWaitUntil: { visible: "Jetzt beenden\\?", timeout: 10000 }
+- takeScreenshot: 06-beenden
+- tapOn: "Weiterlernen"

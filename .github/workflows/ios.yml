@@ -1,13 +1,28 @@
 name: iOS-Simulator
-# Öffnet die veröffentlichte App in Expo Go auf einem iOS-Simulator und prüft die Reels-Sperre.
-on: { workflow_dispatch: { inputs: { runner: { default: macos-15-intel, type: string }, sdk: { default: '58', type: string } } } }
+# Öffnet die App in Expo Go auf mehreren iOS-Simulatoren. kanal=vorschau prüft eine Fassung, bevor sie veröffentlicht wird.
+on:
+  workflow_dispatch:
+    inputs:
+      runner: { default: macos-15-intel, type: string }
+      sdk: { default: '58', type: string }
+      kanal: { default: main, type: string }
 permissions: { contents: read }
 jobs:
   simulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { teil: filter, geraet: 'iPhone SE' }
+          - { teil: ablauf, geraet: 'iPhone SE' }
+          - { teil: garten, geraet: 'iPhone.*Pro Max' }
+          - { teil: seiten, geraet: 'iPad' }
+    name: ${{ matrix.teil }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 80
     env:
       APP: exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04
+      Q: channel-name=${{ inputs.kanal }}
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_DRIVER_STARTUP_TIMEOUT: "400000"
       npm_config_fetch_retries: "6"
@@ -19,59 +34,73 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Simulator, Expo Go und Maestro
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,re,sys
+          d=json.load(sys.stdin)['devices']; a=[(k,x) for k in sorted(d) if 'iOS' in k for x in d[k]]
+          m=[e for e in a if re.search(sys.argv[1],e[1]['name'])] or [e for e in a if e[1]['name'].startswith('iPhone')]
+          print('Gerät:',m[-1][1]['name'],m[-1][0].split('.')[-1],file=sys.stderr); print(m[-1][1]['udid'])" '${{ matrix.geraet }}')
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot $UDID &
           (curl -fsSL https://get.maestro.mobile.dev | bash) > /dev/null &
           mkdir -p go && cd go && npx --yes expo-go download ios ${{ inputs.sdk }}
           wait
-          ls -la
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      # Der Vorschaukanal zeigt den Garten aus diesem Stand statt den veröffentlichten.
+      - name: Garten aus diesem Stand bereitstellen
+        run: |
+          mkdir -p srv/luisa-focus && ln -s "$PWD/app/public" srv/luisa-focus/app
+          nohup python3 -m http.server 8088 --bind 127.0.0.1 -d srv > srv.log 2>&1 &
       - run: |
           xcrun simctl bootstatus $UDID -b
           APPDIR=$(find go -maxdepth 3 -name '*.app' | head -1); [ -n "$APPDIR" ] || { T=$(find go -name '*.tar.gz' | head -1); mkdir -p go/x.app; tar xzf "$T" -C go/x.app; APPDIR=go/x.app; }
           xcrun simctl install $UDID "$APPDIR"
-          xcrun simctl openurl $UDID "$APP?channel-name=main"
-      - name: Öffnen
-        run: mkdir -p out && cd out && for i in 1 2; do maestro --device $UDID test ../app/.maestro/open.yaml && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
-      # Zuerst die Sperre: Direktlink auf /reels/ im Filter-Browser der App.
+          mkdir -p out
+          cat > oeffne.sh <<'SH'
+          cd "$GITHUB_WORKSPACE/out"
+          for i in 1 2; do xcrun simctl openurl $UDID "$1"; maestro --device $UDID test ../app/.maestro/open.yaml && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
+          SH
+      # Direktlink auf /reels/ im Filter-Browser der App.
       - name: Reels-Sperre
+        if: ${{ matrix.teil == 'filter' }}
         run: |
-          cd out
-          xcrun simctl openurl $UDID "$APP/--/browser/instagram?channel-name=main&path=%2Freels%2F"
-          maestro --device $UDID test ../app/.maestro/open.yaml
-          maestro --device $UDID test ../app/.maestro/reels.yaml
-      - name: Gegenprobe ohne App (Statuscode und Safari)
-        if: ${{ !cancelled() }}
-        run: |
-          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
-          for p in direct/inbox/ accounts/login/ reels/; do curl -s -m 20 -o /dev/null -A "$UA" -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document' -H 'Accept: text/html' -w "GEGENPROBE /$p %{http_code} %{size_download} %{redirect_url}\n" "https://www.instagram.com/$p"; done
-          xcrun simctl openurl $UDID "https://www.instagram.com/direct/inbox/"; sleep 25
-          xcrun simctl io $UDID screenshot out/safari-instagram.png
+          bash oeffne.sh "$APP/--/browser/instagram?$Q&path=%2Freels%2F"
+          cd out && maestro --device $UDID test ../app/.maestro/reels.yaml
       - name: YouTube
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'filter' && !cancelled() }}
         run: |
-          cd out
-          xcrun simctl openurl $UDID "$APP/--/browser/youtube?channel-name=main&path=%2Fresults%3Fsearch_query%3Ddidaktik"
-          maestro --device $UDID test ../app/.maestro/open.yaml
-          maestro --device $UDID test ../app/.maestro/youtube.yaml
+          bash oeffne.sh "$APP/--/browser/youtube?$Q&path=%2Fresults%3Fsearch_query%3Ddidaktik"
+          cd out && maestro --device $UDID test ../app/.maestro/youtube.yaml
       - name: Garten
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'garten' }}
         run: |
-          cd out
-          xcrun simctl openurl $UDID "$APP/--/garten?channel-name=main"
-          maestro --device $UDID test ../app/.maestro/open.yaml
-          maestro --device $UDID test ../app/.maestro/garten.yaml
+          bash oeffne.sh "$APP/--/garten?$Q"
+          cd out && maestro --device $UDID test ../app/.maestro/garten.yaml
+      # Nur wer kurz gelernt hat, bekommt die Mitteilung: 1 Minute lernen, App in den Hintergrund, Banner fotografieren.
+      - name: Mitteilung am Ende der Lernzeit
+        if: ${{ matrix.teil == 'ablauf' }}
+        run: |
+          bash oeffne.sh "$APP?$Q"
+          cd out && maestro --device $UDID test ../app/.maestro/kurz.yaml
+          for i in $(seq 1 24); do xcrun simctl io $UDID screenshot mitteilung-$(printf %02d $i).png > /dev/null 2>&1; sleep 2; done
+          maestro --device $UDID test ../app/.maestro/geschafft.yaml
       - name: Ablauf
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'ablauf' && !cancelled() }}
+        run: cd out && maestro --device $UDID test ../app/.maestro/flow.yaml
+      - name: Neustart während der Lernzeit
+        if: ${{ matrix.teil == 'ablauf' && !cancelled() }}
         run: |
-          cd out
           xcrun simctl terminate $UDID host.exp.Exponent || true
-          xcrun simctl openurl $UDID "$APP?channel-name=main"
-          maestro --device $UDID test ../app/.maestro/open.yaml
-          maestro --device $UDID test ../app/.maestro/flow.yaml
+          bash oeffne.sh "$APP?$Q"
+          cd out && maestro --device $UDID test ../app/.maestro/neustart.yaml
+      - name: Alle Seiten, dunkel und mit großer Schrift
+        if: ${{ matrix.teil == 'seiten' }}
+        run: |
+          bash oeffne.sh "$APP?$Q"
+          cd out && maestro --device $UDID test -e ART=hell ../app/.maestro/seiten.yaml
+          xcrun simctl ui $UDID appearance dark; xcrun simctl ui $UDID content_size accessibility-large; sleep 3
+          maestro --device $UDID test -e ART=dunkel-gross ../app/.maestro/seiten.yaml
       - if: always()
         run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "ios-${{ inputs.sdk }}", path: out }
+        with: { name: "ios-${{ inputs.kanal }}-${{ matrix.teil }}", path: out }

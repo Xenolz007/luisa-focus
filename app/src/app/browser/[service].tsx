@@ -6,8 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import * as C from '../../lib/core.js';
 import { ENGINE_SOURCE } from '../../lib/engineSource';
-import { hostAllowed, SERVICES } from '../../lib/services';
-import { useStore } from '../../lib/store';
+import { hostAllowed, istWeiterleitung, SERVICES } from '../../lib/services';
+import { useSekunde, useStore } from '../../lib/store';
 import { Btn, T, useUI } from '../../lib/ui';
 
 export default function Browser() {
@@ -15,9 +15,10 @@ export default function Browser() {
   const x = SERVICES.find((e) => e.id === service) ?? SERVICES[0];
   // Optionaler Startpfad per Link, z. B. aus einem Kurzbefehl. Bleibt immer auf der Domain des Dienstes.
   const uri = path && /^\/(?!\/)/.test(path) ? new URL(x.url).origin + path : x.url;
-  const { state, now, update } = useStore();
+  const { state, update } = useStore(), now = useSekunde();
   const { c, s } = useUI();
   const ref = useRef<WebView<{}>>(null);
+  const raus = useRef(false); // letzter Aufruf war eine Weiterleitung nach draußen
   const [back, setBack] = useState(false);
   const [httpError, setHttpError] = useState(0);
   const run = state.activeRun, st = state.settings;
@@ -39,12 +40,15 @@ export default function Browser() {
       onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m?.type === 'blocked') update((p) => ({ ...p, blockedCount: p.blockedCount + 1 })); } catch {} }}
       onNavigationStateChange={(n) => setBack(n.canGoBack)}
       onLoadStart={() => setHttpError(0)}
-      onHttpError={(e) => setHttpError(e.nativeEvent.statusCode)}
+      onHttpError={(e) => { const n = e.nativeEvent.statusCode; if (n !== 404 && n !== 410) setHttpError(n); /* gelöschte Seiten erklärt der Dienst selbst */ }}
+      onContentProcessDidTerminate={() => ref.current?.reload()}
+      originWhitelist={['*']} // sonst reicht WebView fremde App-Links (instagram://) selbst weiter, bevor die Prüfung unten greift
       onShouldStartLoadWithRequest={(r) => {
         if (r.url === 'about:blank' || r.isTopFrame === false) return true;
+        const vorher = raus.current; raus.current = istWeiterleitung(r.url);
         if (hostAllowed(r.url, x.hosts)) return true;
         // Fremde Links in Safari öffnen; App-Links (instagram://) werden bewusst ignoriert.
-        if (r.url.startsWith('https://') && r.navigationType === 'click' && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
+        if (r.url.startsWith('https://') && (r.navigationType === 'click' || vorher) && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
         return false;
       }}
       setSupportMultipleWindows={false} sharedCookiesEnabled allowsBackForwardNavigationGestures allowsInlineMediaPlayback mediaPlaybackRequiresUserAction pullToRefreshEnabled startInLoadingState

@@ -18,7 +18,7 @@ export default function Progress() {
   const Num = ({ n, l }: { n: string; l: string }) => <View style={{ width: '47%' }}><T v="big">{n}</T><T v="muted">{l}</T></View>;
   const ach = C.ACHIEVEMENTS.filter((a) => all || state.unlocked.includes(a.id));
   return <Page>
-    <Kopf title="Erfolge" text={`${plants.length} ${plants.length === 1 ? 'Blume' : 'Blumen'}, ${state.garten.federn.length} goldene Federn`} bilder={[['sonnenblume', 104], ['katze', 78]]} />
+    <Kopf title="Erfolge" text={`${plants.length} ${plants.length === 1 ? 'Blume' : 'Blumen'}, ${state.garten.federn.length} goldene ${state.garten.federn.length === 1 ? 'Feder' : 'Federn'}`} bilder={[['sonnenblume', 104], ['katze', 78]]} />
     <Card><T v="head">Dein Garten</T><T>Je 20 Minuten Lernzeit wächst eine Blume. Mit der Zeit ziehen Tauben und Katzen ein. Nichts verwelkt.</T>
       {art && <View style={s.row}><Bild name={BLUME[art].bild} size={56} /><View style={{ flex: 1, gap: 6 }}><T>Noch {next.minutesLeft} Min. bis: {BLUME[art].name}</T><Bar value={next.progress} farbe={c.blatt} /></View></View>}
       {kommt.map((m) => <View key={m.min} style={s.row}><Bild name={m.bild as Deko} size={48} /><View style={{ flex: 1 }}><T>{m.text}</T><T v="muted">noch {C.formatDuration(m.min - t.total)}</T></View></View>)}
