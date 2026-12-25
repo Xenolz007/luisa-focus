@@ -16,6 +16,7 @@ jobs:
       - run: npx playwright install --with-deps webkit chromium firefox
       - run: npm run test:app
       - run: npm run test:rand
+      - run: npm run test:garten
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
