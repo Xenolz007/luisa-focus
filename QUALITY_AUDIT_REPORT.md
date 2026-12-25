@@ -87,7 +87,7 @@ Ein Linter ist nicht eingerichtet. Kein Test wurde entfernt oder übersprungen. 
 ## 13. Geräte
 - **Echte Geräte:** keine.
 - **iOS-Simulator, Expo Go 58:** iPhone SE (Start, Reels-Sperre, YouTube, Lernzeit, Wechsel zu Instagram, Ende, Neustart während der Lernzeit) und iPhone Pro Max (Garten mit Vorschau). 3.1 hat dort ebenfalls alles bestanden.
-- **iPad-Simulator:** noch nicht geprüft. Das Testskript blieb im Startbildschirm von Expo Go hängen, die App wurde nicht erreicht.
+- **iPad-Simulator:** mit 3.2 nicht geprüft, das Testskript blieb im Startbildschirm von Expo Go hängen. Mit 3.3 nachgeholt: alle Seiten hell sowie dunkel mit großer Schrift.
 - **Browserfenster:** 320 bis 1920 px, dazu 360 × 640, 375 × 667, 430 × 932, 820 × 1180 und Querformat 844 × 390.
 
 ## 14. Offen

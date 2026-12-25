@@ -67,7 +67,7 @@ Entwicklungsfassungen wurden nicht gemessen, sondern nur der veröffentlichungsf
 ## Bildvergleich
 ![Je Paar links 3.2, rechts 3.3](docs/garten-3.3/vergleich.jpg)
 
-Elf Ansichten im selben Moment verglichen: 3, 50, 100 und 194 Blumen, Nacht, Abend, nah, Rosen, kleines Gerät, Querformat, Tablet. Deutlich andere Bildpunkte: 0,01 bis 0,5 %, bei der Nahansicht 2,3 %. In den genauer angesehenen Ansichten sind das Schmetterlinge und Pollen, die zufällig fliegen. Bildschirmvideos wurden nicht aufgenommen.
+Elf Ansichten im selben Moment verglichen: 3, 50, 100 und 194 Blumen, Nacht, Abend, nah, Rosen, kleines Gerät, Querformat, Tablet. Deutlich andere Bildpunkte: 0,01 bis 0,5 %, bei der Nahansicht 2,3 %. In den genauer angesehenen Ansichten sind das Tiere, Schmetterlinge und Pollen, die sich zufällig bewegen. Mit fester Vorgabe stehen und schauen Tauben und Katzen in beiden Fassungen gleich. Bildschirmvideos wurden nicht aufgenommen.
 
 ## Antworten
 1. **Größte Ursachen:** feste Bremse auf 30 Bilder in Ruhe; Hunderte einzelne Zeichenbefehle und eine neu sortierte Liste je Bild; jedes Bild mehrfach verkleinert im Speicher; Neuladen bei jedem Tabwechsel.
@@ -81,8 +81,8 @@ Elf Ansichten im selben Moment verglichen: 3, 50, 100 und 194 Blumen, Nacht, Abe
 9. **Animationen:** alle erhalten. Katzen laufen jetzt sanft an und bremsen ab. Kommen mehr als zwölf Blumen auf einmal dazu, beginnen sie innerhalb von 4 s zu wachsen statt streng nacheinander.
 10. **Bildqualität:** kein sichtbarer Unterschied, siehe Bildvergleich.
 11. **Weitere behobene Fehler:** Neue Blumen wachsen erst, wenn man hinsieht. Nach einem Netzausfall versuchen es Vorschau und Garten von selbst neu. Schwung und Schmetterlinge hängen nicht mehr von der Bildrate ab. Verliert das Gerät kurz die Grafikkarte, kommt der Garten zurück. Auf großen Bildschirmen wurden Bodenbilder ständig neu geladen.
-12. **Bestanden:** 37 Logiktests; Abläufe, Sonderfälle und Belastungstests auf GitHub, einschließlich Firefox; Filter an den echten Seiten; Typprüfung; Expo Doctor 20/20; produktiver Bau. iOS-Simulator mit 3.3: Start, Reels-Sperre, YouTube, Garten mit Vorschau, Lernzeit bis „Geschafft“, Neustart während der Lernzeit. Im iPad-Simulator öffneten sich in einem früheren Lauf mit 3.3 alle Seiten im hellen Design; der Wiederholungslauf mit dunklem Design war beim Veröffentlichen noch nicht fertig.
-13. **Offen:** alles auf einem echten iPhone, dazu Instagram nach der Anmeldung (weist den Test-Mac ab).
+12. **Bestanden:** 37 Logiktests; Abläufe, Sonderfälle und Belastungstests auf GitHub, einschließlich Firefox; Filter an den echten Seiten; Typprüfung; Expo Doctor 20/20; produktiver Bau. iOS-Simulator mit 3.3: Start, Reels-Sperre, YouTube, Garten mit Vorschau, Lernzeit bis „Geschafft“, Neustart während der Lernzeit. iPad-Simulator: alle Seiten hell sowie dunkel mit großer Schrift.
+13. **Offen:** Messungen auf einem echten iPhone. Dass 3.3 dort läuft, wurde nach der Veröffentlichung bestätigt, ohne Einzelheiten. Offen ist auch Instagram nach der Anmeldung (weist den Test-Mac ab).
 14. **Auf dem iPhone prüfen:** Garten öffnen, schieben, mit zwei Fingern zoomen. Zehnmal zwischen den Tabs wechseln. Handy sperren und entsperren. Eine Lernzeit beenden und die neue Blume ansehen. Foto und Ton. Wärme und Akku nach zehn Minuten.
 15. **Veröffentlichen?** Ja, mit der Prüfung aus Punkt 14 direkt danach. 3.3 enthält auch alle Änderungen aus 3.2.
 
@@ -97,6 +97,7 @@ Elf Ansichten im selben Moment verglichen: 3, 50, 100 und 194 Blumen, Nacht, Abe
 | G: Prozessor ÷6 | flüssig, kein Bild über 50 ms |
 | Nachgeahmte, langsame Grafikkarte | wechselt selbst auf Canvas 2D und merkt es sich für den Tag |
 | Grafikkarte weg, mit und ohne Rückkehr | Garten kommt wieder, sonst weiter mit Canvas 2D |
+| Grafikprozess beendet (Korrektur nach 3.3.0) | Blumen sind nach spätestens 6 s wieder da, mit Grafikkarte und mit Canvas 2D |
 
 ## Geänderte Tests
 Keine erwarteten Ergebnisse wurden an die neue Fassung angepasst. Geändert wurde nur, wie gemessen wird:
@@ -106,6 +107,9 @@ Keine erwarteten Ergebnisse wurden an die neue Fassung angepasst. Geändert wurd
 - Der Speichertest beim Tabwechsel zählt erst nach 50 Wechseln zum Aufwärmen. Ein Lauf über 400 Wechsel zeigte vorher, dass der Garten nichts zurücklässt.
 - Die Zeitmessung mit 5000 Lernzeiten läuft allein statt neben anderen Tests. Auf GitHub maß sie sonst deren Last mit (Planer 3 bis 4 s, allein 0,2 bis 0,6 s). Die Grenze von 2 s ist gleich.
 - Die Bildrate bei gebremstem Prozessor wird nur mit echter Grafikkarte bewertet. Auf GitHub ohne Grafikkarte schwankte sie zwischen 5 und 9 Bildern je Sekunde.
+
+## Nach der Veröffentlichung gefunden
+Auf dem iPad-Simulator fehlten in der kleinen Vorschau plötzlich Brunnen und Laternen, obwohl der Test bestand. Am PC nachgestellt: Beendet das System den Grafikprozess, während der Garten mit Canvas 2D gezeichnet wird, blieben alle Blumen, Tiere und Bauten verschwunden, bis der Garten neu geladen wurde. Mit Grafikkarte erholte er sich. Gespeicherte Daten waren nicht betroffen. Jetzt erkennt der Garten das und malt neu. Der neue Test „absturz“ fällt mit der alten Fassung durch und besteht mit der neuen.
 
 ## Auffälligkeiten
 - **Hänger von 10 s auf dem Test-PC:** Vereinzelt blieben beim Browserstart alle Anfragen rund 10 s liegen. Eine leere Seite ohne App war in denselben sechs von sechs Fällen genauso betroffen. Es liegt an diesem PC, die Ursache dort ist offen.

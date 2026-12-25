@@ -44,7 +44,7 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
     }
     if (!einrichten()) return null;
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); M.verloren = true; M.beiVerlust?.(); });
-    cv.addEventListener('webglcontextrestored', () => { alle.forEach((q) => { q.tex = null; }); alle.clear(); if (einrichten()) { M.verloren = false; M.beiRueckkehr?.(); } });
+    cv.addEventListener('webglcontextrestored', () => { runde++; alle.forEach((q) => { q.tex = null; }); alle.clear(); if (einrichten()) { M.verloren = false; M.beiRueckkehr?.(); } });
     const schub = () => { if (n) { G.bufferSubData(G.ARRAY_BUFFER, 0, F, 0, n * 4 * FELD); G.drawElements(G.TRIANGLES, n * 6, G.UNSIGNED_SHORT, 0); M.schuebe++; } n = 0; belegt = 0; };
     function hochladen(q) {
       const a = performance.now(); schub(); G.activeTexture(G.TEXTURE0); q.tex = G.createTexture(); G.bindTexture(G.TEXTURE_2D, q.tex); G.texImage2D(G.TEXTURE_2D, 0, G.RGBA, G.RGBA, G.UNSIGNED_BYTE, q.bm); q.bm.close?.(); q.bm = null; G.generateMipmap(G.TEXTURE_2D);
@@ -80,13 +80,18 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
   }
 
   // ---------- Canvas 2D ----------
+  // Beendet das System den Grafikprozess (wenig Speicher, App im Hintergrund), sind selbst gemalte Canvas danach leer, geladene Bilder nicht.
+  // Ein Wächter-Canvas zeigt das an. Dann gilt eine neue Runde, und alles Zwischengespeicherte wird neu gemalt.
+  let runde = 0, wache = null, geprueft = -1e9; const lese = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const heil = (w) => { lese.clearRect(0, 0, 1, 1); lese.drawImage(w, 0, 0, 1, 1); return lese.getImageData(0, 0, 1, 1).data[3] > 0; };
+  const wachen = (t) => { if (t - geprueft < 1000) return; geprueft = t; if (wache && heil(wache)) return; const w = document.createElement('canvas'), x = w.getContext('2d'); w.width = w.height = 300; if (!x) return; x.fillRect(0, 0, 300, 300); if (!heil(w)) return; if (wache) runde++; wache = w; };
   function halbiere(q) { const r = [q.q]; let v = q.q, b = q.w, h = q.h; for (let k = 0; k < 3 && b > 60; k++) { const c = document.createElement('canvas'); c.width = b = Math.ceil(b / 2); c.height = h = Math.ceil(h / 2); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(v, 0, 0, b, h); r.push(c); v = c; } return r; }
   function flach(c, fein) {
-    let b = 0, h = 0, ox = 0, oy = 0, ton = null, jetzt = 0; const css = (f, a) => { const [r, g, bl] = rgb(f); return `rgba(${r * 255},${g * 255},${bl * 255},${a})`; }, scheine = new Map();
+    let b = 0, h = 0, ox = 0, oy = 0, ton = null, jetzt = 0; const css = (f, a) => { const [r, g, bl] = rgb(f); return `rgba(${r * 255},${g * 255},${bl * 255},${a})`; }, scheine = new Map(); let meine = runde;
     const M = { art: 'flach', verloren: false, schuebe: 0, rest: 0,
-      beginn(B, H, dx, dy, t, zeit) { b = B; h = H; ox = dx; oy = dy; ton = t; jetzt = zeit; M.rest = 0; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = fein ? 'high' : 'low'; c.fillStyle = '#5fa443'; c.fillRect(0, 0, b, h); },
+      beginn(B, H, dx, dy, t, zeit) { if (fein) geprueft = -1e9; wachen(zeit); if (meine !== runde) { meine = runde; scheine.clear(); } b = B; h = H; ox = dx; oy = dy; ton = t; jetzt = zeit; M.rest = 0; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = fein ? 'high' : 'low'; c.fillStyle = '#5fa443'; c.fillRect(0, 0, b, h); },
       bild(q, sx, sy, sw, sh, x, y, x0, y0, x1, y1, a = 1, bb = 0, cc = 0, d = 1, alpha = 1, sofort = false) {
-        if (!q.stufen) { q.stufen = q.ganz ? [q.q] : halbiere(q); if (!q.seit) q.seit = sofort ? -1e9 : jetzt; } const k = fein ? 1 : Math.min(1, (jetzt - q.seit + 16) / 240); if (k < 1) M.rest++;
+        if (!q.stufen || q.runde !== runde) { q.runde = runde; q.stufen = q.ganz ? [q.q] : halbiere(q); if (!q.seit) q.seit = sofort ? -1e9 : jetzt; } const k = fein ? 1 : Math.min(1, (jetzt - q.seit + 16) / 240); if (k < 1) M.rest++;
         const s = (x1 - x0) / sw; let i = 0; while (i < q.stufen.length - 1 && s * (1 << i) < .5) i++; const st = q.stufen[i], f = (st.naturalWidth || st.width) / q.w; c.setTransform(a, bb, cc, d, x + ox, y + oy); c.globalAlpha = alpha * k; c.drawImage(st, sx * f, sy * f, sw * f, sh * f, x0, y0, x1 - x0, y1 - y0); c.globalAlpha = 1; return k;
       },
       oval(x, y, rx, ry, farbe, alpha, rand = 0, dreh = 0, halb = false) { c.setTransform(1, 0, 0, 1, ox, oy); c.beginPath(); c.ellipse(x, y, rx, ry, dreh, halb ? Math.PI : 0, Math.PI * 2); if (rand) { c.lineWidth = rand; c.strokeStyle = css(farbe, alpha); c.stroke(); } else { c.fillStyle = css(farbe, alpha); c.fill(); } },
@@ -95,7 +100,7 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
       ende() { c.setTransform(1, 0, 0, 1, 0, 0); }, raeume() {}, texturen: () => ({ zahl: 0, mb: 0 }) };
     return M;
   }
-  return Object.assign(A, { gl, flach, quelle, vorbereiten, hole });
+  return Object.assign(A, { gl, flach, quelle, vorbereiten, hole, runde: () => runde });
 })();
 
 // Lerngarten: Karte aus Kacheln, gerenderte Blumen und Tiere, alles auf einem Canvas. Gezeichnet wird über den Maler (oben).
@@ -179,7 +184,7 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
   function federOrt() { let h = 7; for (const c of tag()) h = (h * 31 + c.charCodeAt(0)) % 9973; const o = Object.values(KN)[h % Object.keys(KN).length]; return { x: o[0] + ((h % 13) / 13 - .5) * 1.1, y: o[1] - .4 }; }
   // ---------- Zeichnen ----------
   // Was früher in jedem Bild neu gemalt wurde (Feder, Fisch, Schlafbuchstabe), wird einmal gemalt und dann wie ein Bild benutzt.
-  const eigen = {}, gemalt = (n, b, h, f) => { if (eigen[n]) return eigen[n]; const c = document.createElement('canvas'); c.width = b; c.height = h; f(c.getContext('2d')); return (eigen[n] = Maler.quelle(c)); };
+  const eigen = {}, gemalt = (n, b, h, f) => { if (eigen[n]?.gemalt === Maler.runde()) return eigen[n]; const c = document.createElement('canvas'); c.width = b; c.height = h; f(c.getContext('2d')); eigen[n] = Maler.quelle(c); eigen[n].gemalt = Maler.runde(); return eigen[n]; };
   const FEDER = () => gemalt('feder', 300, 400, (c) => { const z = 300; c.translate(150, 180); c.shadowColor = '#ffe27a'; c.shadowBlur = z * .25; const q = c.createLinearGradient(0, -z * .4, 0, z * .3); q.addColorStop(0, '#fff0a8'); q.addColorStop(.5, '#f2b632'); q.addColorStop(1, '#b8780f'); c.fillStyle = q; c.beginPath(); c.moveTo(0, z * .3); c.bezierCurveTo(z * .17, z * .1, z * .15, -z * .3, 0, -z * .42); c.bezierCurveTo(-z * .13, -z * .25, -z * .15, z * .08, 0, z * .3); c.fill(); c.shadowBlur = 0; c.strokeStyle = '#8f5a08'; c.lineWidth = z * .018; c.beginPath(); c.moveTo(0, z * .4); c.lineTo(0, -z * .34); c.stroke(); });
   const FISCH = () => gemalt('fisch', 320, 160, (c) => { const z = 300; c.translate(180, 80); c.fillStyle = '#f47b30'; c.beginPath(); c.ellipse(0, 0, z * .3, z * .12, 0, 0, PI2); c.fill(); c.beginPath(); c.moveTo(-z * .25, 0); c.lineTo(-z * .48, -z * .15); c.lineTo(-z * .42, 0); c.lineTo(-z * .48, z * .15); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(z * .03, -z * .03, z * .11, z * .06, 0, 0, PI2); c.fill(); c.fillStyle = '#1d1430'; c.beginPath(); c.arc(z * .21, -z * .03, z * .02, 0, PI2); c.fill(); });
   const SCHLAF = () => gemalt('z', 64, 96, (c) => { c.fillStyle = '#fff'; c.font = '500 88px Fredoka,sans-serif'; c.fillText('z', 6, 80); });

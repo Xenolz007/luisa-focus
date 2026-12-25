@@ -7,7 +7,7 @@ const srv = createServer((q, r) => { let f = join(site, decodeURIComponent(new U
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const U = `http://127.0.0.1:${srv.address().port}/luisa-focus/app/`; let bad = 0; const ok = (n, c, x = '') => { console.log(c ? 'OK  ' : 'FEHL', n, x); if (!c) bad++; };
 const sitz = (n, min) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, start: now - (i + 2) * D / 3, plannedMin: min, actualMin: min, completed: true, category: null, strict: false, pomodoro: false, endedAt: now - (i + 2) * D / 3 + min * M }));
 const stand = (blumen, o = {}) => ({ version: 2, settings: { name: 'Isi' }, sessions: [...sitz(Math.floor(blumen * 20 / 60), 60), ...(blumen * 20 % 60 ? sitz(1, blumen * 20 % 60).map((x) => ({ ...x, id: 'rest' })) : [])], unlocked: [], ...o });
-const b = await chromium.launch(process.env.KANAL ? { channel: process.env.KANAL, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] } : {});
+const starte = () => chromium.launch(process.env.KANAL ? { channel: process.env.KANAL, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] } : {}), b = await starte();
 // Zählt in jedem Fenster die Aufrufe des Bildtakts: So fällt eine zweite Schleife oder ein laufender Garten im Hintergrund auf.
 const zaehler = () => { const e = window.requestAnimationFrame.bind(window); window.__n = 0; window.__t = []; window.requestAnimationFrame = (f) => e((t) => { window.__n++; if (window.__mit) window.__t.push(t); f(t); }); window.__echt = e; };
 async function open(blumen, o = {}, pfad = '', drossel = 1) {
@@ -60,6 +60,16 @@ const T = {
     const c = await b.newContext({ viewport: { width: 393, height: 700 } }), f = await c.newPage(), da = () => f.waitForFunction(() => window.__garten?.gezeigt(), null, { polling: 50, timeout: 30000 }), farben = () => f.evaluate(() => new Set(Array.from(__garten.pixel(40, 40))).size); await f.goto(U + 'lerngarten/index.html#gl'); await f.evaluate(() => setzeStand({ minuten: 2000 })); await da(); await f.waitForTimeout(600);
     const art = await f.evaluate(() => __garten.maler().art), vor = await farben(); await f.evaluate(() => { window.__v = __garten.maler().verliere(); __v.loseContext(); }); await f.waitForTimeout(500); await f.evaluate(() => __v.restoreContext()); await f.waitForTimeout(300); await da(); await f.waitForTimeout(1500); const nach = await farben(); ok('Grafikkarte weg und zurück: Garten ist wieder da', art === 'gl' && nach > vor * .8, `${art}, ${vor} → ${nach} Farbwerte`);
     await f.evaluate(() => { __garten.maler().verliere().loseContext(); }); await f.waitForURL(/2d/, { timeout: 10000 }); await f.waitForFunction(() => window.setzeStand); await f.evaluate(() => setzeStand({ minuten: 2000 })); await da(); ok('Grafikkarte bleibt weg: weiter mit Canvas 2D', await f.evaluate(() => __garten.maler().art) === 'flach' && await farben() > vor * .8); await c.close();
+  },
+  // Das System darf den Grafikprozess jederzeit beenden. In einem eigenen Browser, damit es die anderen Tests nicht trifft.
+  async absturz() {
+    const leser = await b.newPage(); await Promise.all(['2d', 'gl'].map(async (art) => {
+      // Gezählt werden gelbe und rote Blütenpunkte auf echten Bildschirmfotos. Der nackte Boden hat davon keine.
+      const e = await starte(), s = await e.newBrowserCDPSession(), f = await (await e.newContext({ viewport: { width: 393, height: 420 } })).newPage(), blueten = async () => leser.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 170 && d[k + 2] < 90 && d[k] - d[k + 2] > 110) n++; return n; }, 'data:image/png;base64,' + (await f.screenshot()).toString('base64'));
+      const da = () => f.waitForFunction(() => window.__garten?.gezeigt(), null, { polling: 50, timeout: 30000 }); await f.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; addEventListener('load', () => { setzeStand({ minuten: 3890 }); __garten.nacht(0); }); }); // wie die App: Lädt die Seite neu, kommt der Stand wieder
+      await f.goto(U + 'lerngarten/index.html#mini' + art); await da(); await f.waitForTimeout(800); const vor = await blueten();
+      await s.send('Browser.crashGpuProcess').catch(() => {}); await f.waitForTimeout(6000); await da(); await f.waitForTimeout(800); const nach = await blueten(); ok(`Grafikprozess abgestürzt (${art}): Blumen sind wieder da`, vor > 200 && nach > vor * .8, `${vor} → ${nach} Blütenpunkte, danach ${await f.evaluate(() => __garten.maler().art)}`); await e.close();
+    })); await leser.close();
   },
 };
 const wahl = process.argv.slice(2).filter((x, k, a) => !x.startsWith('--') && a[k - 1] !== '--minuten'); for (const [n, f] of Object.entries(T)) if (!wahl.length || wahl.includes(n)) await f().catch((e) => ok(n, false, e.message.slice(0, 250)));

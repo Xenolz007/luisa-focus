@@ -1,4 +1,7 @@
 # Changelog
+## Noch nicht veröffentlicht
+- Behoben: Auf Geräten ohne schnelle Grafikkarte konnten Blumen, Tiere und Brunnen aus dem Garten verschwinden, wenn das System den Grafikprozess beendet hatte. Sie kommen jetzt von selbst zurück.
+
 ## 3.3.0
 - Garten: rund 60 statt 30 Bilder je Sekunde, auch mit allen 194 Blumen, und etwa halb so viel Grafikspeicher.
 - Garten: bleibt beim Tabwechsel bestehen und ist beim Zurückkommen sofort da. Im Hintergrund steht er still.
