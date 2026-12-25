@@ -63,6 +63,7 @@ jobs:
       - name: Reels-Sperre
         if: ${{ matrix.teil == 'filter' }}
         run: |
+          bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
           bash oeffne.sh "$APP/--/browser/instagram?$Q&path=%2Freels%2F"
           cd out && maestro --device $UDID test ../app/.maestro/reels.yaml
       - name: YouTube
@@ -73,6 +74,7 @@ jobs:
       - name: Garten
         if: ${{ matrix.teil == 'garten' }}
         run: |
+          bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
           bash oeffne.sh "$APP/--/garten?$Q"
           cd out && maestro --device $UDID test ../app/.maestro/garten.yaml
       # Nur wer kurz gelernt hat, bekommt die Mitteilung: 1 Minute lernen, App in den Hintergrund, Banner fotografieren.
