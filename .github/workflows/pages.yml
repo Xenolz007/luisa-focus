@@ -1,5 +1,5 @@
 name: Pages
-on: { push: { branches: [main] }, workflow_dispatch: {} }
+on: { push: { branches: [main, 'qualitaet-**'] }, workflow_dispatch: {} }
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
   build:
@@ -13,13 +13,15 @@ jobs:
       - run: npm run build:web
       - run: npm run typecheck
       - run: npm test
-      - run: npx playwright install --with-deps webkit chromium
+      - run: npx playwright install --with-deps webkit chromium firefox
       - run: npm run test:app
+      - run: npm run test:rand
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' # Branches werden nur geprüft
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:

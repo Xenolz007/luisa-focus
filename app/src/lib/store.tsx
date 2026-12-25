@@ -17,12 +17,12 @@ export type Finished = { session: Session; fresh: string[] } | null;
 
 const KEY = 'luisa-focus-v1';
 export function load(raw: unknown): State {
-  const s = C.mergeState(raw) as any;
-  return { ...s, blockedCount: s.blockedCount ?? 0, garten: { funde: s.garten?.funde ?? [], federn: s.garten?.federn ?? [] }, settings: { ...s.settings, blockWhen: s.settings.blockWhen ?? 'always', allowedVideos: s.settings.allowedVideos ?? [] } };
+  return C.mergeState(raw) as unknown as State;
 }
 
 type Ctx = {
-  state: State; now: number; finished: Finished;
+  /** Zählt hoch, wenn alle Daten ersetzt wurden. Als key benutzt, laden Eingabefelder ihren Inhalt neu. */
+  fassung: number; state: State; now: number; finished: Finished;
   update: (fn: (s: State) => State) => void; setSettings: (p: Partial<State['settings']>) => void;
   start: (o: { minutes: number; category: string | null; strict: boolean; pomodoro: boolean }) => void;
   stop: () => void; closeFinished: () => void; replaceAll: (raw: unknown) => void;
@@ -35,13 +35,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [finished, setFinished] = useState<Finished>(null);
-  const ref = useRef<State | null>(null);
+  const [fassung, setFassung] = useState(0);
+  const ref = useRef<State | null>(null), nurLesen = useRef(false);
 
   const update = useCallback((fn: (s: State) => State) => {
     if (!ref.current) return;
     ref.current = fn(ref.current);
     setState(ref.current);
-    AsyncStorage.setItem(KEY, JSON.stringify(ref.current)).catch(() => {});
+    if (!nurLesen.current) AsyncStorage.setItem(KEY, JSON.stringify(ref.current)).catch(() => {});
   }, []);
 
   const finish = useCallback((at: number) => {
@@ -65,18 +66,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [finish]);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY).then((v) => (v ? JSON.parse(v) : null)).catch(() => null).then((raw) => { ref.current = load(raw); setState(ref.current); tick(); });
+    const lies = async () => {
+      let text: string | null = null, raw: unknown = null;
+      // Lässt sich der Speicher nicht lesen, wird nichts geschrieben: sonst wären die alten Daten weg.
+      for (let n = 0; ; n++) try { text = await AsyncStorage.getItem(KEY); break; } catch { if (n >= 2) { nurLesen.current = true; break; } await new Promise((r) => setTimeout(r, 200)); }
+      try { raw = text ? JSON.parse(text) : null; } catch { raw = undefined; }
+      const s = load(raw);
+      if (text && C.hasLoss(raw, s)) await AsyncStorage.setItem(KEY + '-defekt', text).catch(() => {});
+      ref.current = s; setState(s); tick();
+    };
+    lies();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') tick(); });
-    return () => sub.remove();
+    // Web: Ein zweites offenes Fenster hat gespeichert. Dessen Stand übernehmen, statt ihn später zu überschreiben.
+    const fremd = (e: StorageEvent) => { if (e.key !== KEY || !e.newValue) return; try { ref.current = load(JSON.parse(e.newValue)); setState(ref.current); } catch {} };
+    if (Platform.OS === 'web') window.addEventListener('storage', fremd);
+    return () => { sub.remove(); if (Platform.OS === 'web') window.removeEventListener('storage', fremd); };
   }, [tick]);
 
   const running = !!state?.activeRun;
   useEffect(() => { const i = setInterval(tick, running ? 1000 : 30000); return () => clearInterval(i); }, [running, tick]);
 
   const value = useMemo<Ctx | null>(() => state && ({
-    state, now, finished, update,
+    fassung, state, now, finished, update,
     setSettings: (p) => update((s) => ({ ...s, settings: { ...s.settings, ...p } })),
     start: ({ minutes, category, strict, pomodoro }) => {
+      if (ref.current?.activeRun) return; // Doppeltipp
       const t = Date.now();
       const run = C.createRun({ now: t, plannedMin: minutes, category: category as any, strict, pomodoro: pomodoro ? { ...state.settings.pomodoro } as any : null }) as unknown as Run;
       setNow(t); setFinished(null);
@@ -85,8 +99,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     stop: () => finish(Date.now()),
     closeFinished: () => setFinished(null),
-    replaceAll: (raw) => { cancelEnd(); setFinished(null); update(() => load(raw)); },
-  }), [state, now, finished, update, finish]);
+    replaceAll: (raw) => { cancelEnd(); setFinished(null); update(() => load(raw)); setFassung((n) => n + 1); },
+  }), [fassung, state, now, finished, update, finish]);
 
   return value ? <StoreContext.Provider value={value}>{children}</StoreContext.Provider> : null;
 }

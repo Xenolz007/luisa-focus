@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tap } from './store';
 import { F, useColors, type Colors } from './theme';
@@ -28,9 +28,10 @@ export function T({ v = 'body', style, ...p }: TextProps & { v?: V }) {
   const m = { title: { fontSize: 29, lineHeight: 35, fontFamily: F.b }, head: { fontSize: 19, lineHeight: 25, fontFamily: F.m }, body: { fontSize: 16, lineHeight: 23, fontFamily: F.n }, muted: { fontSize: 14.5, lineHeight: 20, color: c.muted, fontFamily: F.n }, big: { fontSize: 21, fontFamily: F.b } } as const;
   return <Text accessibilityRole={v === 'title' || v === 'head' ? 'header' : undefined} {...p} style={[{ color: c.ink }, m[v], style]} />;
 }
-export function Page({ children, edges = ['top'] as const }: { children: ReactNode; edges?: readonly ('top' | 'bottom')[] }) {
+/** lesen: Seite ohne Bedienelemente; im Web lässt sie sich dann mit der Tastatur scrollen. */
+export function Page({ children, edges = ['top'] as const, lesen }: { children: ReactNode; edges?: readonly ('top' | 'bottom')[]; lesen?: boolean }) {
   const { c, s } = useUI();
-  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView></SafeAreaView>;
+  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView></SafeAreaView>;
 }
 /** Bunter Seitenkopf: Wiese mit Figuren, die über den Rand schauen. */
 export function Kopf({ title, text, bilder, farbe }: { title: string; text?: string; bilder: [Deko, number][]; farbe?: string }) {
@@ -50,7 +51,7 @@ export function Btn({ title, onPress, kind = 'main', disabled }: { title: string
 }
 export function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
   const { c } = useUI();
-  return <Pressable accessibilityRole="button" accessibilityState={{ selected: on, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }}
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected: on, disabled: !!disabled }} {...(Platform.OS === 'web' ? { 'aria-pressed': on } : null)} disabled={disabled} onPress={() => { tap(); onPress(); }}
     style={{ backgroundColor: on ? c.accent : c.soft, borderRadius: 999, minHeight: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
     <Text style={{ color: on ? c.onAccent : c.ink, fontSize: 15, fontFamily: F.m }}>{label}</Text></Pressable>;
 }

@@ -22,7 +22,7 @@ export default function Browser() {
   const [httpError, setHttpError] = useState(0);
   const run = state.activeRun, st = state.settings;
   const endAt = run?.endAt ?? 0;
-  const opts = useMemo(() => JSON.stringify({ active: st.blockWhen === 'always' || endAt > 0, focus: endAt > 0, learnVideos: st.allowLearningVideos, allowedVideos: st.allowedVideos, endAt, messages: C.MESSAGES }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ''), [st.blockWhen, st.allowLearningVideos, st.allowedVideos, endAt]);
+  const opts = useMemo(() => JSON.stringify({ active: st.blockWhen === 'always' || endAt > 0, focus: endAt > 0, learnVideos: st.allowLearningVideos, allowedVideos: st.allowedVideos, endAt, messages: C.MESSAGES.map((_, i) => C.messageAt(i, st.name)) }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ''), [st.blockWhen, st.allowLearningVideos, st.allowedVideos, st.name, endAt]);
   // Startet vor dem Laden jeder Seite, also bevor ein Reel spielen kann.
   const script = `(function(){${ENGINE_SOURCE}\nluisaInstall(${opts});})();true;`;
   useEffect(() => { ref.current?.injectJavaScript(`window.__luisaFilter&&window.__luisaFilter.update(${opts});true;`); }, [opts]);

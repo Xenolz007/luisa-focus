@@ -18,6 +18,7 @@ export default function Layout() {
     <Stack screenOptions={{ headerStyle: { backgroundColor: c.bg }, headerTintColor: c.accent, headerTitleStyle: { color: c.ink, fontFamily: F.m }, headerShadowVisible: false, headerBackTitle: 'Zurück', contentStyle: { backgroundColor: c.bg } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Isi Focus' }} />
       <Stack.Screen name="settings" options={{ title: 'Einstellungen' }} />
+      <Stack.Screen name="+not-found" options={{ title: 'Nicht gefunden' }} />
       <Stack.Screen name="setup" options={{ title: 'Apps sperren' }} />
       <Stack.Screen name="browser/[service]" options={{ headerShown: false, gestureEnabled: false }} />
     </Stack></StoreProvider></SafeAreaProvider>;

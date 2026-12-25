@@ -33,3 +33,15 @@ test('Nutzerskript ist gültiges JavaScript und aktuell', () => {
   const s = readFileSync(new URL('../public/luisa-filter.user.js', import.meta.url), 'utf8');
   new Function(s); assert.ok(s.startsWith('// ==UserScript==')); assert.ok(!s.includes('module.exports'));
 });
+
+test('Sperrbildschirm zeigt nirgends den Platzhalter {name}', async () => {
+  const { readFileSync } = await import('node:fs');
+  assert.doesNotMatch(readFileSync(new URL('../public/luisa-filter.user.js', import.meta.url), 'utf8'), /\{name\}/);
+  assert.match(readFileSync(new URL('../src/app/browser/[service].tsx', import.meta.url), 'utf8'), /messages: C\.MESSAGES\.map\(\(_, i\) => C\.messageAt\(i, st\.name\)\)/);
+});
+test('Filter-Browser bleibt auf erlaubten Seiten', async () => {
+  const { readFileSync } = await import('node:fs'), q = /const m = (\/.*?\/i)\.exec/.exec(readFileSync(new URL('../src/lib/services.ts', import.meta.url), 'utf8'))[1], re = new Function('return ' + q)();
+  const erlaubt = (u) => { const m = re.exec(u); return !!m && ['instagram.com'].some((h) => m[1].toLowerCase() === h || m[1].toLowerCase().endsWith('.' + h)); };
+  for (const u of ['https://www.instagram.com/direct/', 'https://instagram.com', 'https://INSTAGRAM.com:443/x?y']) assert.ok(erlaubt(u), u);
+  for (const u of ['https://instagram.com:x@fremd.de/', 'https://instagram.com@fremd.de/', 'https://instagram.com.fremd.de/', 'https://xinstagram.com/', 'http://instagram.com/', 'https://instagram.com\\@fremd.de/']) assert.ok(!erlaubt(u), u);
+});

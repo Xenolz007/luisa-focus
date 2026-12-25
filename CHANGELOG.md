@@ -1,4 +1,12 @@
 # Changelog
+## 3.1.0
+- Behoben: Im Sperrbildschirm für Reels konnte „{name}“ statt des Namens stehen (App und Safari-Filter).
+- Behoben: Zwei offene Fenster überschrieben sich gegenseitig die Daten. Beschädigte Daten lassen die App nicht mehr abstürzen, das Original bleibt als Kopie erhalten.
+- Behoben: Tage bis zum Termin nach der Zeitumstellung, Pausen und halbe Minuten in der Lernzeit, Doppeltipps, gelöschte Fächer, alte Notiz nach „Alles löschen“.
+- Neu: „Sicherung einspielen“ als Gegenstück zum Export. Zahlenfelder erklären, was erlaubt ist. Eingabetaste fügt im Planer hinzu.
+- Auf kleinen iPhones ist „Lernzeit starten“ ohne Scrollen sichtbar.
+- Web: startet auch bei hängendem Netz, offene App übersteht eine neue Fassung, kleinere Dateien, besser mit Vorlesefunktion bedienbar.
+
 ## 3.0.1
 - Die App heißt jetzt „Isi Focus“, der voreingestellte Name ist Isi. Adresse und gespeicherte Daten bleiben gleich.
 - Garten: Tipps gehen auch auf langsamen Geräten nicht verloren.

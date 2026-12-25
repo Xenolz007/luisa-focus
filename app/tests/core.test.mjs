@@ -116,3 +116,21 @@ test('Tage bis Frist', () => {
   assert.equal(C.daysUntil(new Date(2026, 0, 20, 12).getTime(), T0), 6);
   assert.equal(C.daysUntil(T0, T0), 0);
 });
+
+test('Tage bis zum Termin stimmen auch über die Zeitumstellung', () => {
+  for (const [a, b, n] of [[[2026, 9, 24], [2026, 9, 25], 1], [[2026, 9, 25], [2026, 9, 26], 1], [[2026, 9, 20], [2026, 9, 30], 10], [[2027, 2, 27], [2027, 2, 29], 2], [[2026, 9, 26], [2026, 9, 25], -1]]) assert.equal(C.daysUntil(new Date(...b, 12).getTime(), new Date(...a, 9).getTime()), n);
+});
+test('Unter einer Minute zählt nicht, Pausen zählen nicht, Uhr rückwärts schadet nicht', () => {
+  const run = C.createRun({ now: 1e12, plannedMin: 60, category: null, pomodoro: { focusMin: 25, breakMin: 5 } });
+  assert.equal(C.finishRun(run, 1e12 + 45000).actualMin, 0); assert.equal(C.finishRun(run, 1e12 + 30 * 60000).actualMin, 25);
+  assert.equal(C.finishRun(run, 1e12 - 5000).actualMin, 0); assert.equal(C.pomodoroPhase(run, 1e12 - 5000).phase, 'focus'); assert.equal(C.learnedMs(run, Infinity), 50 * 60000);
+});
+test('Defekte Daten: gute Einträge bleiben, Verlust wird erkannt', () => {
+  const roh = { sessions: [null, { id: 'x' }, { start: 5, actualMin: 30 }], tasks: 5, activeRun: { start: 1 }, settings: { pomodoro: { focusMin: 0 }, categories: null }, garten: 3 }, s = C.mergeState(roh);
+  assert.equal(s.sessions.length, 1); assert.equal(s.sessions[0].endedAt, 5 + 30 * 60000); assert.deepEqual(s.tasks, []); assert.equal(s.activeRun, null); assert.equal(s.settings.pomodoro.focusMin, 25); assert.deepEqual(s.garten.funde, []);
+  assert.equal(C.hasLoss(roh, s), true); assert.equal(C.hasLoss(null, C.mergeState(null)), false); const g = C.defaultState(); assert.equal(C.hasLoss(g, C.mergeState(g)), false); assert.deepEqual(C.mergeState(g), g); assert.deepEqual(C.mergeState({}), g);
+});
+test('Sicherung: nur eigene Daten, ohne laufende Lernzeit', () => {
+  assert.equal(C.parseBackup('{'), null); assert.equal(C.parseBackup('{"foo":1}'), null); assert.equal(C.parseBackup('null'), null);
+  assert.equal(C.parseBackup(JSON.stringify({ ...C.defaultState(), activeRun: { start: 1, endAt: 2 } })).activeRun, null);
+});

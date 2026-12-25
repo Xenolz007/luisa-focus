@@ -76,15 +76,15 @@ function luisaInstall(initial) {
   function show(b) {
     if (overlay) overlay.remove();
     const t = TEXT[b.reason], home = HOME[b.service], font = 'font-family:-apple-system,system-ui,sans-serif;';
-    overlay = el('div', 'position:fixed;inset:0;z-index:2147483647;background:#FAF7F2;color:#34343A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;box-sizing:border-box;' + font);
+    overlay = el('div', 'position:fixed;inset:0;z-index:2147483647;background:#FFF6F1;color:#3A2A35;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;box-sizing:border-box;' + font);
     overlay.id = 'luisa-block';
     overlay.setAttribute('role', 'dialog');
     overlay.appendChild(el('div', 'font-size:24px;font-weight:700;margin-bottom:10px;', t[0]));
     const msgs = opts.messages || [];
     if (msgs.length) overlay.appendChild(el('div', 'font-size:17px;line-height:1.45;max-width:300px;margin-bottom:10px;', msgs[Math.floor(Math.random() * msgs.length)]));
-    overlay.appendChild(el('div', 'font-size:15px;line-height:1.45;color:#66666E;max-width:300px;margin-bottom:24px;', t[1]));
-    if (opts.endAt && opts.endAt > Date.now()) overlay.appendChild(el('div', 'font-size:15px;color:#66666E;margin-bottom:24px;', 'Noch ' + Math.ceil((opts.endAt - Date.now()) / 60000) + ' Min. Lernzeit'));
-    const go = el('button', 'border:0;border-radius:14px;background:#5E7059;color:#fff;font-size:17px;font-weight:600;padding:15px 26px;min-width:240px;' + font, home[0]);
+    overlay.appendChild(el('div', 'font-size:15px;line-height:1.45;color:#75616E;max-width:300px;margin-bottom:24px;', t[1]));
+    if (opts.endAt && opts.endAt > Date.now()) overlay.appendChild(el('div', 'font-size:15px;color:#75616E;margin-bottom:24px;', 'Noch ' + Math.ceil((opts.endAt - Date.now()) / 60000) + ' Min. Lernzeit'));
+    const go = el('button', 'border:0;border-radius:22px;background:#C93F6D;color:#fff;font-size:17px;font-weight:600;padding:15px 26px;min-width:240px;' + font, home[0]);
     go.addEventListener('click', () => { location.assign(home[1]); });
     overlay.appendChild(go);
     overlay.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });

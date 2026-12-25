@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Modal, Pressable, Switch, View } from 'react-native';
+import { Modal, Pressable, Switch, useWindowDimensions, View } from 'react-native';
 import * as C from '../../lib/core.js';
 import { Garten } from '../../lib/garten';
 import { ARTEN } from '../../lib/gartenarten.js';
@@ -22,20 +22,21 @@ function Start() {
   const st = state.settings;
   const [min, setMin] = useState(st.lastDuration);
   const [own, setOwn] = useState(!TIMES.includes(st.lastDuration));
-  const [cat, setCat] = useState<string | null>(st.lastCategory && st.categories.includes(st.lastCategory) ? st.lastCategory : null);
+  const [wahl, setCat] = useState(st.lastCategory), cat = wahl && st.categories.includes(wahl) ? wahl : null; // gelöschte Fächer fallen weg
+  const flach = useWindowDimensions().height < 740; // kleines iPhone: Startknopf ohne Scrollen erreichbar
   const [strict, setStrict] = useState(false);
   const [pomo, setPomo] = useState(false);
   const [more, setMore] = useState(false);
   const today = C.totals(state.sessions as any, now).today;
   const days = C.streak(state.sessions as any, now);
-  const total = C.sumMinutes(state.sessions as any), next = C.gardenNext(total), blumen = C.gardenPlants(total).length, art = ARTEN[blumen], neu = Math.floor((total % C.GARDEN_STEP_MIN + (min || 0)) / C.GARDEN_STEP_MIN);
+  const total = C.sumMinutes(state.sessions as any), next = C.gardenNext(total), blumen = C.gardenPlants(total).length, art = ARTEN[blumen], lernt = Math.floor(C.learnedMs({ start: 0, endAt: (min || 0) * 60000, pomodoro: pomo ? st.pomodoro : null } as any, Infinity) / 60000), neu = Math.floor((total % C.GARDEN_STEP_MIN + lernt) / C.GARDEN_STEP_MIN);
   const [offen, setOffen] = useState(true);
   useFocusEffect(useCallback(() => { setOffen(true); return () => setOffen(false); }, []));
   const valid = Number.isInteger(min) && min >= 1 && min <= 600;
   return <Page>
     <T v="title">{C.greeting(new Date(now), st.name)}</T>
     <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex, state.settings.name)}</T>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Garten öffnen. ${blumen} Blumen. ${art ? `Noch ${next.minutesLeft} Minuten bis zur nächsten: ${BLUME[art].name}` : 'Alle Blumen sind gewachsen'}`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}. ${blumen} ${blumen === 1 ? 'Blume' : 'Blumen'}, Garten öffnen`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: flach ? 108 : 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
       {offen && <Garten mini />}
       <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: c.card, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Bild name={art ? BLUME[art].bild : 'rose'} size={46} />
@@ -49,7 +50,7 @@ function Start() {
       {own && <Field accessibilityLabel="Eigene Dauer in Minuten" keyboardType="number-pad" defaultValue={String(min)} onChangeText={(v) => setMin(parseInt(v, 10) || 0)} maxLength={3} placeholder="Minuten (1 bis 600)" />}
       {valid && <View style={[s.row, { backgroundColor: c.wiese, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 }]}><Bild name={neu ? BLUME[ARTEN[blumen] ?? 'r'].bild : 'keimling'} size={38} /><T style={{ flex: 1 }}>{neu === 0 ? 'Der Keimling wächst ein Stück.' : neu === 1 ? 'Dafür wächst eine neue Blume.' : `Dafür wachsen ${neu} neue Blumen.`}</T></View>}
       <Btn title="Lernzeit starten" disabled={!valid} onPress={() => start({ minutes: min, category: cat, strict, pomodoro: pomo })} />
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore(!more)} style={[s.row, { minHeight: 44, justifyContent: 'space-between' }]}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: more }} aria-expanded={more} onPress={() => setMore(!more)} style={[s.row, { minHeight: 44, justifyContent: 'space-between' }]}>
         <T v="muted">{[cat ?? 'Ohne Fach', pomo && 'Pomodoro', strict && 'Streng'].filter(Boolean).join(' · ')}</T><Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={18} color={c.muted} />
       </Pressable>
       {more && <>
@@ -75,8 +76,8 @@ function Running() {
   const run = state.activeRun!;
   useEffect(() => { if (!ask || wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [ask, wait]);
   const ph = C.pomodoroPhase(run as any, now) as { phase: string; remainingMs: number } | null;
-  const total = C.sumMinutes(state.sessions as any), gelernt = total + Math.max(0, (now - run.start) / 60000), blumen = Math.floor(gelernt / C.GARDEN_STEP_MIN), q = (gelernt % C.GARDEN_STEP_MIN) / C.GARDEN_STEP_MIN, art = BLUME[ARTEN[blumen] ?? 'r'], schon = blumen - Math.floor(total / C.GARDEN_STEP_MIN);
-  const elapsed = Math.max(0, Math.floor((now - run.start) / 60000));
+  const total = C.sumMinutes(state.sessions as any), gelernt = total + C.learnedMs(run as any, now) / 60000, blumen = Math.floor(gelernt / C.GARDEN_STEP_MIN), q = (gelernt % C.GARDEN_STEP_MIN) / C.GARDEN_STEP_MIN, art = BLUME[ARTEN[blumen] ?? 'r'], schon = blumen - Math.floor(total / C.GARDEN_STEP_MIN);
+  const elapsed = C.finishRun(run as any, now).actualMin;
   return <Page>
     <View style={{ alignItems: 'center', gap: 14, paddingVertical: 14 }}>
       <T v="muted">{run.category ?? 'Lernzeit'}{run.strict ? ' · Streng' : ''}</T>

@@ -5,4 +5,5 @@ export const SERVICES: { id: Service; name: string; icon: string; info: string; 
   { id: 'youtube', name: 'YouTube', icon: 'logo-youtube', info: 'Ohne Shorts und Vorschläge', url: 'https://m.youtube.com/', hosts: ['youtube.com', 'youtu.be', 'google.com', 'google.de'] },
   { id: 'tiktok', name: 'TikTok', icon: 'logo-tiktok', info: 'Nur Suche und Profile. Nachrichten bietet TikTok im mobilen Web oft nicht an.', url: 'https://www.tiktok.com/search', hosts: ['tiktok.com', 'tiktokv.com', 'tiktokcdn.com'] },
 ];
-export const hostAllowed = (url: string, hosts: string[]) => { const m = /^https:\/\/([^/:?#]+)/i.exec(url); return !!m && hosts.some((h) => m[1].toLowerCase() === h || m[1].toLowerCase().endsWith('.' + h)); };
+// Adressen mit Benutzerteil (https://instagram.com:x@fremd.de) passen bewusst nicht.
+export const hostAllowed = (url: string, hosts: string[]) => { const m = /^https:\/\/([\w.-]+)(?::\d+)?(?:[/?#]|$)/i.exec(url); return !!m && hosts.some((h) => m[1].toLowerCase() === h || m[1].toLowerCase().endsWith('.' + h)); };

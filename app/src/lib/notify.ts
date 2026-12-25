@@ -1,14 +1,15 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
 import type { Run } from './store';
 
-const native = Platform.OS !== 'web';
-if (native) Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }) });
+Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }) });
+
+// Aufträge laufen nacheinander. Wer beendet, während iOS noch nach der Erlaubnis fragt, bekommt später keine falsche Mitteilung.
+let kette: Promise<unknown> = Promise.resolve();
+const danach = (f: () => Promise<unknown>) => { kette = kette.then(f).catch(() => {}); };
 
 // Lokale Mitteilungen: iOS zeigt sie auch bei gesperrtem Bildschirm oder geschlossener App.
-export async function scheduleEnd(run: Run, name: string) {
-  if (!native) return;
-  try {
+export function scheduleEnd(run: Run, name: string) {
+  danach(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
     let p = await Notifications.getPermissionsAsync();
     if (!p.granted && p.canAskAgain) p = await Notifications.requestPermissionsAsync();
@@ -22,6 +23,6 @@ export async function scheduleEnd(run: Run, name: string) {
       }
     }
     await at(run.endAt, `Geschafft, ${name}`, 'Deine Lernzeit ist vorbei.');
-  } catch {}
+  });
 }
-export function cancelEnd() { if (native) Notifications.cancelAllScheduledNotificationsAsync().catch(() => {}); }
+export function cancelEnd() { danach(() => Notifications.cancelAllScheduledNotificationsAsync()); }

@@ -2,8 +2,6 @@
 
 import { ARTEN } from './gartenarten.js';
 
-export const DURATIONS = [15, 25, 30, 45, 60, 90, 120, 180];
-
 export const DEFAULT_CATEGORIES = [
   'Pädagogik', 'Didaktik', 'Bildungswissenschaften', 'Psychologie', 'Unterrichtsvorbereitung',
   'Hausarbeiten', 'Prüfungsvorbereitung', 'Praktikum', 'Vorlesungen',
@@ -53,12 +51,6 @@ export const MESSAGES = [
   'Heute ein bisschen mehr als gestern – das reicht völlig.',
   'Mit jedem Absatz wirst du sicherer.',
   'Dein Traum vom Klassenzimmer fängt genau hier an.',
-];
-
-export const GREETING_SUBTITLES = [
-  'Bereit, deinem Traum ein Stück näherzukommen?',
-  'Schön, dass du da bist. Was packen wir heute an?',
-  'Ein ruhiger Moment zum Lernen.',
 ];
 
 export const NAME = 'Isi';
@@ -151,26 +143,25 @@ export function pomodoroPhase(run, now) {
   const f = run.pomodoro.focusMin * 60000;
   const b = run.pomodoro.breakMin * 60000;
   const cycle = f + b;
-  const elapsed = Math.min(now, run.endAt) - run.start;
+  const elapsed = Math.max(0, Math.min(now, run.endAt) - run.start);
   const inCycle = elapsed % cycle;
   const cycleIndex = Math.floor(elapsed / cycle);
   if (inCycle < f) return { phase: 'focus', cycleIndex, remainingMs: f - inCycle };
   return { phase: 'break', cycleIndex, remainingMs: cycle - inCycle };
 }
 
-// Beendet einen Lauf. Vorzeitiges Beenden wird NIE bestraft: tatsächliche Minuten zählen.
+// Reine Lernzeit eines Laufs in Millisekunden: Pomodoro-Pausen zählen nicht mit.
+export function learnedMs(run, now) {
+  const ms = Math.max(0, Math.min(now, run.endAt) - run.start);
+  if (!run.pomodoro) return ms;
+  const f = run.pomodoro.focusMin * 60000, cycle = f + run.pomodoro.breakMin * 60000;
+  return Math.floor(ms / cycle) * f + Math.min(ms % cycle, f);
+}
+
+// Beendet einen Lauf. Vorzeitiges Beenden wird NIE bestraft: volle Minuten zählen.
 export function finishRun(run, now) {
-  const end = Math.min(now, run.endAt);
-  let ms = Math.max(0, end - run.start);
-  if (run.pomodoro) {
-    // Pausenzeit zählt nicht als Lernzeit
-    const f = run.pomodoro.focusMin * 60000;
-    const cycle = f + run.pomodoro.breakMin * 60000;
-    const full = Math.floor(ms / cycle);
-    const rest = ms % cycle;
-    ms = full * f + Math.min(rest, f);
-  }
-  const actualMin = Math.round(ms / 60000);
+  const end = Math.max(run.start, Math.min(now, run.endAt));
+  const actualMin = Math.floor(learnedMs(run, now) / 60000);
   return {
     id: run.id,
     start: run.start,
@@ -352,7 +343,8 @@ export function defaultState() {
       strictWaitSec: 15,
       platforms: { instagram: true, tiktok: true, youtube: true, snapchat: true, facebook: false, reddit: false, pinterest: false, x: false, threads: false },
       allowLearningVideos: false,
-      socialPause: null, // { until: ts, label }
+      allowedVideos: [],
+      blockWhen: 'always',
     },
     sessions: [],
     activeRun: null,
@@ -364,22 +356,56 @@ export function defaultState() {
     unlocked: [],
     garten: { funde: [], federn: [] },
     messageIndex: 0,
+    blockedCount: 0,
   };
 }
 
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const zahl = (v, sonst, lo = 0, hi = Infinity) => (Number.isFinite(v) && v >= lo && v <= hi ? v : sonst);
+const texte = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+const pomo = (v, sonst) => (zahl(obj(v).focusMin, 0, 1) && zahl(obj(v).breakMin, 0, 1) ? { focusMin: v.focusMin, breakMin: v.breakMin } : sonst);
+const LISTEN = ['sessions', 'tasks', 'exams', 'deadlines'];
+
+// Baut aus gespeicherten Daten einen gültigen Zustand. Unbrauchbare Einträge fallen weg, statt die App abstürzen zu lassen.
 export function mergeState(saved) {
   const d = defaultState();
-  if (!saved || typeof saved !== 'object') return d;
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return d;
+  const st = obj(saved.settings), g = obj(saved.garten), r = obj(saved.activeRun), liste = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object');
   // Bis Version 1 war „Luisa“ voreingestellt; ein selbst gewählter Name bleibt.
-  const alt = (saved.version ?? 1) < 2 && saved.settings?.name === 'Luisa' ? { name: NAME } : {};
+  const name = (saved.version ?? 1) < 2 && st.name === 'Luisa' ? NAME : typeof st.name === 'string' && st.name.trim() ? st.name : NAME;
+  const eintraege = (v) => liste(v).filter((x) => typeof x.text === 'string').map((x, i) => ({ ...x, id: String(x.id ?? 'e' + i) }));
   return {
     ...d,
     ...saved,
     version: d.version,
-    settings: { ...d.settings, ...(saved.settings || {}), ...alt, platforms: { ...d.settings.platforms, ...((saved.settings || {}).platforms || {}) } },
+    settings: {
+      ...d.settings, ...st, name,
+      dailyGoalMin: zahl(st.dailyGoalMin, d.settings.dailyGoalMin, 1), lastDuration: zahl(st.lastDuration, d.settings.lastDuration, 1, 600), strictWaitSec: zahl(st.strictWaitSec, d.settings.strictWaitSec),
+      categories: Array.isArray(st.categories) ? texte(st.categories) : d.settings.categories, lastCategory: typeof st.lastCategory === 'string' ? st.lastCategory : null, pomodoro: pomo(st.pomodoro, d.settings.pomodoro),
+      allowLearningVideos: st.allowLearningVideos === true, allowedVideos: texte(st.allowedVideos), blockWhen: st.blockWhen === 'focus' ? 'focus' : 'always',
+      platforms: { ...d.settings.platforms, ...obj(st.platforms) },
+    },
+    sessions: liste(saved.sessions).filter((s) => Number.isFinite(s.start) && zahl(s.actualMin, -1) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000) })),
+    activeRun: Number.isFinite(r.start) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
+    tasks: eintraege(saved.tasks).map((x) => ({ ...x, day: /^\d{4}-\d\d-\d\d$/.test(x.day) ? x.day : null })),
+    exams: eintraege(saved.exams).filter((x) => Number.isFinite(x.ts)), deadlines: eintraege(saved.deadlines).filter((x) => Number.isFinite(x.ts)),
+    notes: typeof saved.notes === 'string' ? saved.notes : '', unlocked: texte(saved.unlocked),
+    breaksTaken: zahl(saved.breaksTaken, 0), messageIndex: Math.floor(zahl(saved.messageIndex, 0)), blockedCount: zahl(saved.blockedCount, 0),
+    garten: { funde: texte(g.funde), federn: texte(g.federn) },
   };
 }
 
+// Ist beim Einlesen etwas weggefallen? Dann hebt der Speicher das Original auf.
+export function hasLoss(saved, merged) {
+  if (!saved || typeof saved !== 'object') return saved !== null;
+  return LISTEN.some((k) => saved[k] !== undefined && (!Array.isArray(saved[k]) || saved[k].length !== merged[k].length)) || (!!saved.activeRun && !merged.activeRun);
+}
+
+// Erkennt eine eigene Sicherung (Einstellungen, „Daten exportieren“).
+export function parseBackup(text) {
+  try { const v = JSON.parse(text); return v && Array.isArray(v.sessions) && v.settings && typeof v.settings === 'object' ? { ...v, activeRun: null } : null; } catch { return null; }
+}
+
 export function daysUntil(ts, now) {
-  return Math.ceil((startOfDay(ts) - startOfDay(now)) / 86400000);
+  return Math.round((startOfDay(ts) - startOfDay(now)) / 86400000); // runden: Tage der Zeitumstellung haben 23 oder 25 Stunden
 }
