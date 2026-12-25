@@ -10,10 +10,10 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 export const MESSAGES = [
-  'Luisa, die Reels laufen dir nicht weg. Dein Traum wartet auf dich.',
+  '{name}, die Reels laufen dir nicht weg. Dein Traum wartet auf dich.',
   'Kleine Schritte machen große Lehrerinnen.',
   'Dein zukünftiges Ich wird dir dafür danken.',
-  'Noch ein bisschen Fokus, Luisa. Du schaffst das!',
+  'Noch ein bisschen Fokus, {name}. Du schaffst das!',
   'Deine zukünftigen Schülerinnen und Schüler können sich auf dich freuen.',
   'Instagram kann warten. Deine Ziele nicht.',
   'Du musst nicht perfekt sein. Nur dranbleiben.',
@@ -24,7 +24,7 @@ export const MESSAGES = [
   'Atme tief durch – du bist genau da, wo du sein sollst.',
   'Ein Kind wird sich eines Tages an dich erinnern. Lern für dieses Kind.',
   'Fokus ist ein Muskel. Heute trainierst du ihn.',
-  'Du machst das wirklich gut, Luisa.',
+  'Du machst das wirklich gut, {name}.',
   'Erst die Zeit für dich, dann der Rest der Welt.',
   'Die besten Lehrerinnen haben auch mal angefangen. So wie du jetzt.',
   'Ein Kapitel nach dem anderen.',
@@ -43,7 +43,7 @@ export const MESSAGES = [
   'Du darfst stolz auf dich sein – gerade jetzt.',
   'Nur dieses eine Thema, dann gönnst du dir eine Pause.',
   'Ruhe im Kopf, Klarheit im Plan.',
-  'Du bist auf dem richtigen Weg, Luisa.',
+  'Du bist auf dem richtigen Weg, {name}.',
   'Lernen darf auch schön sein.',
   'Was du heute verstehst, erklärst du morgen mit Leichtigkeit.',
   'Eine Klasse voller Kinder wartet auf deine Geduld und dein Wissen.',
@@ -61,7 +61,9 @@ export const GREETING_SUBTITLES = [
   'Ein ruhiger Moment zum Lernen.',
 ];
 
-export function greeting(date = new Date(), name = 'Luisa') {
+export const NAME = 'Isi';
+
+export function greeting(date = new Date(), name = NAME) {
   const h = date.getHours();
   let g;
   if (h >= 5 && h < 11) g = 'Guten Morgen';
@@ -70,9 +72,9 @@ export function greeting(date = new Date(), name = 'Luisa') {
   return `${g}, ${name}`;
 }
 
-export function messageAt(index) {
+export function messageAt(index, name = NAME) {
   const n = MESSAGES.length;
-  return MESSAGES[((index % n) + n) % n];
+  return MESSAGES[((index % n) + n) % n].replace('{name}', name);
 }
 
 // ---------- Zeit-Helfer ----------
@@ -337,9 +339,9 @@ export function unlockedAchievements(state, now) {
 // ---------- Zustand ----------
 export function defaultState() {
   return {
-    version: 1,
+    version: 2,
     settings: {
-      name: 'Luisa',
+      name: NAME,
       dailyGoalMin: 120,
       theme: 'auto',
       haptics: true,
@@ -368,10 +370,13 @@ export function defaultState() {
 export function mergeState(saved) {
   const d = defaultState();
   if (!saved || typeof saved !== 'object') return d;
+  // Bis Version 1 war „Luisa“ voreingestellt; ein selbst gewählter Name bleibt.
+  const alt = (saved.version ?? 1) < 2 && saved.settings?.name === 'Luisa' ? { name: NAME } : {};
   return {
     ...d,
     ...saved,
-    settings: { ...d.settings, ...(saved.settings || {}), platforms: { ...d.settings.platforms, ...((saved.settings || {}).platforms || {}) } },
+    version: d.version,
+    settings: { ...d.settings, ...(saved.settings || {}), ...alt, platforms: { ...d.settings.platforms, ...((saved.settings || {}).platforms || {}) } },
   };
 }
 

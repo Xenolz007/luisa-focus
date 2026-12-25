@@ -34,7 +34,7 @@ function Start() {
   const valid = Number.isInteger(min) && min >= 1 && min <= 600;
   return <Page>
     <T v="title">{C.greeting(new Date(now), st.name)}</T>
-    <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex)}</T>
+    <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex, state.settings.name)}</T>
     <Pressable accessibilityRole="button" accessibilityLabel={`Garten öffnen. ${blumen} Blumen. ${art ? `Noch ${next.minutesLeft} Minuten bis zur nächsten: ${BLUME[art].name}` : 'Alle Blumen sind gewachsen'}`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
       {offen && <Garten mini />}
       <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: c.card, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -88,7 +88,7 @@ function Running() {
       <T accessibilityRole="timer" style={{ fontSize: 66, lineHeight: 76, fontFamily: F.m, fontVariant: ['tabular-nums'] }}>{C.formatClock(C.runRemaining(run as any, now))}</T>
       {ph && <T>{ph.phase === 'focus' ? 'Lernen' : 'Pause'}, noch {C.formatClock(ph.remainingMs)}</T>}
       <View style={{ width: '100%' }}><Bar value={C.runProgress(run as any, now)} /></View>
-      <T style={{ textAlign: 'center', color: c.muted, paddingHorizontal: 20 }}>{C.messageAt(state.messageIndex)}</T>
+      <T style={{ textAlign: 'center', color: c.muted, paddingHorizontal: 20 }}>{C.messageAt(state.messageIndex, state.settings.name)}</T>
     </View>
     <Btn title="Nachrichten ohne Reels" kind="soft" onPress={() => router.push('/social')} />
     <Btn title="Beenden" kind="plain" onPress={() => { setWait(run.strict ? state.settings.strictWaitSec : 0); setAsk(true); }} />

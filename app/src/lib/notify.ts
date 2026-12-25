@@ -6,7 +6,7 @@ const native = Platform.OS !== 'web';
 if (native) Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }) });
 
 // Lokale Mitteilungen: iOS zeigt sie auch bei gesperrtem Bildschirm oder geschlossener App.
-export async function scheduleEnd(run: Run) {
+export async function scheduleEnd(run: Run, name: string) {
   if (!native) return;
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
@@ -21,7 +21,7 @@ export async function scheduleEnd(run: Run) {
         if (t + f + b < run.endAt) await at(t + f + b, 'Weiter geht’s', 'Die nächste Runde beginnt.');
       }
     }
-    await at(run.endAt, 'Geschafft, Luisa', 'Deine Lernzeit ist vorbei.');
+    await at(run.endAt, `Geschafft, ${name}`, 'Deine Lernzeit ist vorbei.');
   } catch {}
 }
 export function cancelEnd() { if (native) Notifications.cancelAllScheduledNotificationsAsync().catch(() => {}); }

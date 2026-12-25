@@ -10,10 +10,10 @@ test('mindestens 40 deutsche Motivationsnachrichten, eindeutig', () => {
   assert.equal(new Set(C.MESSAGES).size, C.MESSAGES.length);
 });
 test('Begrüßung passt zur Tageszeit', () => {
-  assert.match(C.greeting(new Date(2026, 0, 1, 8)), /^Guten Morgen, Luisa/);
-  assert.match(C.greeting(new Date(2026, 0, 1, 13)), /^Hallo, Luisa/);
-  assert.match(C.greeting(new Date(2026, 0, 1, 19)), /^Guten Abend, Luisa/);
-  assert.match(C.greeting(new Date(2026, 0, 1, 23)), /^Guten Abend, Luisa/);
+  assert.match(C.greeting(new Date(2026, 0, 1, 8)), /^Guten Morgen, Isi/);
+  assert.match(C.greeting(new Date(2026, 0, 1, 13)), /^Hallo, Isi/);
+  assert.match(C.greeting(new Date(2026, 0, 1, 19)), /^Guten Abend, Isi/);
+  assert.match(C.greeting(new Date(2026, 0, 1, 23)), /^Guten Abend, Isi/);
 });
 test('Timer basiert auf Zeitstempeln (Hintergrund/Neustart-sicher)', () => {
   const run = C.createRun({ now: T0, plannedMin: 25 });
@@ -104,7 +104,11 @@ test('Erfolge', () => {
   assert.ok(C.ACHIEVEMENTS.length >= 12);
 });
 test('Zustand: fehlende Felder werden ergänzt, kaputte Daten abgefangen', () => {
-  assert.equal(C.mergeState(null).settings.name, 'Luisa');
+  assert.equal(C.mergeState(null).settings.name, 'Isi');
+  assert.equal(C.mergeState({ version: 1, settings: { name: 'Luisa' } }).settings.name, 'Isi');
+  assert.equal(C.mergeState({ settings: { name: 'Mia' } }).settings.name, 'Mia');
+  assert.equal(C.mergeState({ version: 2, settings: { name: 'Luisa' } }).settings.name, 'Luisa');
+  for (let i = 0; i < 60; i++) assert.doesNotMatch(C.messageAt(i, 'Isi'), /Luisa|\{name\}/);
   const m = C.mergeState({ settings: { name: 'L' }, sessions: [] });
   assert.equal(m.settings.name, 'L'); assert.equal(m.settings.dailyGoalMin, 120); assert.ok(m.settings.platforms.instagram);
 });

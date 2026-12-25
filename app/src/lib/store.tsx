@@ -81,7 +81,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const run = C.createRun({ now: t, plannedMin: minutes, category: category as any, strict, pomodoro: pomodoro ? { ...state.settings.pomodoro } as any : null }) as unknown as Run;
       setNow(t); setFinished(null);
       update((s) => ({ ...s, activeRun: run, messageIndex: s.messageIndex + 1, settings: { ...s.settings, lastDuration: minutes, lastCategory: category } }));
-      scheduleEnd(run);
+      scheduleEnd(run, state.settings.name);
     },
     stop: () => finish(Date.now()),
     closeFinished: () => setFinished(null),

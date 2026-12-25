@@ -11,7 +11,7 @@ await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const U = `http://127.0.0.1:${srv.address().port}/luisa-focus/app/`;
 let bad = 0; const ok = (n, c, x = '') => { console.log(c ? 'OK  ' : 'FEHL', n, x); if (!c) bad++; };
 const wk = await webkit.launch();
-async function open(o = {}, url = U, init) { const c = await wk.newContext({ ...devices['iPhone 15'], locale: 'de-DE', ...o }); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); if (init) await p.addInitScript(init); await p.goto(url); if (!url.endsWith('garten')) await p.locator('#root :text-matches("Luisa|Social|Pomodoro|Planer|Erfolge|Geschafft"):visible').first().waitFor({ timeout: 15000 }); return p; }
+async function open(o = {}, url = U, init) { const c = await wk.newContext({ ...devices['iPhone 15'], locale: 'de-DE', ...o }); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); if (init) await p.addInitScript(init); await p.goto(url); if (!url.endsWith('garten')) await p.locator('#root :text-matches("Isi|Social|Pomodoro|Planer|Erfolge|Geschafft"):visible').first().waitFor({ timeout: 15000 }); return p; }
 const shot = (p, n) => shots ? p.screenshot({ path: join(shots, n + '.png') }) : null;
 const body = (p) => p.innerText('body');
 const seed = (o) => `if(!localStorage.getItem('luisa-focus-v1'))localStorage.setItem('luisa-focus-v1',JSON.stringify(${JSON.stringify(o)}))`;
