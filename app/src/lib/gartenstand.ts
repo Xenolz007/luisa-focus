@@ -3,7 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as C from './core.js';
 import { useStore, type State } from './store';
 
-export type GartenProps = { mini?: boolean };
+/** aktiv: nur dann läuft die Animation. Ist ein anderer Tab offen, steht der Garten still und behält Bilder und Ausschnitt. */
+export type GartenProps = { mini?: boolean; aktiv?: boolean };
 /** Alles, was die Garten-Seite wissen muss. Nur Lernminuten und Tage, keine Namen oder Notizen. */
 export function useGarten(nativ: boolean) {
   const { state, update } = useStore();

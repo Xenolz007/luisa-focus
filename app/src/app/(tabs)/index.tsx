@@ -37,7 +37,7 @@ function Start() {
     <T v="title">{C.greeting(new Date(now), st.name)}</T>
     <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex, state.settings.name)}</T>
     <Pressable accessibilityRole="button" accessibilityLabel={`${art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}. ${blumen} ${blumen === 1 ? 'Blume' : 'Blumen'}, Garten öffnen`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: hoch < 660 ? 128 : hoch < 740 ? 150 : 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
-      {offen && <Garten mini />}
+      <Garten mini aktiv={offen} />
       <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: c.card, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Bild name={art ? BLUME[art].bild : 'rose'} size={46} />
         <View style={{ flex: 1, gap: 5 }}><T v="head" accessibilityRole="none" maxFontSizeMultiplier={1.3} style={{ fontSize: 16.5, lineHeight: 21 }}>{art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}</T><Bar value={art ? next.progress : 1} farbe={c.blatt} /></View>
