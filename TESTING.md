@@ -9,6 +9,7 @@
 | Veröffentlichte Fassung ohne Anmeldung abrufbar (Expo Go 58 und 59) | bestanden |
 | Garten im Web (WebKit): Blumenzahl aus echter Lernzeit, Vorschau zählt nicht mit, alle neun Geheimnisse, goldene Feder, Foto 3840 × 2160, offline mit Bildern (Chromium) | bestanden |
 | Garten: Bildrate am PC, Fenster in iPhone-Größe | Chrome mit Grafikkarte 29 Bilder/s bei voller Schärfe; WebKit ohne Grafikkarte 15 bis 27, dort sinkt die Schärfe automatisch |
+| Fassung 3.0, iOS-Simulator, Expo Go 58: Start, Reels-Sperre, YouTube, Garten mit Vorschau | bestanden |
 | Fassung 2.0, iOS-Simulator (iOS 26.2) in Expo Go 58 und 59: Start, Timer, „Social“, Reels-Sperre | bestanden |
 | Fassung 2.0, iOS-Simulator, nur Expo Go 58: YouTube-Suche ohne Shorts-Tab, Meldung bei Serverfehler | bestanden |
 | iOS-Simulator: Instagrams Anmeldeseite | nicht prüfbar, Instagram weist den Test-Mac ab (Status 429, auch mit curl; in Safari blieb die Seite leer) |

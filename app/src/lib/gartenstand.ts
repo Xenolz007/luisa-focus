@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as C from './core.js';
 import { useStore, type State } from './store';
 
@@ -6,7 +7,8 @@ export type GartenProps = { mini?: boolean };
 /** Alles, was die Garten-Seite wissen muss. Nur Lernminuten und Tage, keine Namen oder Notizen. */
 export function useGarten(nativ: boolean) {
   const { state, update } = useStore();
-  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ } }), [state.sessions, state.garten, nativ]);
+  const { top: oben } = useSafeAreaInsets();
+  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ, oben } }), [state.sessions, state.garten, nativ, oben]);
   const nachricht = useCallback((roh: unknown): boolean => {
     let m: any; try { m = JSON.parse(String(roh)); } catch { return false; }
     if (m?.quelle !== 'garten') return false;
