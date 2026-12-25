@@ -1,4 +1,11 @@
 # Changelog
+## 3.3.0
+- Garten: rund 60 statt 30 Bilder je Sekunde, auch mit allen 194 Blumen, und etwa halb so viel Grafikspeicher.
+- Garten: bleibt beim Tabwechsel bestehen und ist beim Zurückkommen sofort da. Im Hintergrund steht er still.
+- Garten: erscheint erst, wenn alles Sichtbare geladen ist. Blumen tauchen nicht mehr nach und nach auf, das Ladebild steht dafür beim ersten Öffnen etwas länger.
+- Neue Blumen wachsen erst, wenn der Garten zu sehen ist. Katzen laufen sanfter an.
+- Nach einem Netzausfall lädt der Garten beim nächsten Öffnen von selbst.
+
 ## 3.2.0
 - Behoben: Ist der Speicher voll, sagt die App es und speichert nach. Ein aufgewachtes Fenster überschreibt keine neueren Daten mehr.
 - Behoben: Restzeit und gelernte Minuten stimmen auch, wenn die Uhr zurückgestellt wird.

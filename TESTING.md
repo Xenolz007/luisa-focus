@@ -1,6 +1,6 @@
 # Teststand 3.0 (25.12.2026)
 
-Versionen 3.1 und 3.2: siehe [QUALITY_AUDIT_REPORT.md](QUALITY_AUDIT_REPORT.md).
+Versionen 3.1 und 3.2: siehe [QUALITY_AUDIT_REPORT.md](QUALITY_AUDIT_REPORT.md). Version 3.3 und die Leistung des Gartens: siehe [GARDEN_PERFORMANCE_REPORT.md](GARDEN_PERFORMANCE_REPORT.md).
 
 | Prüfung | Ergebnis |
 |---|---|
