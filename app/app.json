@@ -24,7 +24,12 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
       "expo-font",
       "expo-status-bar",
       [
@@ -44,9 +49,7 @@
     ],
     "extra": {
       "router": {
-        "asyncRoutes": {
-          "web": true
-        }
+        "asyncRoutes": false
       },
       "eas": {
         "projectId": "da3922d0-5223-4ea8-92e5-da102adb6a04"
