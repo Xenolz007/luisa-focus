@@ -134,3 +134,9 @@ test('Sicherung: nur eigene Daten, ohne laufende Lernzeit', () => {
   assert.equal(C.parseBackup('{'), null); assert.equal(C.parseBackup('{"foo":1}'), null); assert.equal(C.parseBackup('null'), null);
   assert.equal(C.parseBackup(JSON.stringify({ ...C.defaultState(), activeRun: { start: 1, endAt: 2 } })).activeRun, null);
 });
+test('Garten endet beim letzten Platz, Künftiges zählt nicht zu heute, unmögliche Werte fallen weg', async () => {
+  const { ARTEN } = await import('../src/lib/gartenarten.js'), now = new Date(2026, 0, 14, 15).getTime(); assert.equal(C.gardenPlants(1e6).length, ARTEN.length);
+  assert.deepEqual([C.totals([mk(14, 30), mk(20, 60)], now)].map((t) => [t.today, t.week, t.month, t.total])[0], [30, 30, 30, 90]);
+  assert.equal(C.mergeState({ sessions: [{ start: 1, actualMin: 1e12 }] }).sessions.length, 0);
+  for (const x of [{ notes: 5 }, { garten: [] }, { settings: 'x' }, { unlocked: {} }]) assert.equal(C.hasLoss(x, C.mergeState(x)), true, JSON.stringify(x));
+});

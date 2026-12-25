@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { extname, join } from 'node:path';
-const site = fileURLToPath(new URL('../../site', import.meta.url)), shots = process.argv[2];
+const site = process.env.SITE ?? fileURLToPath(new URL('../../site', import.meta.url)), shots = process.argv[2];
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.ttf': 'font/ttf', '.webp': 'image/webp' };
 const srv = createServer((q, r) => { let f = join(site, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace('/luisa-focus', '')); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html'); if (!existsSync(f)) { r.writeHead(404, { 'content-type': 'text/html' }); return r.end(readFileSync(join(site, '404.html'))); } r.writeHead(200, { 'content-type': mime[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f)); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));

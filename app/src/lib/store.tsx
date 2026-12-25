@@ -7,7 +7,7 @@ import { cancelEnd, scheduleEnd } from './notify';
 
 export type Service = 'instagram' | 'youtube' | 'tiktok';
 export type Session = { id: string; start: number; plannedMin: number; actualMin: number; completed: boolean; category: string | null; strict: boolean; pomodoro: boolean; endedAt: number };
-export type Run = { id: string; start: number; endAt: number; plannedMin: number; category: string | null; strict: boolean; pomodoro: { focusMin: number; breakMin: number } | null };
+export type Run = { id: string; start: number; endAt: number; plannedMin: number; category: string | null; strict: boolean; pomodoro: { focusMin: number; breakMin: number } | null; verschoben?: number };
 export type Item = { id: string; text: string; day?: string | null; done?: boolean; ts?: number };
 export type State = {
   settings: { name: string; dailyGoalMin: number; categories: string[]; pomodoro: { focusMin: number; breakMin: number }; lastDuration: number; lastCategory: string | null; strictWaitSec: number; allowLearningVideos: boolean; blockWhen: 'always' | 'focus'; allowedVideos: string[] };
@@ -43,14 +43,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [speicherFehler, setSpeicherFehler] = useState(false);
   const [finished, setFinished] = useState<Finished>(null);
   const [fassung, setFassung] = useState(0);
-  const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null);
+  const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0);
+
+  const uebernimm = useCallback((text: string) => { try { ref.current = load(JSON.parse(text)); zuletzt.current = text; setState(ref.current); } catch {} }, []);
+  // Web: Hat ein anderes Fenster gespeichert und dieses die Meldung verpasst (etwa im Schlaf), gilt dessen Stand.
+  const abgleich = useCallback(() => { if (Platform.OS !== 'web' || !ref.current || nurLesen.current) return; let text: string | null = null; try { text = window.localStorage.getItem(KEY); } catch {} if (text && text !== zuletzt.current) uebernimm(text); }, [uebernimm]);
 
   const update = useCallback((fn: (s: State) => State) => {
     if (!ref.current) return;
+    abgleich();
     ref.current = fn(ref.current);
     setState(ref.current);
-    if (!nurLesen.current) AsyncStorage.setItem(KEY, (zuletzt.current = JSON.stringify(ref.current))).then(() => setSpeicherFehler(false), () => setSpeicherFehler(true));
-  }, []);
+    if (nurLesen.current) return;
+    // Erst nach dem Speichern merken: Was nicht gespeichert wurde, darf der Abgleich nicht für veraltet halten.
+    const j = JSON.stringify(ref.current), gut = () => { zuletzt.current = j; setSpeicherFehler(false); }, schlecht = () => setSpeicherFehler(true);
+    if (Platform.OS === 'web') { try { window.localStorage.setItem(KEY, j); gut(); } catch { schlecht(); } } else AsyncStorage.setItem(KEY, j).then(gut, schlecht);
+  }, [abgleich]);
 
   const finish = useCallback((at: number) => {
     const s = ref.current, run = s?.activeRun;
@@ -66,11 +74,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [update]);
 
   const tick = useCallback(() => {
-    const t = Date.now();
+    const t = Date.now(), vorher = gesehen.current; gesehen.current = t;
+    abgleich();
+    // Uhr zurückgestellt: Die laufende Lernzeit wandert mit, sonst ginge Gelerntes verloren. Ein zweites Fenster verschiebt nicht noch einmal.
+    const r = ref.current?.activeRun, um = t - vorher;
+    if (r && um < -60000 && !(r.verschoben && Math.abs(t - r.verschoben) < 120000)) { const neu = { ...r, start: r.start + um, endAt: r.endAt + um, verschoben: t }; update((s) => ({ ...s, activeRun: neu })); scheduleEnd(neu, ref.current!.settings.name); }
     setSekunde(t); setNow((n) => (Math.abs(t - n) >= 25000 ? t : n));
     const run = ref.current?.activeRun;
     if (run && t >= run.endAt) finish(t);
-  }, [finish]);
+  }, [finish, abgleich, update]);
 
   useEffect(() => {
     const lies = async () => {
@@ -83,15 +95,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       zuletzt.current = text; ref.current = s; setState(s); tick();
     };
     lies();
-    // Web: Schlafende Fenster verpassen die Meldung eines anderen Fensters. Beim Aufwachen deshalb nachsehen.
-    const nachsehen = async () => { if (Platform.OS !== 'web' || !ref.current || nurLesen.current) return; const text = await AsyncStorage.getItem(KEY).catch(() => null); if (text && text !== zuletzt.current) uebernimm(text); };
-    const uebernimm = (text: string) => { try { ref.current = load(JSON.parse(text)); zuletzt.current = text; setState(ref.current); } catch {} };
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') nachsehen().then(tick); });
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') tick(); });
     // Web: Ein zweites offenes Fenster hat gespeichert. Dessen Stand übernehmen, statt ihn später zu überschreiben.
     const fremd = (e: StorageEvent) => { if (e.key === KEY && e.newValue) uebernimm(e.newValue); };
     if (Platform.OS === 'web') window.addEventListener('storage', fremd);
     return () => { sub.remove(); if (Platform.OS === 'web') window.removeEventListener('storage', fremd); };
-  }, [tick]);
+  }, [tick, uebernimm]);
 
   const running = !!state?.activeRun;
   useEffect(() => { const i = setInterval(tick, running ? 1000 : 30000); return () => clearInterval(i); }, [running, tick]);

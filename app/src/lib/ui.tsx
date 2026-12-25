@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { tap } from './store';
+import { tap, useStore } from './store';
 import { F, useColors, type Colors } from './theme';
 
 export const make = (c: Colors) => StyleSheet.create({
@@ -30,8 +30,8 @@ export function T({ v = 'body', style, ...p }: TextProps & { v?: V }) {
 }
 /** lesen: Seite ohne Bedienelemente; im Web lässt sie sich dann mit der Tastatur scrollen. */
 export function Page({ children, edges = ['top'] as const, lesen }: { children: ReactNode; edges?: readonly ('top' | 'bottom')[]; lesen?: boolean }) {
-  const { c, s } = useUI();
-  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView></SafeAreaView>;
+  const { c, s } = useUI(), { speicherFehler } = useStore();
+  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{speicherFehler && <Card><T accessibilityLiveRegion="polite" style={{ color: c.rose }}>Gerade lässt sich nichts speichern. Prüfe den freien Speicherplatz und öffne die App neu.</T></Card>}{children}</ScrollView></SafeAreaView>;
 }
 /** Bunter Seitenkopf: Wiese mit Figuren, die über den Rand schauen. */
 export function Kopf({ title, text, bilder, farbe }: { title: string; text?: string; bilder: [Deko, number][]; farbe?: string }) {

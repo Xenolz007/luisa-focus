@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as C from '../src/lib/core.js';
+import { ARTEN } from '../src/lib/gartenarten.js';
 const MIN = 60000;
 
 if (process.env.ZONE_LAUF) {
+  assert.equal(new Date(2026, 8, 1).toLocaleString('en', { timeZone: process.env.TZ }), new Date(2026, 8, 1).toLocaleString('en'), 'Zeitzone nicht übernommen');
   let z = 7; const zufall = () => (z = (z * 16807) % 2147483647) / 2147483647; // fester Startwert, also wiederholbar
   for (const tage of [7, 30, 100, 365]) {
     // Uhrzeiten in Ortszeit, auch kurz vor Mitternacht und in der Nacht der Zeitumstellung.
@@ -25,7 +27,8 @@ if (process.env.ZONE_LAUF) {
     const jetzt = new Date(2026, 8, tage, 23, 59).getTime(), t = C.totals(s, jetzt), woche = C.lastDays(s, jetzt, 7);
     assert.equal(t.total, summe); assert.equal(t.count, abgeschlossen); assert.equal(t.today, proTag.at(-1)); assert.deepEqual(woche.map((d) => d.minutes), proTag.slice(-7)); assert.equal(new Set(woche.map((d) => d.key)).size, 7);
     assert.equal(C.streak(s, jetzt), tage); assert.equal(C.achievementContext({ ...C.defaultState(), sessions: s }).bestStreak, tage);
-    assert.equal(C.gardenPlants(summe).length, Math.floor(summe / 20)); const daten = C.gardenDates(s); assert.ok(daten.every((d, i) => !i || d >= daten[i - 1])); assert.equal(C.byCategory(s).reduce((a, k) => a + k.minutes, 0), summe);
+    assert.equal(C.gardenPlants(summe).length, Math.min(ARTEN.length, Math.floor(summe / 20))); // der Garten hat so viele Plätze wie ARTEN
+    const daten = C.gardenDates(s); assert.ok(daten.every((d, i) => !i || d >= daten[i - 1])); assert.equal(C.byCategory(s).reduce((a, k) => a + k.minutes, 0), summe);
     // Speichern und Laden verändert nichts, auch zweimal hintereinander.
     const st = { ...C.defaultState(), sessions: s }, neu = C.mergeState(JSON.parse(JSON.stringify(st))); assert.deepEqual(neu, st); assert.deepEqual(C.mergeState(JSON.parse(JSON.stringify(neu))), st); assert.equal(C.hasLoss(st, neu), false);
   }

@@ -25,7 +25,7 @@ export default function Settings() {
   const [text, setText] = useState<string | null>(null), [meldung, setMeldung] = useState('');
   const einspielen = (roh: string) => {
     const b = C.parseBackup(roh); if (!b) return setMeldung('Das ist keine Sicherung aus Isi Focus.');
-    const n = C.mergeState(b).sessions.length, go = () => { replaceAll(b); setText(null); setMeldung(`Eingespielt: ${n} ${n === 1 ? 'Lernzeit' : 'Lernzeiten'}.`); }, frage = 'Die jetzigen Daten auf diesem Gerät werden ersetzt.';
+    const n = C.mergeState(b).sessions.length, weg = b.sessions.length - n, go = () => { replaceAll(b); setText(null); setMeldung(`Eingespielt: ${n} ${n === 1 ? 'Lernzeit' : 'Lernzeiten'}.${weg ? ` ${weg} beschädigte ausgelassen.` : ''}`); }, frage = 'Die jetzigen Daten auf diesem Gerät werden ersetzt.';
     if (Platform.OS === 'web') { if (window.confirm(`Sicherung einspielen? ${frage}`)) go(); } else Alert.alert('Sicherung einspielen?', frage, [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Einspielen', onPress: go }]);
   };
   const importData = () => { setMeldung(''); if (Platform.OS !== 'web') return setText(text === null ? '' : null); const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.hidden = true; document.body.append(i); i.onchange = () => { i.files?.[0]?.text().then(einspielen, () => setMeldung('Die Datei lässt sich nicht lesen.')); i.remove(); }; i.click(); };
@@ -46,6 +46,6 @@ export default function Settings() {
     <Card><T v="head">Deine Daten</T><T v="muted">Alles bleibt auf diesem Gerät. Kein Konto bei uns, keine Werbung, kein Tracking. Bei Instagram und Co. meldest du dich direkt auf deren Seite an; Isi Focus liest keine Passwörter oder Nachrichten.</T><Btn title="Daten exportieren" kind="soft" onPress={exportData} /><Btn title="Sicherung einspielen" kind="soft" disabled={locked} onPress={importData} />
       {text !== null && <><Field accessibilityLabel="Text der Sicherung" placeholder="Exportierten Text hier einfügen" multiline autoCapitalize="none" autoCorrect={false} value={text} onChangeText={setText} style={{ maxHeight: 120, paddingTop: 12 }} /><Btn title="Übernehmen" kind="soft" disabled={!text.trim()} onPress={() => einspielen(text)} /></>}
       {!!meldung && <T accessibilityLiveRegion="polite">{meldung}</T>}<Btn title="Alles löschen" kind="plain" onPress={wipe} /></Card>
-    <T v="muted" style={{ textAlign: 'center' }}>Isi Focus 3.1 · {C.ACHIEVEMENTS.length} Erfolge zu entdecken</T>
+    <T v="muted" style={{ textAlign: 'center' }}>Isi Focus 3.2 · {C.ACHIEVEMENTS.length} Erfolge zu entdecken</T>
   </Page>;
 }

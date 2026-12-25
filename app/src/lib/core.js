@@ -181,11 +181,11 @@ export function sumMinutes(sessions, from = -Infinity, to = Infinity) {
 }
 
 export function totals(sessions, now) {
-  const dayStart = startOfDay(now);
+  const dayStart = startOfDay(now), m = new Date(dayStart), morgen = m.setDate(m.getDate() + 1); // nach vorn verstellte Uhr: Künftiges zählt nicht zu heute
   return {
-    today: sumMinutes(sessions, dayStart),
-    week: sumMinutes(sessions, startOfWeek(now)),
-    month: sumMinutes(sessions, startOfMonth(now)),
+    today: sumMinutes(sessions, dayStart, morgen),
+    week: sumMinutes(sessions, startOfWeek(now), morgen),
+    month: sumMinutes(sessions, startOfMonth(now), morgen),
     total: sumMinutes(sessions),
     count: sessions.filter((s) => s.completed).length,
     avg: sessions.length ? Math.round(sessions.reduce((a, s) => a + s.actualMin, 0) / sessions.length) : 0,
@@ -241,8 +241,8 @@ export const GARDEN_STEP_MIN = 20; // alle 20 Minuten Lernzeit wächst etwas Neu
 const ZEICHEN = { r: '🌹', o: '🌸', s: '🌻', t: '🌷', g: '🌼', l: '🪻' };
 
 export function gardenPlants(totalMinutes) {
-  const n = Math.floor(totalMinutes / GARDEN_STEP_MIN);
-  return Array.from({ length: n }, (_, i) => ZEICHEN[ARTEN[i % ARTEN.length]]);
+  const n = Math.min(ARTEN.length, Math.floor(totalMinutes / GARDEN_STEP_MIN)); // mehr Plätze hat der Garten nicht
+  return Array.from({ length: n }, (_, i) => ZEICHEN[ARTEN[i]]);
 }
 
 // Tag, an dem jede Blume gewachsen ist
@@ -385,7 +385,7 @@ export function mergeState(saved) {
       allowLearningVideos: st.allowLearningVideos === true, allowedVideos: texte(st.allowedVideos), blockWhen: st.blockWhen === 'focus' ? 'focus' : 'always',
       platforms: { ...d.settings.platforms, ...obj(st.platforms) },
     },
-    sessions: liste(saved.sessions).filter((s) => Number.isFinite(s.start) && zahl(s.actualMin, -1) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000) })),
+    sessions: liste(saved.sessions).filter((s) => Number.isFinite(s.start) && zahl(s.actualMin, -1, 0, 6000) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000) })),
     activeRun: Number.isFinite(r.start) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
     tasks: eintraege(saved.tasks).map((x) => ({ ...x, day: /^\d{4}-\d\d-\d\d$/.test(x.day) ? x.day : null })),
     exams: eintraege(saved.exams).filter((x) => Number.isFinite(x.ts)), deadlines: eintraege(saved.deadlines).filter((x) => Number.isFinite(x.ts)),
@@ -398,7 +398,8 @@ export function mergeState(saved) {
 // Ist beim Einlesen etwas weggefallen? Dann hebt der Speicher das Original auf.
 export function hasLoss(saved, merged) {
   if (!saved || typeof saved !== 'object') return saved !== null;
-  return LISTEN.some((k) => saved[k] !== undefined && (!Array.isArray(saved[k]) || saved[k].length !== merged[k].length)) || (!!saved.activeRun && !merged.activeRun);
+  return LISTEN.some((k) => saved[k] !== undefined && (!Array.isArray(saved[k]) || saved[k].length !== merged[k].length)) || (!!saved.activeRun && !merged.activeRun)
+    || (saved.notes !== undefined && typeof saved.notes !== 'string') || ['garten', 'settings'].some((k) => saved[k] !== undefined && obj(saved[k]) !== saved[k]) || (saved.unlocked !== undefined && !Array.isArray(saved.unlocked));
 }
 
 // Erkennt eine eigene Sicherung (Einstellungen, „Daten exportieren“).

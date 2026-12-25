@@ -11,8 +11,9 @@ const KINDS: [Kind, string][] = [['tasks', 'Aufgabe'], ['exams', 'Prüfung'], ['
 export function parseDay(v: string, now: number): number | null {
   const m = /^\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{4})?\s*$/.exec(v); if (!m) return null;
   const mk = (y: number) => { const d = new Date(y, +m[2] - 1, +m[1], 12); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[1] ? d.getTime() : null; };
-  const y = new Date(now).getFullYear(), t = mk(m[3] ? +m[3] : y);
-  return t !== null && !m[3] && t < C.startOfDay(now) ? mk(y + 1) : t;
+  if (m[3]) return mk(+m[3]);
+  for (let y = new Date(now).getFullYear(), n = 0; n < 9; n++) { const t = mk(y + n); if (t !== null && t >= C.startOfDay(now)) return t; } // bis zu 8 Jahre: 29.2.
+  return null;
 }
 export default function Plan() {
   const { state, now, update } = useStore();
