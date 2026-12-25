@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
-:root{color-scheme:light dark;--bg:#FAF7F2;--card:#fff;--soft:#EFE8DE;--ink:#34343A;--muted:#66666E;--accent:#5E7059;--on:#fff;--line:#E6DFD5}
-@media(prefers-color-scheme:dark){:root{--bg:#1C1C20;--card:#27272C;--soft:#35353B;--ink:#F3EEE8;--muted:#B2B0B8;--accent:#A8B5A2;--on:#1C1C20;--line:#3A3A41}}
+:root{color-scheme:light dark;--bg:#FFF6F1;--card:#fff;--soft:#FFE6EC;--ink:#3A2A35;--muted:#75616E;--accent:#C93F6D;--on:#fff;--line:#F7DDE2}
+@media(prefers-color-scheme:dark){:root{--bg:#221823;--card:#2F2330;--soft:#46323F;--ink:#FFF1F3;--muted:#CDB6C4;--accent:#FF9DBB;--on:#3A1224;--line:#46343F}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:40px 20px 60px}
 header{text-align:center;margin-bottom:28px}header img{width:96px;height:96px;border-radius:22px}
@@ -23,13 +23,16 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 </style>
 </head>
 <body><main>
-<header><img src="icon.png" alt="App-Symbol"><h1>Luisa Focus</h1><p>Lernzeit planen. Instagram nutzen, ohne in Reels hängen zu bleiben.</p></header>
+<header><img src="icon.png" alt="App-Symbol"><h1>Luisa Focus</h1><p>Lernen, einen Garten wachsen lassen und nicht in Reels hängen bleiben.</p></header>
 
 <div class="card"><h3>1. Expo Go installieren</h3><p class="muted">Kostenlos aus dem App Store. Luisa Focus läuft darin; ein Konto brauchst du nicht.</p><a class="btn soft" href="https://apps.apple.com/de/app/expo-go/id982107779">Zum App Store</a></div>
 <div class="card"><h3>2. Luisa Focus öffnen</h3><p class="muted">Auf dem iPhone antippen und „Öffnen“ bestätigen. Beim ersten Mal zeigt Expo Go einen englischen Hinweis: „Continue“ tippen, im Menü „Tools button“ ausschalten und mit dem X schließen. Danach steht die App in Expo Go unter den zuletzt geöffneten.</p><a class="btn" href="exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04?channel-name=main">Luisa Focus öffnen</a></div>
 <div class="card"><h3>3. Bei Instagram anmelden</h3><p class="muted" style="margin:0">In der App auf „Social“, dann „Instagram“. Du meldest dich direkt bei Instagram an. Unter „Anleitung ansehen“ steht, wie du die normale Instagram-App sperrst.</p></div>
 
-<div class="shots"><img src="bild-start.png" alt="Startseite mit Auswahl der Lernzeit"><img src="bild-sperre.png" alt="Hinweis: Reels sind gesperrt"><img src="bild-fortschritt.png" alt="Fortschritt mit Lerngarten"></div>
+<div class="shots"><img src="bild-start.jpg" alt="Startseite mit Auswahl der Lernzeit"><img src="bild-garten.jpg" alt="Der Lerngarten mit Rosen, Orchideen und Sonnenblumen"><img src="bild-fortschritt.jpg" alt="Erfolge und was als Nächstes im Garten einzieht"></div>
+
+<h2>Der Lerngarten</h2>
+<div class="card"><p>Je 20 Minuten Lernzeit wächst eine Blume: rote Rosen, Orchideen, Sonnenblumen und mehr. Nach einer Stunde kommen die ersten Tauben, nach fünf Stunden der erste Kater.</p><p style="margin:0">Im Garten kannst du zoomen, Blumen antippen und Tiere streicheln. Es gibt neun Geheimnisse und jeden Tag eine goldene Feder zu finden.</p></div>
 
 <h2>Was gesperrt wird</h2>
 <div class="card"><p><b>Instagram:</b> Reels und Empfehlungen. Nachrichten, Profile, Beiträge und Storys bleiben.</p><p><b>YouTube:</b> Shorts und Vorschläge. Beim Lernen auch alle Videos, die nicht freigegeben sind.</p><p style="margin:0"><b>TikTok:</b> Feed und Videos. Suche und Profile bleiben. Nachrichten bietet TikTok im mobilen Web oft nicht an.</p></div>
@@ -37,7 +40,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 
 <h2>Andere Wege</h2>
 <details id="safari"><summary>Der gleiche Filter in Safari</summary><ol><li>Die kostenlose App <a href="https://apps.apple.com/de/app/userscripts/id1463298887">Userscripts</a> laden, einmal öffnen und einen Ordner festlegen.</li><li>In den iPhone-Einstellungen unter Safari, Erweiterungen „Userscripts“ einschalten und für instagram.com, youtube.com und tiktok.com erlauben.</li><li>In Safari den <a href="app/luisa-filter.user.js">Filter öffnen</a>, in der Adressleiste auf das Erweiterungs-Symbol und „Userscripts“ tippen, dann installieren.</li></ol><p class="muted">Danach fehlen Reels und Shorts auch auf instagram.com und youtube.com in Safari.</p></details>
-<details><summary>Nur Timer und Planer, ohne Expo Go</summary><p>Die Web-Version in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Der Instagram-Filter ist darin nicht enthalten.</p><a class="btn soft" href="app/">Web-Version öffnen</a></details>
+<details><summary>Timer, Planer und Garten ohne Expo Go</summary><p>Die Web-Version in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Der Instagram-Filter ist darin nicht enthalten.</p><a class="btn soft" href="app/">Web-Version öffnen</a></details>
 <details><summary>Datenschutz</summary><p>Lernzeiten, Aufgaben und Notizen bleiben auf dem Gerät. Keine Werbung, kein Tracking. Luisa Focus liest weder Passwörter noch Nachrichten.</p></details>
 
 <h2>Weitergeben</h2><div class="card qr"><img src="qr.png" alt="QR-Code zu dieser Seite"><p class="muted" style="margin:0">Mit der iPhone-Kamera scannen</p></div>

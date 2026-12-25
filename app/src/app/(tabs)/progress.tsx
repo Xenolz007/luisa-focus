@@ -1,8 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import * as C from '../../lib/core.js';
+import { ARTEN } from '../../lib/gartenarten.js';
 import { useStore } from '../../lib/store';
-import { Bar, Btn, Card, Page, T, useUI } from '../../lib/ui';
+import { F } from '../../lib/theme';
+import { Bar, Bild, BLUME, Btn, Card, Kopf, Page, T, useUI, type Deko } from '../../lib/ui';
 
 export default function Progress() {
   const { state, now } = useStore();
@@ -10,15 +14,19 @@ export default function Progress() {
   const [all, setAll] = useState(false);
   const ses = state.sessions as any;
   const t = C.totals(ses, now), days = C.lastDays(ses, now, 7) as { key: string; ts: number; minutes: number }[], max = Math.max(30, ...days.map((d) => d.minutes));
-  const plants = C.gardenPlants(t.total) as string[], next = C.gardenNext(t.total), cats = C.byCategory(ses) as { name: string; minutes: number }[], best = C.bests(ses);
+  const plants = C.gardenPlants(t.total) as string[], art = ARTEN[plants.length], kommt = C.MEILENSTEINE.filter((m) => m.min > t.total).slice(0, 3), next = C.gardenNext(t.total), cats = C.byCategory(ses) as { name: string; minutes: number }[], best = C.bests(ses);
   const Num = ({ n, l }: { n: string; l: string }) => <View style={{ width: '47%' }}><T v="big">{n}</T><T v="muted">{l}</T></View>;
   const ach = C.ACHIEVEMENTS.filter((a) => all || state.unlocked.includes(a.id));
   return <Page>
-    <T v="title">Fortschritt</T>
-    <Card><T v="head">Dein Garten</T>{plants.length ? <T style={{ fontSize: 28, lineHeight: 40 }}>{plants.slice(-60).join(' ')}</T> : <T v="muted">Nach 20 Minuten Lernzeit wächst hier die erste Pflanze.</T>}{plants.length > 60 && <T v="muted">und {plants.length - 60} weitere</T>}<Bar value={next.progress} /><T v="muted">Noch {next.minutesLeft} Min. bis zur nächsten Pflanze</T></Card>
-    <Card><T v="head">Letzte 7 Tage</T><View style={{ flexDirection: 'row', height: 130, gap: 8, alignItems: 'flex-end' }}>{days.map((d) => <View key={d.key} accessible accessibilityLabel={`${new Date(d.ts).toLocaleDateString('de-DE', { weekday: 'long' })}: ${d.minutes} Minuten`} style={{ flex: 1, alignItems: 'center', gap: 4 }}><T v="muted" style={{ fontSize: 12 }}>{d.minutes || ''}</T><View style={{ width: '70%', height: Math.max(3, (d.minutes / max) * 80), borderRadius: 6, backgroundColor: d.minutes ? c.accent : c.soft }} /><T v="muted" style={{ fontSize: 12 }}>{new Date(d.ts).toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</T></View>)}</View></Card>
+    <Kopf title="Erfolge" text={`${plants.length} ${plants.length === 1 ? 'Blume' : 'Blumen'}, ${state.garten.federn.length} goldene Federn`} bilder={[['sonnenblume', 104], ['katze', 78]]} />
+    <Card><T v="head">Dein Garten</T><T>Je 20 Minuten Lernzeit wächst eine Blume. Mit der Zeit ziehen Tauben und Katzen ein. Nichts verwelkt.</T>
+      {art && <View style={s.row}><Bild name={BLUME[art].bild} size={56} /><View style={{ flex: 1, gap: 6 }}><T>Noch {next.minutesLeft} Min. bis: {BLUME[art].name}</T><Bar value={next.progress} farbe={c.blatt} /></View></View>}
+      {kommt.map((m) => <View key={m.min} style={s.row}><Bild name={m.bild as Deko} size={48} /><View style={{ flex: 1 }}><T>{m.text}</T><T v="muted">noch {C.formatDuration(m.min - t.total)}</T></View></View>)}
+      <T v="muted">Geheimnisse im Garten entdeckt: {state.garten.funde.length} von {C.GEHEIMNISSE}</T>
+      <Btn title="Garten öffnen" onPress={() => router.push('/garten')} /></Card>
+    <Card><T v="head">Letzte 7 Tage</T><View style={{ flexDirection: 'row', height: 130, gap: 8, alignItems: 'flex-end' }}>{days.map((d) => <View key={d.key} accessible accessibilityLabel={`${new Date(d.ts).toLocaleDateString('de-DE', { weekday: 'long' })}: ${d.minutes} Minuten`} style={{ flex: 1, alignItems: 'center', gap: 4 }}><T v="muted" style={{ fontSize: 12 }}>{d.minutes || ''}</T><View style={{ width: '70%', height: Math.max(3, (d.minutes / max) * 80), borderRadius: 10, backgroundColor: d.minutes ? c.accent : c.soft }} /><T v="muted" style={{ fontSize: 12 }}>{new Date(d.ts).toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2)}</T></View>)}</View></Card>
     <Card><View style={[s.wrap, { rowGap: 14 }]}><Num n={C.formatDuration(t.week)} l="Diese Woche" /><Num n={C.formatDuration(t.month)} l="Dieser Monat" /><Num n={C.formatDuration(t.total)} l="Insgesamt" /><Num n={C.formatDuration(best.longest)} l="Längste Lernzeit" /><Num n={String(t.count)} l="Abgeschlossen" /><Num n={String(state.blockedCount)} l="Reels & Co. gesperrt" /></View></Card>
     {cats.length > 0 && <Card><T v="head">Fächer</T>{cats.map((k) => <View key={k.name} style={{ gap: 4 }}><View style={[s.row, { justifyContent: 'space-between' }]}><T>{k.name}</T><T v="muted">{C.formatDuration(k.minutes)}</T></View><Bar value={k.minutes / Math.max(1, cats[0].minutes)} /></View>)}</Card>}
-    <Card><T v="head">Erfolge {state.unlocked.length} von {C.ACHIEVEMENTS.length}</T>{ach.map((a) => <View key={a.id} style={{ opacity: state.unlocked.includes(a.id) ? 1 : 0.55 }}><T>{a.title}</T><T v="muted">{a.text}</T></View>)}<Btn title={all ? 'Weniger zeigen' : 'Alle zeigen'} kind="plain" onPress={() => setAll(!all)} /></Card>
+    <Card><T v="head">Erfolge {state.unlocked.length} von {C.ACHIEVEMENTS.length}</T>{ach.map((a) => <View key={a.id} style={[s.row, { opacity: state.unlocked.includes(a.id) ? 1 : 0.55 }]}><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: state.unlocked.includes(a.id) ? c.sonne : c.soft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={state.unlocked.includes(a.id) ? 'star' : 'lock-closed-outline'} size={22} color={state.unlocked.includes(a.id) ? '#7A4B00' : c.muted} /></View><View style={{ flex: 1 }}><T style={{ fontFamily: F.m }}>{a.title}</T><T v="muted">{a.text}</T></View></View>)}<Btn title={all ? 'Weniger zeigen' : 'Alle zeigen'} kind="plain" onPress={() => setAll(!all)} /></Card>
   </Page>;
 }

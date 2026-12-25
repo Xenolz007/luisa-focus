@@ -81,6 +81,17 @@ test('Garten wächst nur, verwelkt nie', () => {
   assert.equal(C.gardenPlants(100).length, 5);
   assert.deepEqual(C.gardenNext(25), { minutesLeft: 15, progress: 0.25 });
 });
+test('Garten: Tage, Meilensteine und Karte passen zusammen', async () => {
+  assert.deepEqual(C.gardenDates([{ actualMin: 25, endedAt: 5 }, { actualMin: 40, endedAt: 9 }]), [5, 9, 9]);
+  const { readFileSync } = await import('node:fs'); globalThis.window = {}; await import('../public/lerngarten/daten.js');
+  const D = window.DATEN, { ARTEN } = await import('../src/lib/gartenarten.js'); delete globalThis.window;
+  assert.equal(D.plan.plaetze.length, ARTEN.length);
+  for (const [name] of [...D.plan.plaetze, ...D.plan.bau]) assert.ok(D.einzel[name], name);
+  const js = readFileSync(new URL('../public/lerngarten/garten.js', import.meta.url), 'utf8');
+  for (const min of [300, 900, 2400]) { assert.ok(js.includes(`, ${min}]`)); assert.ok(C.MEILENSTEINE.some((m) => m.min === min)); }
+  for (const [n, min] of [['taubenhaus', 60], ['bogen', 600], ['pavillon', 1200], ['vogel', 3000]]) { assert.equal(D.plan.bau.find((b) => b[0] === n)[3], min); assert.ok(C.MEILENSTEINE.some((m) => m.min === min)); }
+  assert.equal(C.GEHEIMNISSE, new Set([...js.matchAll(/fund\('(\w+)'/g)].map((m) => m[1])).size);
+});
 test('Erfolge', () => {
   const st = C.defaultState();
   assert.deepEqual(C.unlockedAchievements(st, T0), []);

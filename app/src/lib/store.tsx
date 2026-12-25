@@ -11,14 +11,14 @@ export type Run = { id: string; start: number; endAt: number; plannedMin: number
 export type Item = { id: string; text: string; day?: string | null; done?: boolean; ts?: number };
 export type State = {
   settings: { name: string; dailyGoalMin: number; categories: string[]; pomodoro: { focusMin: number; breakMin: number }; lastDuration: number; lastCategory: string | null; strictWaitSec: number; allowLearningVideos: boolean; blockWhen: 'always' | 'focus'; allowedVideos: string[] };
-  sessions: Session[]; activeRun: Run | null; tasks: Item[]; exams: Item[]; deadlines: Item[]; notes: string; breaksTaken: number; unlocked: string[]; messageIndex: number; blockedCount: number;
+  sessions: Session[]; activeRun: Run | null; tasks: Item[]; exams: Item[]; deadlines: Item[]; notes: string; breaksTaken: number; unlocked: string[]; messageIndex: number; blockedCount: number; garten: { funde: string[]; federn: string[] };
 };
 export type Finished = { session: Session; fresh: string[] } | null;
 
 const KEY = 'luisa-focus-v1';
 export function load(raw: unknown): State {
   const s = C.mergeState(raw) as any;
-  return { ...s, blockedCount: s.blockedCount ?? 0, settings: { ...s.settings, blockWhen: s.settings.blockWhen ?? 'always', allowedVideos: s.settings.allowedVideos ?? [] } };
+  return { ...s, blockedCount: s.blockedCount ?? 0, garten: { funde: s.garten?.funde ?? [], federn: s.garten?.federn ?? [] }, settings: { ...s.settings, blockWhen: s.settings.blockWhen ?? 'always', allowedVideos: s.settings.allowedVideos ?? [] } };
 }
 
 type Ctx = {

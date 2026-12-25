@@ -1,0 +1,2 @@
+// Erzeugt von kunst/packen.py: welche Blume an welcher Stelle wächst.
+export const ARTEN = 'rsotrogsrsolrotsrsogrolsrsotrogsrsolrotsrsogrolsrsotrogsrsolrotsrsogrolsrsotrogsrsolrotsrsogrolsrsotrogsrsolrotsrsogrolsrsotrogsrsolrotsrsogrolssotogssolotssogolssotogssolotssogolsstgltgltgltglt';

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as C from '../../lib/core.js';
 import { useStore, type Item } from '../../lib/store';
-import { Btn, Card, Chip, Field, Page, T, useUI } from '../../lib/ui';
+import { Btn, Card, Chip, Field, Kopf, Page, T, useUI } from '../../lib/ui';
 
 type Kind = 'tasks' | 'exams' | 'deadlines';
 const KINDS: [Kind, string][] = [['tasks', 'Aufgabe'], ['exams', 'Prüfung'], ['deadlines', 'Abgabe']];
@@ -26,7 +26,7 @@ export default function Plan() {
   const tasks = [...state.tasks].sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.day ?? '9').localeCompare(b.day ?? '9'));
   const X = ({ k, i }: { k: Kind; i: Item }) => <Pressable accessibilityRole="button" accessibilityLabel={`${i.text} löschen`} hitSlop={10} onPress={() => del(k, i.id)}><Ionicons name="close" size={20} color={c.muted} /></Pressable>;
   return <Page>
-    <T v="title">Planer</T>
+    <Kopf title="Planer" text="Was steht an?" bilder={[['lavendel', 96], ['katze2', 84]]} />
     <Card>
       <View style={s.wrap}>{KINDS.map(([k, l]) => <Chip key={k} label={l} on={kind === k} onPress={() => setKind(k)} />)}</View>
       <Field placeholder={kind === 'tasks' ? 'Was steht an?' : kind === 'exams' ? 'Welche Prüfung?' : 'Was gibst du ab?'} value={text} onChangeText={setText} maxLength={120} />

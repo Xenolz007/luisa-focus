@@ -1,0 +1,19 @@
+import { useCallback, useMemo } from 'react';
+import * as C from './core.js';
+import { useStore, type State } from './store';
+
+export type GartenProps = { mini?: boolean };
+/** Alles, was die Garten-Seite wissen muss. Nur Lernminuten und Tage, keine Namen oder Notizen. */
+export function useGarten(nativ: boolean) {
+  const { state, update } = useStore();
+  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ } }), [state.sessions, state.garten, nativ]);
+  const nachricht = useCallback((roh: unknown): boolean => {
+    let m: any; try { m = JSON.parse(String(roh)); } catch { return false; }
+    if (m?.quelle !== 'garten') return false;
+    const dazu = (k: 'funde' | 'federn', v: unknown) => { if (typeof v === 'string' && v.length < 20) update((s: State) => { if (s.garten[k].includes(v)) return s; const n = { ...s, garten: { ...s.garten, [k]: [...s.garten[k], v] } }; return { ...n, unlocked: [...new Set([...n.unlocked, ...C.unlockedAchievements(n as any, Date.now())])] }; }); };
+    if (m.typ === 'fund') dazu('funde', m.id);
+    if (m.typ === 'feder') dazu('federn', m.tag);
+    return m.typ === 'da';
+  }, [update]);
+  return { stand, nachricht };
+}

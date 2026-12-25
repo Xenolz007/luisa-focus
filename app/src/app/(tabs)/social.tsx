@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import { SERVICES } from '../../lib/services';
 import { useStore } from '../../lib/store';
-import { Btn, Card, Chip, Page, T, useUI } from '../../lib/ui';
+import { Btn, Card, Chip, Kopf, Page, T, useUI } from '../../lib/ui';
 
 export default function Social() {
   const { state, setSettings } = useStore();
@@ -12,8 +12,7 @@ export default function Social() {
   const locked = !!state.activeRun;
   const web = Platform.OS === 'web';
   return <Page>
-    <T v="title">Social ohne Sog</T>
-    <T style={{ color: c.muted }}>Nachrichten und Profile ja, Reels und Shorts nein.</T>
+    <Kopf title="Social ohne Sog" text="Nachrichten und Profile ja, Reels und Shorts nein." bilder={[['taube', 112]]} farbe={c.flieder} />
     {web ? <Card><T v="head">Im Browser: Safari-Filter</T><T>Diese Web-Version kann Instagram nicht selbst öffnen. Mit dem kostenlosen Safari-Filter sperrst du Reels direkt auf instagram.com.</T><Btn title="So geht’s" onPress={() => { Linking.openURL('https://xenolz007.github.io/luisa-focus/#safari'); }} /></Card>
       : <Card>{SERVICES.map((x, i) => <Pressable key={x.id} accessibilityRole="button" accessibilityLabel={`${x.name} öffnen`} accessibilityHint={x.info} onPress={() => router.push({ pathname: '/browser/[service]', params: { service: x.id } })} style={({ pressed }) => [s.row, { minHeight: 60, opacity: pressed ? 0.6 : 1, borderTopWidth: i ? 1 : 0, borderTopColor: c.line, paddingTop: i ? 12 : 0 }]}>
         <Ionicons name={x.icon as ComponentProps<typeof Ionicons>['name']} size={26} color={c.accent} />

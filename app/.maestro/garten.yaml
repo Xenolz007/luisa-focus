@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+---
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: 09-garten
+- extendedWaitUntil: { visible: "Hier wächst deine Lernzeit.*", timeout: 60000 }
+- tapOn: "Vorschau: alles blüht"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: 10-garten-vorschau

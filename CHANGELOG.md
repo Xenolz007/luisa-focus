@@ -1,4 +1,11 @@
 # Changelog
+## 3.0.0
+- Neuer Tab „Garten“: große Karte zum Verschieben und Zoomen, 194 Blumenplätze, Tag und Nacht, Rundgang, Foto in 4K (Web-Version).
+- Rosen, Orchideen, Sonnenblumen, Tulpen, Gänseblümchen und Lavendel, dazu drei Katzen und bis zu elf Tauben. Alles selbst modelliert.
+- Neun Geheimnisse, jeden Tag eine goldene Feder, drei neue Erfolge.
+- Beim Lernen wächst die nächste Blume sichtbar mit. Neue Farben, Schrift und Seitenköpfe.
+- Neues App-Symbol: goldener Singvogel im Ring mit Rose, eigener Entwurf.
+- „Fortschritt“ heißt jetzt „Erfolge“. Vorhandene Lernzeiten bleiben erhalten und zählen für den Garten.
 ## 2.0.0
 - Neu als Expo-App: Instagram ohne Reels, YouTube ohne Shorts, TikTok ohne Feed.
 - Gleicher Filter als Safari-Nutzerskript.

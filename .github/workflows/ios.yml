@@ -55,6 +55,13 @@ jobs:
           xcrun simctl openurl $UDID "$APP/--/browser/youtube?channel-name=main&path=%2Fresults%3Fsearch_query%3Ddidaktik"
           maestro --device $UDID test ../app/.maestro/open.yaml
           maestro --device $UDID test ../app/.maestro/youtube.yaml
+      - name: Garten
+        if: ${{ !cancelled() }}
+        run: |
+          cd out
+          xcrun simctl openurl $UDID "$APP/--/garten?channel-name=main"
+          maestro --device $UDID test ../app/.maestro/open.yaml
+          maestro --device $UDID test ../app/.maestro/garten.yaml
       - name: Ablauf
         if: ${{ !cancelled() }}
         run: |

@@ -1,10 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, Switch, View } from 'react-native';
 import * as C from '../../lib/core.js';
+import { Garten } from '../../lib/garten';
+import { ARTEN } from '../../lib/gartenarten.js';
 import { useStore } from '../../lib/store';
-import { Bar, Btn, Card, Chip, Field, Page, T, useUI } from '../../lib/ui';
+import { F } from '../../lib/theme';
+import { Bar, Bild, BLUME, Btn, Card, Chip, Field, Page, T, useUI } from '../../lib/ui';
 
 const TIMES = [15, 25, 45, 60, 90, 120];
 
@@ -25,14 +28,26 @@ function Start() {
   const [more, setMore] = useState(false);
   const today = C.totals(state.sessions as any, now).today;
   const days = C.streak(state.sessions as any, now);
+  const total = C.sumMinutes(state.sessions as any), next = C.gardenNext(total), blumen = C.gardenPlants(total).length, art = ARTEN[blumen], neu = Math.floor((total % C.GARDEN_STEP_MIN + (min || 0)) / C.GARDEN_STEP_MIN);
+  const [offen, setOffen] = useState(true);
+  useFocusEffect(useCallback(() => { setOffen(true); return () => setOffen(false); }, []));
   const valid = Number.isInteger(min) && min >= 1 && min <= 600;
   return <Page>
     <T v="title">{C.greeting(new Date(now), st.name)}</T>
-    <T style={{ color: c.muted }}>{C.messageAt(state.messageIndex)}</T>
+    <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex)}</T>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Garten öffnen. ${blumen} Blumen. ${art ? `Noch ${next.minutesLeft} Minuten bis zur nächsten: ${BLUME[art].name}` : 'Alle Blumen sind gewachsen'}`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
+      {offen && <Garten mini />}
+      <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: c.card, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Bild name={art ? BLUME[art].bild : 'rose'} size={46} />
+        <View style={{ flex: 1, gap: 5 }}><T v="head" accessibilityRole="none" style={{ fontSize: 16.5, lineHeight: 21 }}>{art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}</T><Bar value={art ? next.progress : 1} farbe={c.blatt} /></View>
+        <Ionicons name="chevron-forward" size={20} color={c.muted} />
+      </View>
+    </Pressable>
     <Card>
       <T v="head">Wie lange möchtest du lernen?</T>
       <View style={s.wrap}>{TIMES.map((t) => <Chip key={t} label={`${t} Min.`} on={!own && min === t} onPress={() => { setOwn(false); setMin(t); }} />)}<Chip label="Andere" on={own} onPress={() => setOwn(true)} /></View>
       {own && <Field accessibilityLabel="Eigene Dauer in Minuten" keyboardType="number-pad" defaultValue={String(min)} onChangeText={(v) => setMin(parseInt(v, 10) || 0)} maxLength={3} placeholder="Minuten (1 bis 600)" />}
+      {valid && <View style={[s.row, { backgroundColor: c.wiese, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 }]}><Bild name={neu ? BLUME[ARTEN[blumen] ?? 'r'].bild : 'keimling'} size={38} /><T style={{ flex: 1 }}>{neu === 0 ? 'Der Keimling wächst ein Stück.' : neu === 1 ? 'Dafür wächst eine neue Blume.' : `Dafür wachsen ${neu} neue Blumen.`}</T></View>}
       <Btn title="Lernzeit starten" disabled={!valid} onPress={() => start({ minutes: min, category: cat, strict, pomodoro: pomo })} />
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: more }} onPress={() => setMore(!more)} style={[s.row, { minHeight: 44, justifyContent: 'space-between' }]}>
         <T v="muted">{[cat ?? 'Ohne Fach', pomo && 'Pomodoro', strict && 'Streng'].filter(Boolean).join(' · ')}</T><Ionicons name={more ? 'chevron-up' : 'chevron-down'} size={18} color={c.muted} />
@@ -60,11 +75,17 @@ function Running() {
   const run = state.activeRun!;
   useEffect(() => { if (!ask || wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [ask, wait]);
   const ph = C.pomodoroPhase(run as any, now) as { phase: string; remainingMs: number } | null;
+  const total = C.sumMinutes(state.sessions as any), gelernt = total + Math.max(0, (now - run.start) / 60000), blumen = Math.floor(gelernt / C.GARDEN_STEP_MIN), q = (gelernt % C.GARDEN_STEP_MIN) / C.GARDEN_STEP_MIN, art = BLUME[ARTEN[blumen] ?? 'r'], schon = blumen - Math.floor(total / C.GARDEN_STEP_MIN);
   const elapsed = Math.max(0, Math.floor((now - run.start) / 60000));
   return <Page>
-    <View style={{ alignItems: 'center', gap: 16, paddingVertical: 36 }}>
+    <View style={{ alignItems: 'center', gap: 14, paddingVertical: 14 }}>
       <T v="muted">{run.category ?? 'Lernzeit'}{run.strict ? ' · Streng' : ''}</T>
-      <T accessibilityRole="timer" style={{ fontSize: 68, lineHeight: 80, fontWeight: '300', fontVariant: ['tabular-nums'] }}>{C.formatClock(C.runRemaining(run as any, now))}</T>
+      <View><View accessible accessibilityLabel={`Hier wächst: ${art.name}`} style={{ width: 270, height: 270, borderRadius: 135, backgroundColor: c.wiese, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', bottom: -350, width: 420, height: 420, borderRadius: 210, backgroundColor: '#7A5038' }} />
+        <Bild name={q < 0.2 ? 'keimling' : art.bild} size={q < 0.2 ? 54 + q * 220 : 84 + q * 116} style={{ marginBottom: 40 }} />
+      </View><Bild name="schlaf" size={104} style={{ position: 'absolute', right: -34, bottom: -26 }} /></View>
+      <T v="muted" style={{ marginTop: 8 }}>{schon > 0 ? `${schon} ${schon === 1 ? 'Blume' : 'Blumen'} schon gewachsen, jetzt: ` : 'Hier wächst: '}{art.name}</T>
+      <T accessibilityRole="timer" style={{ fontSize: 66, lineHeight: 76, fontFamily: F.m, fontVariant: ['tabular-nums'] }}>{C.formatClock(C.runRemaining(run as any, now))}</T>
       {ph && <T>{ph.phase === 'focus' ? 'Lernen' : 'Pause'}, noch {C.formatClock(ph.remainingMs)}</T>}
       <View style={{ width: '100%' }}><Bar value={C.runProgress(run as any, now)} /></View>
       <T style={{ textAlign: 'center', color: c.muted, paddingHorizontal: 20 }}>{C.messageAt(state.messageIndex)}</T>
@@ -85,13 +106,15 @@ function Running() {
 
 function Done() {
   const { finished, closeFinished, state } = useStore();
+  const { c } = useUI();
   const f = finished!;
   const total = C.sumMinutes(state.sessions as any);
-  const grown = C.gardenPlants(total).slice(C.gardenPlants(total - f.session.actualMin).length);
-  return <Page><View style={{ alignItems: 'center', gap: 14, paddingVertical: 48 }}>
+  const vorher = C.gardenPlants(total - f.session.actualMin).length, grown = [...ARTEN.slice(vorher, C.gardenPlants(total).length)], einzug = C.MEILENSTEINE.filter((m) => m.min > total - f.session.actualMin && m.min <= total);
+  return <Page><View style={{ alignItems: 'center', gap: 14, paddingVertical: 32 }}>
     <T v="title">{f.session.completed ? 'Geschafft!' : 'Gut gemacht!'}</T>
     <T style={{ textAlign: 'center' }}>{C.formatDuration(f.session.actualMin)} gelernt{f.session.category ? `: ${f.session.category}` : ''}</T>
-    {grown.length > 0 && <><T style={{ fontSize: 40, lineHeight: 52, textAlign: 'center' }}>{grown.join(' ')}</T><T v="muted">Neu in deinem Garten</T></>}
+    {grown.length > 0 && <><View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>{grown.slice(0, 6).map((a, i) => <Bild key={i} name={BLUME[a].bild} size={grown.length > 2 ? 96 : 150} />)}</View><T v="head">Neu in deinem Garten: {grown.length === 1 ? BLUME[grown[0]].name : `${grown.length} Blumen`}</T></>}
+    {einzug.map((m) => <T key={m.min} v="head" style={{ color: c.blatt, textAlign: 'center' }}>{m.text}</T>)}
     {f.fresh.map((id) => <T key={id} v="head">Erfolg: {C.ACHIEVEMENTS.find((a) => a.id === id)?.title}</T>)}
-  </View><Btn title="Fertig" onPress={closeFinished} /></Page>;
+  </View><Btn title="Im Garten ansehen" onPress={() => { closeFinished(); router.push('/garten'); }} /><Btn title="Fertig" kind="soft" onPress={closeFinished} /></Page>;
 }

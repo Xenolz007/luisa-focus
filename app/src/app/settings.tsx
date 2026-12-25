@@ -31,6 +31,6 @@ export default function Settings() {
     </Card>
     <Card><T v="head">Fächer</T>{st.categories.map((k) => <Row key={k} t={k} on={() => setSettings({ categories: st.categories.filter((q) => q !== k) })} />)}<Field placeholder="Neues Fach" value={cat} onChangeText={setCat} maxLength={40} /><Btn title="Hinzufügen" kind="soft" disabled={!cat.trim() || st.categories.includes(cat.trim())} onPress={() => { setSettings({ categories: [...st.categories, cat.trim()] }); setCat(''); }} /></Card>
     <Card><T v="head">Deine Daten</T><T v="muted">Alles bleibt auf diesem Gerät. Kein Konto bei uns, keine Werbung, kein Tracking. Bei Instagram und Co. meldest du dich direkt auf deren Seite an; Luisa Focus liest keine Passwörter oder Nachrichten.</T><Btn title="Daten exportieren" kind="soft" onPress={exportData} /><Btn title="Alles löschen" kind="plain" onPress={wipe} /></Card>
-    <T v="muted" style={{ textAlign: 'center' }}>Luisa Focus 2.0 · {C.ACHIEVEMENTS.length} Erfolge zu entdecken</T>
+    <T v="muted" style={{ textAlign: 'center' }}>Luisa Focus 3.0 · {C.ACHIEVEMENTS.length} Erfolge zu entdecken</T>
   </Page>;
 }

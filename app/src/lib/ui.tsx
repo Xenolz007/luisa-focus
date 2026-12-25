@@ -1,41 +1,58 @@
 import { useMemo, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tap } from './store';
-import { useColors, type Colors } from './theme';
+import { F, useColors, type Colors } from './theme';
 
 export const make = (c: Colors) => StyleSheet.create({
-  page: { padding: 20, paddingBottom: 40, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  card: { backgroundColor: c.card, borderRadius: 18, padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line },
+  page: { padding: 18, paddingBottom: 44, gap: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  card: { backgroundColor: c.card, borderRadius: 26, padding: 18, gap: 12, borderWidth: 1.5, borderBottomWidth: 5, borderColor: c.line },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  input: { backgroundColor: c.bg, color: c.ink, borderRadius: 12, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, minHeight: 46, fontSize: 16 },
+  input: { backgroundColor: c.bg, color: c.ink, borderRadius: 18, borderWidth: 1.5, borderColor: c.line, paddingHorizontal: 16, minHeight: 48, fontSize: 16, fontFamily: F.n },
 });
 export function useUI() { const c = useColors(); const s = useMemo(() => make(c), [c]); return { c, s }; }
+
+// Bilder aus kunst/packen.py, ausgetauscht wird nur dort
+export const DEKO = {
+  rose: require('../../assets/deko/rose.png'), orchidee: require('../../assets/deko/orchidee.png'), sonnenblume: require('../../assets/deko/sonnenblume.png'), tulpen: require('../../assets/deko/tulpen.png'), gaensebluemchen: require('../../assets/deko/gaensebluemchen.png'), lavendel: require('../../assets/deko/lavendel.png'), keimling: require('../../assets/deko/keimling.png'),
+  katze: require('../../assets/deko/katze.png'), katze2: require('../../assets/deko/katze2.png'), schlaf: require('../../assets/deko/schlaf.png'), taube: require('../../assets/deko/taube.png'), taubegrau: require('../../assets/deko/taubegrau.png'), taubenhaus: require('../../assets/deko/taubenhaus.png'), kirschbaum: require('../../assets/deko/kirschbaum.png'), bogen: require('../../assets/deko/bogen.png'), pavillon: require('../../assets/deko/pavillon.png'), vogel: require('../../assets/deko/vogel.png'),
+};
+export type Deko = keyof typeof DEKO;
+export const BLUME: Record<string, { bild: Deko; name: string }> = { r: { bild: 'rose', name: 'Rote Rose' }, o: { bild: 'orchidee', name: 'Orchidee' }, s: { bild: 'sonnenblume', name: 'Sonnenblume' }, t: { bild: 'tulpen', name: 'Tulpen' }, g: { bild: 'gaensebluemchen', name: 'Gänseblümchen' }, l: { bild: 'lavendel', name: 'Lavendel' } };
+export function Bild({ name, size, style }: { name: Deko; size: number; style?: StyleProp<ImageStyle> }) { return <Image source={DEKO[name]} resizeMode="contain" accessible={false} aria-hidden style={[{ width: size, height: size }, style]} />; }
 
 type V = 'title' | 'head' | 'body' | 'muted' | 'big';
 export function T({ v = 'body', style, ...p }: TextProps & { v?: V }) {
   const c = useColors();
-  const m = { title: { fontSize: 28, fontWeight: '700' }, head: { fontSize: 17, fontWeight: '600' }, body: { fontSize: 16, lineHeight: 23 }, muted: { fontSize: 14, lineHeight: 20, color: c.muted }, big: { fontSize: 19, fontWeight: '700' } } as const;
+  const m = { title: { fontSize: 29, lineHeight: 35, fontFamily: F.b }, head: { fontSize: 19, lineHeight: 25, fontFamily: F.m }, body: { fontSize: 16, lineHeight: 23, fontFamily: F.n }, muted: { fontSize: 14.5, lineHeight: 20, color: c.muted, fontFamily: F.n }, big: { fontSize: 21, fontFamily: F.b } } as const;
   return <Text accessibilityRole={v === 'title' || v === 'head' ? 'header' : undefined} {...p} style={[{ color: c.ink }, m[v], style]} />;
 }
 export function Page({ children, edges = ['top'] as const }: { children: ReactNode; edges?: readonly ('top' | 'bottom')[] }) {
   const { c, s } = useUI();
   return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView></SafeAreaView>;
 }
-export function Card({ children }: { children: ReactNode }) { const { s } = useUI(); return <View style={s.card}>{children}</View>; }
+/** Bunter Seitenkopf: Wiese mit Figuren, die über den Rand schauen. */
+export function Kopf({ title, text, bilder, farbe }: { title: string; text?: string; bilder: [Deko, number][]; farbe?: string }) {
+  const { c } = useUI();
+  return <View style={{ backgroundColor: farbe ?? c.wiese, borderRadius: 30, minHeight: 132, padding: 20, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <View style={{ flex: 1, gap: 4 }}><T v="title">{title}</T>{!!text && <T>{text}</T>}</View>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>{bilder.map(([b, n], i) => <Bild key={b} name={b} size={n} style={{ marginLeft: i ? -n * 0.3 : 0 }} />)}</View>
+  </View>;
+}
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) { const { s } = useUI(); return <View style={[s.card, style]}>{children}</View>; }
 export function Btn({ title, onPress, kind = 'main', disabled }: { title: string; onPress: () => void; kind?: 'main' | 'soft' | 'plain'; disabled?: boolean }) {
   const { c } = useUI();
-  const bg = kind === 'main' ? c.accent : kind === 'soft' ? c.soft : 'transparent';
+  const bg = kind === 'main' ? c.accent : kind === 'soft' ? c.soft : 'transparent', dick = kind === 'plain' ? 0 : 5;
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }}
-    style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 14, minHeight: kind === 'plain' ? 44 : 52, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : pressed ? 0.75 : 1 })}>
-    <Text style={{ color: kind === 'main' ? c.onAccent : kind === 'soft' ? c.ink : c.accent, fontSize: 17, fontWeight: '600', textAlign: 'center' }}>{title}</Text></Pressable>;
+    style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 22, minHeight: kind === 'plain' ? 44 : 56, paddingHorizontal: 18, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1, borderBottomWidth: pressed ? 0 : dick, marginTop: pressed ? dick : 0, borderColor: kind === 'main' ? c.kante : c.line })}>
+    <Text style={{ color: kind === 'main' ? c.onAccent : kind === 'soft' ? c.ink : c.accent, fontSize: 18, fontFamily: F.m, textAlign: 'center' }}>{title}</Text></Pressable>;
 }
 export function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
   const { c } = useUI();
   return <Pressable accessibilityRole="button" accessibilityState={{ selected: on, disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }}
-    style={{ backgroundColor: on ? c.accent : c.soft, borderRadius: 999, minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
-    <Text style={{ color: on ? c.onAccent : c.ink, fontSize: 15, fontWeight: '500' }}>{label}</Text></Pressable>;
+    style={{ backgroundColor: on ? c.accent : c.soft, borderRadius: 999, minHeight: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
+    <Text style={{ color: on ? c.onAccent : c.ink, fontSize: 15, fontFamily: F.m }}>{label}</Text></Pressable>;
 }
 export function Field(p: TextInputProps) { const { c, s } = useUI(); return <TextInput placeholderTextColor={c.muted} {...p} style={[s.input, p.style]} />; }
-export function Bar({ value }: { value: number }) { const { c } = useUI(); return <View style={{ height: 8, borderRadius: 8, backgroundColor: c.soft, overflow: 'hidden' }}><View style={{ height: 8, borderRadius: 8, width: `${Math.round(Math.min(1, value) * 100)}%`, backgroundColor: c.accent }} /></View>; }
+export function Bar({ value, farbe }: { value: number; farbe?: string }) { const { c } = useUI(); return <View style={{ height: 14, borderRadius: 14, backgroundColor: c.soft, overflow: 'hidden' }}><View style={{ height: 14, borderRadius: 14, width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`, backgroundColor: farbe ?? c.accent }} /></View>; }

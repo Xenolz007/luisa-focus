@@ -2,11 +2,13 @@
 
 Lernzeit planen und Instagram ohne Reels nutzen. Installieren: https://xenolz007.github.io/luisa-focus/
 
-Expo-App (SDK 58), läuft kostenlos in Expo Go. Die Tabs „Lernen“, „Planer“ und „Fortschritt“ gibt es auch als Web-Version.
+Expo-App (SDK 58), läuft kostenlos in Expo Go. Die Tabs „Lernen“, „Garten“, „Planer“ und „Erfolge“ gibt es auch als Web-Version.
 
 | Ordner | Inhalt |
 |---|---|
 | `app/` | App (Expo Router), Filter (`filter/engine.js`), Tests |
+| `app/public/lerngarten/` | Der Garten: eine eigene Canvas-Seite, in der App als WebView, im Web als iframe |
+| `kunst/` | Blender-Skripte für Blumen, Tiere, Karte und Symbol. `kunst/rendern.sh` erzeugt alles neu |
 | `site/` | Installationsseite; `site/app` wird beim Bauen erzeugt |
 | `native/` | Alter Swift-Entwurf für Apples Bildschirmzeit, nie kompiliert, nicht Teil der App |
 

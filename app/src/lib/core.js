@@ -1,5 +1,7 @@
 // Luisa Focus – reine Logik (ohne DOM). Wird von der App und von den Node-Tests genutzt.
 
+import { ARTEN } from './gartenarten.js';
+
 export const DURATIONS = [15, 25, 30, 45, 60, 90, 120, 180];
 
 export const DEFAULT_CATEGORIES = [
@@ -243,12 +245,27 @@ export function bests(sessions) {
 
 // ---------- Garten ----------
 export const GARDEN_STEP_MIN = 20; // alle 20 Minuten Lernzeit wächst etwas Neues
-export const PLANTS = ['🌱', '🌷', '🌿', '🌼', '🌸', '🍀', '🌻', '🪴', '🌺', '🌳', '🪻', '🌹', '🍄', '🌾', '🦋', '🌲'];
+const ZEICHEN = { r: '🌹', o: '🌸', s: '🌻', t: '🌷', g: '🌼', l: '🪻' };
 
 export function gardenPlants(totalMinutes) {
   const n = Math.floor(totalMinutes / GARDEN_STEP_MIN);
-  return Array.from({ length: n }, (_, i) => PLANTS[i % PLANTS.length]);
+  return Array.from({ length: n }, (_, i) => ZEICHEN[ARTEN[i % ARTEN.length]]);
 }
+
+// Tag, an dem jede Blume gewachsen ist
+export function gardenDates(sessions) {
+  const out = []; let sum = 0;
+  for (const s of [...sessions].sort((a, b) => a.endedAt - b.endedAt)) { sum += s.actualMin; while (out.length < ARTEN.length && (out.length + 1) * GARDEN_STEP_MIN <= sum) out.push(s.endedAt); }
+  return out;
+}
+
+// Was außer Blumen dazukommt. Die Minuten gelten auch in public/lerngarten/garten.js und kunst/plan.py.
+export const MEILENSTEINE = [
+  { min: 60, bild: 'taubenhaus', text: 'Taubenhaus und die ersten zwei Tauben' }, { min: 120, bild: 'taubegrau', text: 'Zwei weitere Tauben' }, { min: 300, bild: 'katze', text: 'Kater Butterblume zieht mit seinem Körbchen ein' },
+  { min: 480, bild: 'kirschbaum', text: 'Ein Kirschbaum am Ostweg' }, { min: 600, bild: 'bogen', text: 'Der Rosenbogen' }, { min: 900, bild: 'katze2', text: 'Katze Nebel kommt dazu' }, { min: 1200, bild: 'pavillon', text: 'Der Rosenpavillon' },
+  { min: 1800, bild: 'taube', text: 'Der ganze Taubenschwarm' }, { min: 2400, bild: 'schlaf', text: 'Katze Socke findet den Garten' }, { min: 3000, bild: 'vogel', text: 'Der goldene Vogel' },
+];
+export const GEHEIMNISSE = 9;
 
 export function gardenNext(totalMinutes) {
   const into = totalMinutes % GARDEN_STEP_MIN;
@@ -272,6 +289,9 @@ export const ACHIEVEMENTS = [
   { id: 'goal', title: 'Ziel erreicht', text: 'Ein Tagesziel erreicht', test: (c) => c.goalReached },
   { id: 'todo', title: 'Aufgabe erledigt', text: 'Fünf Aufgaben abgehakt', test: (c) => c.tasksDone >= 5 },
   { id: 'early', title: 'Frühstarterin', text: 'Vor 8 Uhr eine Session gestartet', test: (c) => c.early },
+  { id: 'geheim3', title: 'Neugierige Nase', text: '3 Geheimnisse im Garten entdeckt', test: (c) => c.funde >= 3 },
+  { id: 'geheim9', title: 'Kennt jeden Winkel', text: 'Alle Geheimnisse im Garten entdeckt', test: (c) => c.funde >= GEHEIMNISSE },
+  { id: 'feder5', title: 'Federleicht', text: '5 goldene Federn gefunden', test: (c) => c.federn >= 5 },
   { id: 'night', title: 'Nachteule', text: 'Nach 21 Uhr eine Session abgeschlossen', test: (c) => c.late },
 ];
 
@@ -301,6 +321,8 @@ export function achievementContext(state, now = Date.now()) {
     longestCompleted: completed.reduce((a, s) => Math.max(a, s.plannedMin), 0),
     categories: new Set(sessions.filter((s) => s.category && s.actualMin > 0).map((s) => s.category)).size,
     goalReached: Object.values(perDay).some((m) => m >= (state.settings.dailyGoalMin || 120)),
+    funde: state.garten?.funde?.length || 0,
+    federn: state.garten?.federn?.length || 0,
     tasksDone: state.tasks.filter((t) => t.done).length,
     early: sessions.some((s) => new Date(s.start).getHours() < 8),
     late: completed.some((s) => new Date(s.endedAt).getHours() >= 21),
@@ -338,6 +360,7 @@ export function defaultState() {
     notes: '',
     breaksTaken: 0,
     unlocked: [],
+    garten: { funde: [], federn: [] },
     messageIndex: 0,
   };
 }
