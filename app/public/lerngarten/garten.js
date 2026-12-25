@@ -105,7 +105,10 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
   const $ = (i) => document.getElementById(i), PI2 = Math.PI * 2, zuf = (a, b) => a + Math.random() * (b - a), klemm = (v, a, b) => Math.max(a, Math.min(b, v));
   let S = { minuten: 0, daten: [], serie: 0, funde: [], federn: [], mini: false, nativ: false }, vorschau = false, B = 0, HH = 0, dpr = 1, nachtHand = null, ton = false;
   const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches, MINI = location.hash.includes('mini'); if (MINI) document.documentElement.classList.add('mini');
-  Maler.halb = MINI; let cv = $('c'), maler = location.hash.includes('2d') ? null : Maler.gl(cv, location.hash.includes('gl')); // ohne brauchbare Grafikkarte zeichnet Canvas 2D
+  // Hat sich die Grafikkarte heute als langsam erwiesen, gleich mit Canvas 2D beginnen. Morgen bekommt sie eine neue Chance.
+  function merk(w) { try { if (w) localStorage.setItem('garten-2d', w); return localStorage.getItem('garten-2d'); } catch { return null; } }
+  const aufFlach = () => { location.hash += '2d'; location.reload(); };
+  Maler.halb = MINI; let cv = $('c'), maler = location.hash.includes('2d') || (!location.hash.includes('gl') && merk() === new Date().toDateString()) ? null : Maler.gl(cv, location.hash.includes('gl')); // ohne brauchbare Grafikkarte zeichnet Canvas 2D
   if (!maler) { const n = cv.cloneNode(); cv.replaceWith(n); cv = n; maler = Maler.flach(cv.getContext('2d', { alpha: false })); }
   const melde = (o) => { const t = JSON.stringify({ quelle: 'garten', ...o }); if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(t); else if (parent !== window) parent.postMessage(t, location.origin); };
   const u = (x) => x + W / 2, v = (y, z = 0) => P.oben + (P.tiefe / 2 - y) * SIN - z * COS, yVon = (vv) => P.tiefe / 2 - (vv - P.oben) / SIN;
@@ -300,7 +303,7 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
   // Einmal je Minute: Tageslicht nachführen und nach Mitternacht die neue Feder auslegen.
   function minutenTakt() { neu = true; uhrNacht = nachUhr(); feiertag = fest(); if (bereit && !MINI && federTag !== tag()) legeFeder(); }
   function legeFeder() { federTag = tag(); feder = MINI || S.federn.includes(federTag) ? null : federOrt(); }
-  function pruefe(ms) { mess.push(ms); if (mess.length < 24) return; const m = mess.sort((a, b) => a - b)[12]; mess = []; if (m > 45 && dpr > 1.5 && !MINI) { stufe = dpr > 2 ? 2 : 1.5; groesse(); } }
+  function pruefe(ms) { mess.push(ms); if (mess.length < 24) return; const m = mess.sort((a, b) => a - b)[12]; mess = []; if (m > 45 && maler.art === 'gl' && !location.hash.includes('gl')) { merk(new Date().toDateString()); return aufFlach(); } /* nachgeahmte Grafikkarte, die sich nicht zu erkennen gibt */ if (m > 45 && dpr > 1.5 && !MINI) { stufe = dpr > 2 ? 2 : 1.5; groesse(); } }
   // In Ruhe reichen 60 Bilder je Sekunde (Vorschau 30), auch wenn der Bildschirm 120 kann. Gleichmäßig jedes n-te Bild, nie abwechselnd.
   function abzaehlen(t) { if (letztT) takte.push(t - letztT); letztT = t; if (takte.length === 20) { const m = takte.sort((a, b) => a - b)[10]; takte = []; schritt = Math.max(1, Math.floor((MINI ? 34 : 17.5) / m)); } const n = finger.size || ziel || schwung || !gezeigt ? 1 : schritt; return ++zaehler % n === 0; } let letztT = 0;
   function takt(t) {
@@ -319,7 +322,7 @@ void main(){ vec4 c; if(va.x>-.5) c=hole(va.x,vp)*vf; else { float d=length(vp);
   // Die App meldet, ob der Garten gerade zu sehen ist. Beim Weggehen endet, was nur für diesen Besuch galt.
   window.setzeAktiv = (ja) => { if (aktiv === ja) return; aktiv = ja; if (ja) { if (innerWidth && innerHeight && (innerWidth !== B || innerHeight !== HH)) groesse(); minutenTakt(); if (bereit) werk(); return an(); } aus(); ac?.suspend?.(); finger.clear(); schwung = ziel = tour = null; nachtHand = null; ton = false; if ($('brief').classList.contains('an')) briefZu(); if (blasen) { blasen.e.remove(); blasen = null; } if (vorschau) { vorschau = false; baue(); banner(); } };
   // Nimmt iOS die Grafikkarte weg und gibt sie nicht zurück, geht es mit Canvas 2D weiter.
-  maler.beiVerlust = () => setTimeout(() => { if (maler.verloren && !document.hidden) { location.hash += '2d'; location.reload(); } }, 3000); maler.beiRueckkehr = () => { gezeigt = false; oeffnung = pflanzenDa = 0; neu = true; };
+  maler.beiVerlust = () => setTimeout(() => { if (maler.verloren && !document.hidden) aufFlach(); }, 3000); maler.beiRueckkehr = () => { gezeigt = false; oeffnung = pflanzenDa = 0; neu = true; };
   let bereit = false;
   window.setzeStand = (n) => { const alt = anzahl(), erst = !bereit; S = { ...S, ...n }; bereit = true; document.documentElement.style.setProperty('--oben', (Number(S.oben) || 0) + 'px'); if (!erst && !vorschau && anzahl() > alt) { neuVon = RUHIG ? 1e9 : alt; neuSeit = zeit + .4; neuAb = Math.min(.35, 4 / (anzahl() - alt)); } legeFeder(); baue(); banner(); werk(); if (erst || (!vorschau && anzahl() > alt)) { const p = P.plaetze[Math.max(0, anzahl() - 1)]; if (erst) { cam.z = MINI ? Math.max(minZ(), 30) : zo(34); cam.u = u(0); cam.v = v(MINI ? -2.6 : -.8); grenzen(); } else flug(p[1], p[2], zo(60)); } };
   addEventListener('message', (e) => { if (e.origin !== location.origin || e.source !== parent) return; try { const n = JSON.parse(e.data); if (n.stand) window.setzeStand(n.stand); if ('aktiv' in n) window.setzeAktiv(!!n.aktiv); } catch { /* fremde Nachricht */ } });
