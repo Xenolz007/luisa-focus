@@ -1,5 +1,7 @@
 # Teststand 3.0 (25.12.2026)
 
+Version 3.1 (Branch `qualitaet-3.1`): siehe [QUALITY_AUDIT_REPORT.md](QUALITY_AUDIT_REPORT.md).
+
 | Prüfung | Ergebnis |
 |---|---|
 | Logik und Filterregeln (`npm test`) | 22 Tests bestanden |
