@@ -5,7 +5,7 @@ permissions: { contents: read }
 jobs:
   simulator:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 80
     env:
       APP: exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04
       MAESTRO_CLI_NO_ANALYTICS: "1"
