@@ -3,21 +3,21 @@ appId: host.exp.Exponent
 - extendedWaitUntil: { visible: "Lernen.*", timeout: 60000 }
 - takeScreenshot: ${ART}-1-lernen
 - tapOn: "Social.*"
-- extendedWaitUntil: { visible: "Instagram.*", timeout: 150000 } # erst fotografieren, wenn die Seite wirklich da ist
-- waitForAnimationToEnd: { timeout: 4000 }
+- waitForAnimationToEnd: { timeout: 15000 } # zuerst in Ruhe wechseln lassen: Dauerndes Abfragen hält den Wechsel im iPad-Simulator auf
+- extendedWaitUntil: { visible: "Instagram.*", timeout: 150000 }
 - takeScreenshot: ${ART}-2-social
 - tapOn: "Planer.*"
-- extendedWaitUntil: { visible: "Aufgabe.*", timeout: 150000 } # erst fotografieren, wenn die Seite wirklich da ist
-- waitForAnimationToEnd: { timeout: 4000 }
+- waitForAnimationToEnd: { timeout: 15000 } # zuerst in Ruhe wechseln lassen: Dauerndes Abfragen hält den Wechsel im iPad-Simulator auf
+- extendedWaitUntil: { visible: "Aufgabe.*", timeout: 150000 }
 - takeScreenshot: ${ART}-3-planer
 - tapOn: "Erfolge.*"
-- extendedWaitUntil: { visible: "Dein Garten.*", timeout: 150000 } # erst fotografieren, wenn die Seite wirklich da ist
-- waitForAnimationToEnd: { timeout: 4000 }
+- waitForAnimationToEnd: { timeout: 15000 } # zuerst in Ruhe wechseln lassen: Dauerndes Abfragen hält den Wechsel im iPad-Simulator auf
+- extendedWaitUntil: { visible: "Dein Garten.*", timeout: 150000 }
 - takeScreenshot: ${ART}-4-erfolge
 - tapOn: "Lernen.*"
 - scrollUntilVisible: { element: "Einstellungen", direction: DOWN, timeout: 40000 }
 - tapOn: "Einstellungen"
-- extendedWaitUntil: { visible: "Tagesziel.*", timeout: 150000 } # erst fotografieren, wenn die Seite wirklich da ist
-- waitForAnimationToEnd: { timeout: 4000 }
+- waitForAnimationToEnd: { timeout: 15000 } # zuerst in Ruhe wechseln lassen: Dauerndes Abfragen hält den Wechsel im iPad-Simulator auf
+- extendedWaitUntil: { visible: "Tagesziel.*", timeout: 150000 }
 - takeScreenshot: ${ART}-5-einstellungen
 - tapOn: "Zurück|Isi Focus"
