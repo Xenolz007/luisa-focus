@@ -45,6 +45,6 @@ export default function Settings() {
     <Card><T v="head">Deine Daten</T><T v="muted">Alles bleibt auf diesem Gerät. Kein Konto bei uns, keine Werbung, kein Tracking. Bei Instagram und Co. meldest du dich direkt auf deren Seite an; Isi Focus liest keine Passwörter oder Nachrichten.</T><Btn title="Daten exportieren" kind="soft" onPress={exportData} /><Btn title="Sicherung einspielen" kind="soft" disabled={locked} onPress={importData} />
       {text !== null && <><Field accessibilityLabel="Text der Sicherung" placeholder="Exportierten Text hier einfügen" multiline autoCapitalize="none" autoCorrect={false} value={text} onChangeText={setText} style={{ maxHeight: 120, paddingTop: 12 }} /><Btn title="Übernehmen" kind="soft" disabled={!text.trim()} onPress={() => einspielen(text)} /></>}
       {!!meldung && <T accessibilityLiveRegion="polite">{meldung}</T>}<Btn title="Alles löschen" kind="plain" onPress={wipe} /></Card>
-    <T v="muted" style={{ textAlign: 'center' }}>Isi Focus 3.2 · {C.ACHIEVEMENTS.length} Erfolge zu entdecken</T>
+    <T v="muted" style={{ textAlign: 'center' }}>Isi Focus 3.3 · {C.ACHIEVEMENTS.length} Erfolge zu entdecken</T>
   </Page>;
 }

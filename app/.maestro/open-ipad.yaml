@@ -14,4 +14,10 @@ appId: host.exp.Exponent
     commands:
       - tapOn: { text: "Continue", optional: true }
       - waitForAnimationToEnd: { timeout: 4000 }
+# Expo Gos Menü liegt beim Start über der App. Auf dem iPad steht sein Kreuz an anderer Stelle als auf dem iPhone.
+- runFlow:
+    when: { visible: "Go home|Tools button" }
+    commands:
+      - tapOn: { point: "95%,45%" }
+      - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: 01-offen

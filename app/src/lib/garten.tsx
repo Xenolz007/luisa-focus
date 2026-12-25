@@ -12,7 +12,7 @@ export function Garten({ mini, aktiv = true }: GartenProps) {
   const { stand, nachricht } = useGarten(true);
   // Neue Blumen kommen erst an, wenn der Garten zu sehen ist, sonst verpasst man, wie sie wachsen.
   useEffect(() => { if (da) ref.current?.injectJavaScript(`window.setzeAktiv&&setzeAktiv(${aktiv});${aktiv ? `window.setzeStand&&setzeStand(${stand}.stand);` : ''}true;`); }, [stand, da, aktiv]);
-  useEffect(() => { if (aktiv) setBeendet(false); }, [aktiv]);
+  useEffect(() => { if (aktiv) { setBeendet(false); setFehler(false); } /* nach einem Netzausfall beim nächsten Öffnen neu versuchen */ }, [aktiv]);
   if (beendet && !aktiv) return <View style={{ flex: 1, backgroundColor: c.wiese }} />;
   if (fehler) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20, backgroundColor: c.wiese }}><T style={{ textAlign: 'center' }}>Der Garten braucht hier Internet. Deine Blumen sind sicher gespeichert.</T>{!mini && <Btn title="Erneut versuchen" kind="soft" onPress={() => setFehler(false)} />}</View>;
   return <WebView<{}> ref={ref} source={{ uri: SEITE + (mini ? '#mini' : '') }} style={{ flex: 1, backgroundColor: '#5fa443' }} pointerEvents={mini ? 'none' : 'auto'} scrollEnabled={false} bounces={false} allowsInlineMediaPlayback

@@ -9,7 +9,8 @@ export type GartenProps = { mini?: boolean; aktiv?: boolean };
 export function useGarten(nativ: boolean) {
   const { state, update } = useStore();
   const { top: oben } = useSafeAreaInsets();
-  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ, oben } }), [state.sessions, state.garten, nativ, oben]);
+  const heute = new Date().toDateString(); // der Garten bleibt über Mitternacht bestehen, die Tage in Folge müssen dann neu zählen
+  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ, oben } }), [state.sessions, state.garten, nativ, oben, heute]);
   const nachricht = useCallback((roh: unknown): boolean => {
     let m: any; try { m = JSON.parse(String(roh)); } catch { return false; }
     if (m?.quelle !== 'garten') return false;

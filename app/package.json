@@ -1,6 +1,6 @@
 {
   "name": "luisa-focus",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",
@@ -40,6 +40,7 @@
     "test": "node --test tests/core.test.mjs tests/filter.test.mjs tests/langzeit.test.mjs",
     "test:app": "node scripts/test-app.mjs",
     "test:rand": "node scripts/test-rand.mjs",
+    "test:garten": "node scripts/test-garten.mjs",
     "test:live": "node scripts/test-live.mjs",
     "typecheck": "tsc --noEmit",
     "start": "expo start",
