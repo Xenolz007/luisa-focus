@@ -81,7 +81,7 @@ Elf Ansichten im selben Moment verglichen: 3, 50, 100 und 194 Blumen, Nacht, Abe
 9. **Animationen:** alle erhalten. Katzen laufen jetzt sanft an und bremsen ab. Kommen mehr als zwölf Blumen auf einmal dazu, beginnen sie innerhalb von 4 s zu wachsen statt streng nacheinander.
 10. **Bildqualität:** kein sichtbarer Unterschied, siehe Bildvergleich.
 11. **Weitere behobene Fehler:** Neue Blumen wachsen erst, wenn man hinsieht. Nach einem Netzausfall versuchen es Vorschau und Garten von selbst neu. Schwung und Schmetterlinge hängen nicht mehr von der Bildrate ab. Verliert das Gerät kurz die Grafikkarte, kommt der Garten zurück. Auf großen Bildschirmen wurden Bodenbilder ständig neu geladen.
-12. **Bestanden:** 37 Logiktests; Abläufe, Sonderfälle und Belastungstests auf GitHub, einschließlich Firefox; Filter an den echten Seiten; Typprüfung; Expo Doctor 20/20; produktiver Bau. iOS-Simulator mit 3.3: Start, Reels-Sperre, YouTube, Garten mit Vorschau, Lernzeit bis „Geschafft“, Neustart während der Lernzeit. SEITEN
+12. **Bestanden:** 37 Logiktests; Abläufe, Sonderfälle und Belastungstests auf GitHub, einschließlich Firefox; Filter an den echten Seiten; Typprüfung; Expo Doctor 20/20; produktiver Bau. iOS-Simulator mit 3.3: Start, Reels-Sperre, YouTube, Garten mit Vorschau, Lernzeit bis „Geschafft“, Neustart während der Lernzeit. Im iPad-Simulator öffneten sich in einem früheren Lauf mit 3.3 alle Seiten im hellen Design; der Wiederholungslauf mit dunklem Design war beim Veröffentlichen noch nicht fertig.
 13. **Offen:** alles auf einem echten iPhone, dazu Instagram nach der Anmeldung (weist den Test-Mac ab).
 14. **Auf dem iPhone prüfen:** Garten öffnen, schieben, mit zwei Fingern zoomen. Zehnmal zwischen den Tabs wechseln. Handy sperren und entsperren. Eine Lernzeit beenden und die neue Blume ansehen. Foto und Ton. Wärme und Akku nach zehn Minuten.
 15. **Veröffentlichen?** Ja, mit der Prüfung aus Punkt 14 direkt danach. 3.3 enthält auch alle Änderungen aus 3.2.
@@ -104,6 +104,7 @@ Keine erwarteten Ergebnisse wurden an die neue Fassung angepasst. Geändert wurd
 - „Bilder nach Netzausfall“ wartet auf das Erscheinen, höchstens 6 s statt fest 3,5 s, und nennt die Zeit (lokal 0,4 s, GitHub 1,2 s).
 - „Geheimnis landet im Speicher“ wartet bis zu 5 s statt fest 0,5 s, weil GitHubs Rechner zu langsam war. Die Bedingung ist gleich.
 - Der Speichertest beim Tabwechsel zählt erst nach 50 Wechseln zum Aufwärmen. Ein Lauf über 400 Wechsel zeigte vorher, dass der Garten nichts zurücklässt.
+- Die Zeitmessung mit 5000 Lernzeiten läuft allein statt neben anderen Tests. Auf GitHub maß sie sonst deren Last mit (Planer 3 bis 4 s, allein 0,2 bis 0,6 s). Die Grenze von 2 s ist gleich.
 - Die Bildrate bei gebremstem Prozessor wird nur mit echter Grafikkarte bewertet. Auf GitHub ohne Grafikkarte schwankte sie zwischen 5 und 9 Bildern je Sekunde.
 
 ## Auffälligkeiten
