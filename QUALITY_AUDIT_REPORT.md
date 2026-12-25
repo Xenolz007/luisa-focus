@@ -1,3 +1,148 @@
+# Prüfbericht Isi Focus 3.2.0 (25.12.2026)
+
+Branch `qualitaet-3.2`, Ausgangspunkt 3.1.0. **3.2 ist nicht veröffentlicht**, das geschieht erst nach Freigabe. Der Bericht zu 3.1 steht unten.
+
+„Nachgewiesen“ heißt: Der Fehler ließ sich im Bau von 3.1 auslösen und tritt in 3.2 nicht mehr auf. „Im Code“ heißt: beim Lesen gefunden, vorher nicht ausgelöst.
+
+## 1. Ist 3.1 veröffentlicht?
+Ja. Der Lauf auf GitHub war erfolgreich (Bau und Veröffentlichung). Von 149 Dateien online waren 145 identisch mit dem geprüften Bau, die 4 übrigen unterschieden sich nur im Namen des Hauptpakets. Expo liefert 3.1.0 für SDK 58 und 59 aus.
+
+## 2. und 3. Gefundene und behobene Fehler
+| Bereich | Fehler in 3.1 | Beleg | Jetzt |
+|---|---|---|---|
+| Daten | Voller Speicher: Lernzeiten gingen ohne Hinweis verloren | nachgewiesen | Hinweis auf jeder Seite, wird nachgeholt, sobald es geht |
+| Daten | Ein lange schlafendes Fenster überschrieb beim Aufwachen neuere Daten | nachgewiesen | übernimmt zuerst den neueren Stand |
+| Timer | Uhr zurückgestellt: Restzeit und gelernte Minuten falsch | im Code | Restzeit und Minuten bleiben, Mitteilungen werden neu geplant |
+| Timer | Jede Sekunde wurden alle offenen Seiten neu berechnet | nachgewiesen (64 Datumsberechnungen in 4 s) | 0, nur die Uhr läuft |
+| Timer | Beim Planen vieler Pausen kam die wichtigste Mitteilung (Ende) zuletzt | im Code | zuerst, vergangene Zeiten entfallen |
+| Garten | „Bewegung reduzieren“: Nacht, Sprechblasen und Rundgang reagierten nicht, neue Blumen blieben unsichtbar | nachgewiesen, außer neue Blumen (Prüfer) | reagiert, neue Blumen erscheinen sofort |
+| Garten | Nach einem Netzausfall kamen fehlende Bilder nie zurück | nachgewiesen | werden nachgeholt |
+| Garten | Ohne Netz über 1000 Bildanfragen in 3,5 s (Akku) | nachgewiesen | 72 |
+| Garten | Voller Garten (194 Blumen) versprach weitere Blumen | im Code | sagt, dass er voll ist |
+| Garten | Fotofenster im Querformat abgeschnitten, Tastatur sprang hinter das Fenster, nach Mitternacht keine neue Feder bei offenem Garten | vom Prüfer ausgelöst | behoben, ohne eigenen Dauertest |
+| Filter | Reels über Facebook und Videos über andere Adressformen erreichbar | im Code | gesperrt |
+| Filter | „Zurück“ führte wieder in die Sperre | im Code | führt zu den Nachrichten |
+| Filter | Geteilte Links in Chats wurden ausgeblendet, ebenso Beiträge von Profilen, die mit „explore“ beginnen | im Code | sichtbar |
+| Filter | iOS beendet die Webseite im Hintergrund: leere Fläche möglich | im Code | lädt einmal neu, danach Meldung |
+| Planer | „29.2.“ ohne Jahr wurde abgelehnt | im Code | findet das nächste Schaltjahr |
+| Sicherung | Zahl der eingespielten Lernzeiten konnte falsch sein, beschädigte fielen still weg | im Code | richtige Zahl, beschädigte werden genannt |
+
+Die unabhängige Prüfung meiner eigenen Änderungen fand vier weitere Fehler, die alle behoben sind: doppelter Uhr-Ausgleich bei zwei Fenstern (mit Test), E-Mail- und Telefonlinks ohne Wirkung, endloses Neuladen bei abstürzender Seite, „Beenden“ mit veraltetem Stand. Ein fünfter fiel schon vorher auf: Nicht Gespeichertes konnte beim Zurückkehren verfallen (mit Test).
+
+## 4. Aussehen und Bedienung
+- Tippflächen auf allen Seiten außer dem Garten mindestens 44 × 44 Punkte (gemessen bei 320 px Breite).
+- „Lernzeit starten“ und „Beenden“ sind auch bei 360 × 640 ohne Scrollen sichtbar.
+- Überschriften brechen bei 320 px nicht mehr mitten im Wort um, Bilder in den Seitenköpfen passen sich an.
+- Rosa etwas dunkler für besser lesbare Schrift, ausgeschaltete Schalter besser erkennbar.
+- Sehr große iOS-Schrift: Uhr und Seitenköpfe wachsen nur begrenzt mit.
+- Texte vereinheitlicht (zum Beispiel „Lernzeit“, „Fach“, Einzahl bei einer Minute oder Feder).
+
+## 5. Garten, Pflanzen, Katze
+Geprüft mit neun Lernständen von 0 bis 60 000 Minuten. Alle zehn Meilensteine kommen in der richtigen Minute. Alle neun Geheimnisse lassen sich auslösen. In den angesehenen Bildern war nichts abgeschnitten, schwebend oder falsch groß. Wachstum und Belohnungen sind unverändert.
+
+## 6. Timer
+Geprüft: Start, Ende, Abbruch, Neustart, Schlafen, Pausen, Doppeltipp, Uhr zurück, Zeitumstellung, sechs Zeitzonen, 7, 30, 100 und 365 Tage Nutzung.
+Grenze: Eine **vor**gestellte Uhr kann die App nicht von verstrichener Zeit unterscheiden.
+
+## 7. Filter
+An den echten Seiten ohne Anmeldung (WebKit): alle 16 Punkte bestanden, mit Gegenprobe ohne Filter. Die Dienste können ihre Seiten jederzeit ändern, dann muss der Filter nachgezogen werden. Die normalen Apps kann Isi Focus nicht sperren. Die Startseite von Facebook bleibt erreichbar, weil die Anmeldung darüber laufen kann.
+
+## 8. Instagram-Nachrichten
+Nicht bestätigt. Instagram weist den Test-Mac mit Fehler 429 (zu viele Anfragen) ab, das wurde nicht umgangen. Geprüft ist: Der Wechsel aus der Lernzeit öffnet Instagram mit laufender Restzeit, die Reels-Sperre greift, und bei Fehler 429 erscheint eine klare Meldung.
+
+## 9. Mitteilungen und Ton
+Die Mitteilung „Geschafft, Isi“ erschien im iPhone-Simulator als Banner, während die App im Hintergrund war. Im letzten Lauf wurde das Banner nicht fotografiert, weil die Minute auf dem langsamen Test-Mac vor der ersten Aufnahme vorbei war. Die Lernzeit wurde richtig beendet. Ton ist nicht nach Gehör geprüft.
+
+## 10. Daten
+- Sicherung mit allen Feldern exportiert, gelöscht, eingespielt: Feld für Feld gleich.
+- Fünf ungültige Dateien abgelehnt, Daten blieben. Sicherungen aus Version 1 werden ergänzt.
+- 5000 Lernzeiten und 300 Aufgaben: jede geprüfte Seite unter 0,3 s.
+- Alles liegt nur auf dem Gerät. Wer die App löscht, verliert die Daten ohne eigene Sicherung.
+
+## 11. Leistung
+Chromium am PC, 4-fach gebremst, abwechselnd gemessen. Das sind keine iPhone-Werte.
+| Messwert | 3.1 | 3.2 |
+|---|---|---|
+| Rechenzeit während der Lernzeit, 1000 Lernzeiten (3 Messungen) | 26,7 bis 33,4 ms je Sekunde | 6,9 bis 8,8 ms je Sekunde |
+| Bedienbar nach Start (6 Messungen) | 3092 bis 3258 ms | 3125 bis 3188 ms |
+| Größter Inhalt sichtbar (LCP) | 3036 bis 3080 ms | 3060 bis 3128 ms |
+| Bildanfragen im Garten ohne Netz, 3,5 s | 1179 | 72 |
+
+Der Start ist nicht schneller geworden. Der Akkuverbrauch auf einem iPhone wurde nicht gemessen.
+
+## 12. Tests
+| Prüfung | Ergebnis |
+|---|---|
+| Typprüfung, Expo Doctor | fehlerfrei, 20/20 |
+| Unit- und Langzeittests | 37 bestanden (3.1: 28) |
+| Abläufe (`test:app`) | bestanden, lokal und auf GitHub |
+| Sonderfälle (`test:rand`) | 77 Punkte bestanden, lokal und auf GitHub |
+| Firefox | nur auf GitHub, bestanden |
+| Barrierefreiheit (axe, 7 Seiten, hell und dunkel) | keine schweren Befunde |
+| Filter an echten Seiten (`test:live`) | 16 Punkte bestanden |
+| `npm audit` | 3 mittlere Meldungen im Bauwerkzeug von Expo, wie bei 3.1 |
+
+Ein Linter ist nicht eingerichtet. Kein Test wurde entfernt oder übersprungen. Eine Erwartung wurde angepasst, weil sich ein Text geändert hat.
+
+## 13. Geräte
+- **Echte Geräte:** keine.
+- **iOS-Simulator, Expo Go 58:** iPhone SE (Start, Reels-Sperre, YouTube, Lernzeit, Wechsel zu Instagram, Ende, Neustart während der Lernzeit) und iPhone Pro Max (Garten mit Vorschau). 3.1 hat dort ebenfalls alles bestanden.
+- **iPad-Simulator:** noch nicht geprüft. Das Testskript blieb im Startbildschirm von Expo Go hängen, die App wurde nicht erreicht.
+- **Browserfenster:** 320 bis 1920 px, dazu 360 × 640, 375 × 667, 430 × 932, 820 × 1180 und Querformat 844 × 390.
+
+## 14. Offen
+- Kein Durchgang auf einem echten iPhone, keine Prüfung mit VoiceOver.
+- Der erste Besuch im Web lädt rund 9 MB Gartenbilder. In Expo Go braucht der Garten Internet.
+- Beiträge auf den Such- und Schlagwortseiten von Instagram bleiben ausgeblendet.
+- Drei Regeln, die ich nicht ohne Zustimmung ändere: Eine Lernzeit über Mitternacht zählt nicht für „Nachteule“. Gelöschte Aufgaben zählen nicht für „5 Aufgaben“. „Frühstarterin“ gibt es auch um 1 Uhr nachts.
+- In der Vorschau „alles blüht“ gefundene Geheimnisse zählen als gefunden, obwohl sie noch nicht freigespielt sind.
+
+## 15. Am iPhone prüfen
+1. Bei Instagram anmelden, Nachricht lesen und senden, geteilten Link öffnen. Reels müssen zu bleiben.
+2. 15 Minuten lernen, Bildschirm sperren: Kommt die Mitteilung mit Ton?
+3. Während der Lernzeit Expo Go schließen und wieder öffnen: Läuft die Zeit weiter?
+4. Garten: Schieben, Zoomen mit zwei Fingern, Ton, Flüssigkeit.
+5. In den Einstellungen eine Sicherung teilen und wieder einspielen.
+
+## 16. Geänderte Dateien
+- **App:** `store.tsx`, `core.js`, `notify.ts`, `services.ts`, `ui.tsx`, `theme.ts`, `garten.tsx`, Startseite, Planer, Erfolge, Einstellungen, Anleitung, Filter-Browser.
+- **Filter und Garten:** `filter/engine.js` und die daraus erzeugten Dateien, `lerngarten/garten.js`, `lerngarten/index.html`, `manifest.webmanifest`.
+- **Tests und Bau:** `langzeit.test.mjs` (neu), beide Unit-Test-Dateien, `test-rand.mjs`, `test-app.mjs`, `build-web.mjs`, `build-filter.mjs`, `publish-expo.mjs`, `ios.yml`, vier neue Abläufe in `.maestro`.
+- **Website:** `index.html`, `test.html` (Texte).
+
+## 17. Prinzip
+Erhalten. Keine Funktion entfernt oder ergänzt, keine Änderung an Wachstum, Belohnungen und Ablauf. Der Filter sperrt zusätzlich Reels und Videos auf Facebook sowie YouTube Music beim Lernen, weil dieselbe Sperre dort umgangen werden konnte.
+
+## Vergleich
+| | 3.1 | 3.2 |
+|---|---|---|
+| Voller Speicher | stiller Verlust | Hinweis, wird nachgeholt |
+| Uhr zurückgestellt | falsche Minuten | richtig |
+| Garten mit „Bewegung reduzieren“ | reagiert kaum | reagiert |
+| Garten nach Netzausfall | bleibt leer | füllt sich |
+| Rechenzeit beim Lernen | 26,7 bis 33,4 ms/s | 6,9 bis 8,8 ms/s |
+| Startzeit | rund 3,1 s | rund 3,15 s |
+| Unit-Tests | 28 | 37 |
+| iPhone-Simulator | bestanden | bestanden, zusätzlich Neustart und Ende der Lernzeit |
+
+## 18. Bewertung und Empfehlung
+| Bereich | Note (1 bis 10) | Begründung |
+|---|---|---|
+| Design | 9 | einheitlich in hell und dunkel, auf allen angesehenen Größen sauber |
+| Benutzerfreundlichkeit | 8 | wichtige Knöpfe ohne Scrollen, klare Meldungen. Einrichtung über Expo Go bleibt umständlich |
+| Funktionalität | 8 | alles Geplante da. Normale Apps kann sie nicht sperren |
+| Stabilität | 8 | viele Sonderfälle abgesichert, aber kein Dauerbetrieb auf einem iPhone |
+| Performance | 8 | wenig Last beim Lernen. Start mit langsamem Netz rund 3 s, 9 MB Gartenbilder |
+| Mobile Optimierung | 8 | von 320 px bis Tablet geprüft, echte Berührung und VoiceOver nicht |
+| Datenzuverlässigkeit | 9 | Sicherung, voller Speicher und mehrere Fenster geprüft. Keine automatische Sicherung |
+| Codequalität | 7 | klare Trennung und viele Tests, aber teils sehr dichte Zeilen und kein Linter |
+| Alltagstauglichkeit | 7 | Instagram-Anmeldung und Nachrichten noch nicht am iPhone bestätigt |
+| Veröffentlichungsreife | 8 | alle automatischen Prüfungen und der iPhone-Simulator bestanden, ein Durchgang am echten iPhone fehlt |
+
+**Empfehlung:** 3.2 kann veröffentlicht werden. Es behebt Fehler, die in 3.1 noch vorhanden sind, und ändert keine Regeln. Die fünf Punkte aus Abschnitt 15 sollten danach am iPhone geprüft werden.
+
+---
+
 # Prüfbericht Isi Focus 3.1.0 (25.12.2026)
 
 Geprüft auf dem Branch `qualitaet-3.1`, Ausgangspunkt war Version 3.0.1. Nach Freigabe am 25.12.2026 veröffentlicht (Web und Expo Go).

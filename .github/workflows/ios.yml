@@ -57,7 +57,7 @@ jobs:
           mkdir -p out
           cat > oeffne.sh <<'SH'
           cd "$GITHUB_WORKSPACE/out"
-          for i in 1 2; do xcrun simctl openurl $UDID "$1"; maestro --device $UDID test ../app/.maestro/open.yaml && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
+          for i in 1 2; do xcrun simctl openurl $UDID "$1"; maestro --device $UDID test ../app/.maestro/${OEFFNE:-open}.yaml && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
           SH
       # Direktlink auf /reels/ im Filter-Browser der App.
       - name: Reels-Sperre
@@ -97,6 +97,8 @@ jobs:
       - name: Alle Seiten, dunkel und mit großer Schrift
         if: ${{ matrix.teil == 'seiten' }}
         run: |
+          export OEFFNE=open-ipad # die Tippstellen für Expo Gos Menü passen nur auf iPhones
+          bash oeffne.sh "$APP?$Q"
           bash oeffne.sh "$APP?$Q"
           cd out && maestro --device $UDID test -e ART=hell ../app/.maestro/seiten.yaml
           xcrun simctl ui $UDID appearance dark; xcrun simctl ui $UDID content_size accessibility-large; sleep 3

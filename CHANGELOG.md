@@ -1,4 +1,12 @@
 # Changelog
+## 3.2.0
+- Behoben: Ist der Speicher voll, sagt die App es und speichert nach. Ein aufgewachtes Fenster überschreibt keine neueren Daten mehr.
+- Behoben: Restzeit und gelernte Minuten stimmen auch, wenn die Uhr zurückgestellt wird.
+- Garten: reagiert auch mit „Bewegung reduzieren“, holt Bilder nach einem Netzausfall nach und sagt, wenn er voll ist.
+- Filter: Reels über Facebook und weitere Video-Adressen gesperrt, geteilte Links in Chats sichtbar, „Zurück“ führt nicht mehr in die Sperre.
+- Größere Tippflächen, bessere Darstellung auf kleinen Geräten und mit großer Schrift, einheitliche Texte.
+- Weniger Rechenlast während der Lernzeit.
+
 ## 3.1.0
 - Behoben: Im Sperrbildschirm für Reels konnte „{name}“ statt des Namens stehen (App und Safari-Filter).
 - Behoben: Zwei offene Fenster überschrieben sich gegenseitig die Daten. Beschädigte Daten lassen die App nicht mehr abstürzen, das Original bleibt als Kopie erhalten.

@@ -1,0 +1,17 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Cancel|Abbrechen", timeout: 30000, optional: true }
+- repeat:
+    times: 6
+    while: { visible: "Cancel|Abbrechen" }
+    commands:
+      - tapOn: { text: "Open|Öffnen", optional: true }
+      - waitForAnimationToEnd: { timeout: 4000 }
+- extendedWaitUntil: { visible: "Continue|Wie lange möchtest du lernen.*", timeout: 90000, optional: true }
+- repeat:
+    times: 5
+    while: { visible: "Continue" }
+    commands:
+      - tapOn: { text: "Continue", optional: true }
+      - waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: 01-offen

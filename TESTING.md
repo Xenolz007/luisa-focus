@@ -1,6 +1,6 @@
 # Teststand 3.0 (25.12.2026)
 
-Version 3.1: siehe [QUALITY_AUDIT_REPORT.md](QUALITY_AUDIT_REPORT.md).
+Versionen 3.1 und 3.2: siehe [QUALITY_AUDIT_REPORT.md](QUALITY_AUDIT_REPORT.md).
 
 | Prüfung | Ergebnis |
 |---|---|
