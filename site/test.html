@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Luisa Focus: Test auf dem iPhone</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="icon.png">
+<title>Isi Focus: Test auf dem iPhone</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="icon.png">
 <style>
 :root{color-scheme:light dark;--bg:#FFF6F1;--card:#fff;--soft:#FFE6EC;--ink:#3A2A35;--muted:#75616E;--accent:#C93F6D;--on:#fff;--line:#F7DDE2}
 @media(prefers-color-scheme:dark){:root{--bg:#221823;--card:#2F2330;--soft:#46323F;--ink:#FFF1F3;--muted:#CDB6C4;--accent:#FF9DBB;--on:#3A1224;--line:#46343F}}
@@ -41,13 +41,13 @@ textarea{width:100%;font:inherit;font-size:16px;background:var(--soft);color:var
 
 <div class="card"><h2>Ergebnis</h2><label for="n" class="muted">Was war umständlich? Wollte ScreenZen Geld oder ein Konto?</label><textarea id="n" rows="3"></textarea>
 <button class="btn" id="copy" type="button">Ergebnis kopieren</button><p class="muted" id="msg" role="status" style="margin:10px 0 0">Danach im Chat einfügen. Die Seite selbst sendet nichts.</p></div>
-<p class="muted">Die Knöpfe in ScreenZen können leicht anders heißen. ScreenZen gehört nicht zu Luisa Focus und hat nichts mit Instagram zu tun.</p>
+<p class="muted">Die Knöpfe in ScreenZen können leicht anders heißen. ScreenZen gehört nicht zu Isi Focus und hat nichts mit Instagram zu tun.</p>
 </main><script>
 const q=[...document.querySelectorAll('fieldset')];let s={};try{s=JSON.parse(localStorage.getItem('luisa-test')||'{}')}catch(e){}
 const n=document.getElementById('n'),save=()=>{try{localStorage.setItem('luisa-test',JSON.stringify(s))}catch(e){}};
 q.forEach((f,i)=>{const d=document.createElement('div');d.className='opts';['Ja','Nein','Unklar'].forEach(v=>{const l=document.createElement('label'),r=document.createElement('input'),t=document.createElement('span');r.type='radio';r.name='q'+i;r.checked=s[i]===v;r.onchange=()=>{s[i]=v;save()};t.textContent=v;l.append(r,t);d.append(l)});f.append(d)});
 n.value=s.n||'';n.oninput=()=>{s.n=n.value;save()};
 document.getElementById('copy').onclick=async()=>{const ios=(navigator.userAgent.match(/Version\/([\d.]+)/)||[])[1]||'?';
-const t=['Test Luisa Focus (Safari '+ios+')',...q.map((f,i)=>f.dataset.q+': '+(s[i]||'nicht getestet')),n.value&&'Notiz: '+n.value].filter(Boolean).join('\n');
+const t=['Test Isi Focus (Safari '+ios+')',...q.map((f,i)=>f.dataset.q+': '+(s[i]||'nicht getestet')),n.value&&'Notiz: '+n.value].filter(Boolean).join('\n');
 const m=document.getElementById('msg');try{await navigator.clipboard.writeText(t);m.textContent='Kopiert. Jetzt im Chat einfügen.'}catch(e){n.value=t;m.textContent='Kopieren ging nicht. Der Text steht jetzt im Feld darüber.'}};
 </script></body></html>

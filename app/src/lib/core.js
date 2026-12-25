@@ -1,4 +1,4 @@
-// Luisa Focus – reine Logik (ohne DOM). Wird von der App und von den Node-Tests genutzt.
+// Isi Focus – reine Logik (ohne DOM). Wird von der App und von den Node-Tests genutzt.
 
 import { ARTEN } from './gartenarten.js';
 

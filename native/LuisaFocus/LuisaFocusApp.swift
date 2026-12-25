@@ -20,7 +20,7 @@ struct RootView: View {
                 Section("Bildschirmzeit") {
                     if !focus.authorized {
                         Button("Zugriff erlauben") { Task { await focus.requestAuthorization() } }
-                        Text("Luisa Focus nutzt Apples Bildschirmzeit, um von dir gewählte Apps während der Fokuszeit abzuschirmen. Nichts verlässt dein Gerät.").font(.footnote)
+                        Text("Isi Focus nutzt Apples Bildschirmzeit, um von dir gewählte Apps während der Fokuszeit abzuschirmen. Nichts verlässt dein Gerät.").font(.footnote)
                     } else {
                         Button("Ablenkende Apps & Websites wählen") { picking = true }
                     }
@@ -31,7 +31,7 @@ struct RootView: View {
                     Button("Beenden / Notfall", role: .destructive) { focus.stop() }
                 }
             }
-            .navigationTitle("Luisa Focus")
+            .navigationTitle("Isi Focus")
             .familyActivityPicker(isPresented: $picking, selection: $focus.selection)
         }
     }

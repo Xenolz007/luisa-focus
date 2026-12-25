@@ -5,7 +5,7 @@ import UIKit
 
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private let messages = [
-        "Luisa, die Reels laufen dir nicht weg. Dein Traum wartet auf dich.",
+        "Isi, die Reels laufen dir nicht weg. Dein Traum wartet auf dich.",
         "Kleine Schritte machen große Lehrerinnen.",
         "Dein zukünftiges Ich wird dir dafür danken.",
         "Instagram kann warten. Deine Ziele nicht.",

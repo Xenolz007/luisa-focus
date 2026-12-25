@@ -1,4 +1,4 @@
-# Luisa Focus
+# Isi Focus
 
 Lernzeit planen und Instagram ohne Reels nutzen. Installieren: https://xenolz007.github.io/luisa-focus/
 

@@ -17,4 +17,4 @@ if (sdk) {
   const p = join(cwd, 'app.json'), j = JSON.parse(readFileSync(p, 'utf8')); j.expo.runtimeVersion = `exposdk:${sdk}.0.0`; writeFileSync(p, JSON.stringify(j, null, 2));
 }
 run('npx tsc --noEmit');
-run(`npx eas-cli@latest update --channel main --environment production --platform ios --message "Luisa Focus${sdk ? ' SDK ' + sdk : ''}" --non-interactive`);
+run(`npx eas-cli@latest update --channel main --environment production --platform ios --message "Isi Focus${sdk ? ' SDK ' + sdk : ''}" --clear-cache --non-interactive`);

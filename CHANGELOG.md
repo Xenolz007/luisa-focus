@@ -1,4 +1,8 @@
 # Changelog
+## 3.0.1
+- Die App heißt jetzt „Isi Focus“, der voreingestellte Name ist Isi. Adresse und gespeicherte Daten bleiben gleich.
+- Garten: Tipps gehen auch auf langsamen Geräten nicht verloren.
+
 ## 3.0.0
 - Neuer Tab „Garten“: große Karte zum Verschieben und Zoomen, 194 Blumenplätze, Tag und Nacht, Rundgang, Foto in 4K (Web-Version).
 - Rosen, Orchideen, Sonnenblumen, Tulpen, Gänseblümchen und Lavendel, dazu drei Katzen und bis zu elf Tauben. Alles selbst modelliert.

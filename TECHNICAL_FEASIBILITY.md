@@ -2,7 +2,7 @@
 
 **Korrektur zu Version 1:** Dort stand, ein ablenkungsfreier Social-Browser sei nicht machbar. Das galt für eingebettete Seiten in einer Web-App. In einer nativen App mit WebView geht es, und so macht es Version 2.
 
-| | In Luisa Focus | Safari mit Nutzerskript | Normale Apps |
+| | In Isi Focus | Safari mit Nutzerskript | Normale Apps |
 |---|---|---|---|
 | Instagram: nur Reels sperren | ja | ja | nein, nur die ganze App (Apples Bildschirmzeit) |
 | YouTube: nur Shorts sperren | ja | ja | nein, nur die ganze App |
@@ -29,7 +29,7 @@ Quellen: docs.expo.dev (Expo Go sign-in, version mismatch, WebView, EAS Update),
 
 Nur Recherche. **Auf einem echten iPhone ist davon noch nichts geprüft.** Testanleitung: `site/test.html`.
 
-**Empfehlung:** ScreenZen sperrt, Luisa Focus ist die Zentrale daneben (Timer, Planer, Fortschritt, Anleitung). ScreenZen hat Apples Freigabe für die Bildschirmzeit, ist deutsch und nennt beides: Apps komplett sperren und „Minimal“, also Instagram ohne Reels.
+**Empfehlung:** ScreenZen sperrt, Isi Focus ist die Zentrale daneben (Timer, Planer, Fortschritt, Anleitung). ScreenZen hat Apples Freigabe für die Bildschirmzeit, ist deutsch und nennt beides: Apps komplett sperren und „Minimal“, also Instagram ohne Reels.
 
 | Frage | Antwort | Beleg |
 |---|---|---|

@@ -1,4 +1,4 @@
-/* Luisa Focus – Filter für Instagram, YouTube und TikTok.
+/* Isi Focus – Filter für Instagram, YouTube und TikTok.
  * Läuft unverändert an zwei Stellen: im WebView der App und als Nutzerskript in Safari.
  * Liest keine Nachrichten, Eingaben oder Zugangsdaten. Prüft nur Adresse und Seitenstruktur. */
 

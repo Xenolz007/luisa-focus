@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 const app = fileURLToPath(new URL('..', import.meta.url)), dist = join(app, 'dist'), out = join(app, '..', 'site', 'app');
 execSync('node scripts/build-filter.mjs && npx expo export --platform web --output-dir dist', { cwd: app, stdio: 'inherit', env: { ...process.env, LUISA_WEB: '1' } });
 const B = '/luisa-focus/app/';
-const head = `<link rel="manifest" href="${B}manifest.webmanifest"><link rel="apple-touch-icon" href="${B}icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Luisa Focus"><meta name="robots" content="noindex"><script>navigator.serviceWorker&&navigator.serviceWorker.register('${B}sw.js').catch(function(){})</script></head>`;
+const head = `<link rel="manifest" href="${B}manifest.webmanifest"><link rel="apple-touch-icon" href="${B}icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Isi Focus"><meta name="robots" content="noindex"><script>navigator.serviceWorker&&navigator.serviceWorker.register('${B}sw.js').catch(function(){})</script></head>`;
 const idx = join(dist, 'index.html');
 const html = readFileSync(idx, 'utf8').replace('</head>', head).replace('<html lang="en"', '<html lang="de"').replace('initial-scale=1,', 'initial-scale=1, viewport-fit=cover,');
 writeFileSync(idx, html);

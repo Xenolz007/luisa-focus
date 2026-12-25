@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Luisa Focus: ohne Reels & Shorts
+// @name         Isi Focus: ohne Reels & Shorts
 // @namespace    luisa-focus
 // @version      2.0.0
 // @description  Sperrt Instagram Reels, YouTube Shorts und den TikTok-Feed. Nachrichten, Profile und Suche bleiben.
@@ -12,7 +12,7 @@
 // @downloadURL  https://xenolz007.github.io/luisa-focus/app/luisa-filter.user.js
 // ==/UserScript==
 (function () {
-/* Luisa Focus – Filter für Instagram, YouTube und TikTok.
+/* Isi Focus – Filter für Instagram, YouTube und TikTok.
  * Läuft unverändert an zwei Stellen: im WebView der App und als Nutzerskript in Safari.
  * Liest keine Nachrichten, Eingaben oder Zugangsdaten. Prüft nur Adresse und Seitenstruktur. */
 

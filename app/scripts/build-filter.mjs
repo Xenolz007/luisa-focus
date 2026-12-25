@@ -6,7 +6,7 @@ writeFileSync(new URL('src/lib/engineSource.ts', root), '// Automatisch erzeugt:
 const { MESSAGES } = await import(new URL('src/lib/core.js', root));
 const opts = { active: true, focus: false, learnVideos: true, allowedVideos: [], messages: MESSAGES.slice(0, 20) };
 writeFileSync(new URL('public/luisa-filter.user.js', root), `// ==UserScript==
-// @name         Luisa Focus: ohne Reels & Shorts
+// @name         Isi Focus: ohne Reels & Shorts
 // @namespace    luisa-focus
 // @version      2.0.0
 // @description  Sperrt Instagram Reels, YouTube Shorts und den TikTok-Feed. Nachrichten, Profile und Suche bleiben.
