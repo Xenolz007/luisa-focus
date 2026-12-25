@@ -45,7 +45,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [fassung, setFassung] = useState(0);
   const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0);
 
-  const uebernimm = useCallback((text: string) => { try { ref.current = load(JSON.parse(text)); zuletzt.current = text; setState(ref.current); } catch {} }, []);
+  const uebernimm = useCallback((text: string) => { try { const alt = ref.current?.activeRun?.verschoben; ref.current = load(JSON.parse(text)); if (ref.current.activeRun?.verschoben !== alt) gesehen.current = Date.now(); /* das andere Fenster hat die Uhr schon ausgeglichen */ zuletzt.current = text; setState(ref.current); } catch {} }, []);
   // Web: Hat ein anderes Fenster gespeichert und dieses die Meldung verpasst (etwa im Schlaf), gilt dessen Stand.
   const abgleich = useCallback(() => { if (Platform.OS !== 'web' || !ref.current || nurLesen.current) return; let text: string | null = null; try { text = window.localStorage.getItem(KEY); } catch {} if (text && text !== zuletzt.current) uebernimm(text); }, [uebernimm]);
 
@@ -61,6 +61,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [abgleich]);
 
   const finish = useCallback((at: number) => {
+    abgleich();
     const s = ref.current, run = s?.activeRun;
     if (!s || !run) return;
     const session = C.finishRun(run as any, at) as Session;
@@ -71,14 +72,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     update(() => next);
     setFinished(session.actualMin >= 1 ? { session, fresh: next.unlocked.filter((u) => !s.unlocked.includes(u)) } : null);
     if (!session.completed) cancelEnd();
-  }, [update]);
+  }, [update, abgleich]);
 
   const tick = useCallback(() => {
-    const t = Date.now(), vorher = gesehen.current; gesehen.current = t;
+    const t = Date.now();
     abgleich();
-    // Uhr zurückgestellt: Die laufende Lernzeit wandert mit, sonst ginge Gelerntes verloren. Ein zweites Fenster verschiebt nicht noch einmal.
-    const r = ref.current?.activeRun, um = t - vorher;
-    if (r && um < -60000 && !(r.verschoben && Math.abs(t - r.verschoben) < 120000)) { const neu = { ...r, start: r.start + um, endAt: r.endAt + um, verschoben: t }; update((s) => ({ ...s, activeRun: neu })); scheduleEnd(neu, ref.current!.settings.name); }
+    // Uhr zurückgestellt: Die laufende Lernzeit wandert mit, sonst ginge Gelerntes verloren.
+    const r = ref.current?.activeRun, um = t - gesehen.current; gesehen.current = t;
+    if (r && um < -60000) { const neu = { ...r, start: r.start + um, endAt: r.endAt + um, verschoben: t }; update((s) => ({ ...s, activeRun: neu })); scheduleEnd(neu, ref.current!.settings.name); }
     setSekunde(t); setNow((n) => (Math.abs(t - n) >= 25000 ? t : n));
     const run = ref.current?.activeRun;
     if (run && t >= run.endAt) finish(t);
