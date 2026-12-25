@@ -65,7 +65,7 @@ test('Kategorien und Bestwerte', () => {
   const s = [mk(14, 30), mk(13, 60, { category: 'Psychologie' }), mk(13, 10, { category: null })];
   const c = C.byCategory(s);
   assert.deepEqual(c[0], { name: 'Psychologie', minutes: 60 });
-  assert.ok(c.find((x) => x.name === 'Ohne Kategorie'));
+  assert.ok(c.find((x) => x.name === 'Ohne Fach'));
   const b = C.bests(s);
   assert.equal(b.longest, 60); assert.equal(b.bestDay.minutes, 70);
   assert.deepEqual(C.bests([]), { longest: 0, bestDay: { key: null, minutes: 0 } });

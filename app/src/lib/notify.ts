@@ -20,7 +20,7 @@ export function scheduleEnd(run: Run, name: string) {
     if (run.pomodoro) {
       const f = run.pomodoro.focusMin * 60000, b = run.pomodoro.breakMin * 60000;
       for (let t = run.start, i = 0; t < run.endAt && i < 25; t += f + b, i++) {
-        if (t + f < run.endAt && kommt(t + f)) await at(t + f, 'Pause', `${run.pomodoro.breakMin} Minuten durchatmen.`);
+        if (t + f < run.endAt && kommt(t + f)) await at(t + f, 'Pause', `${run.pomodoro.breakMin} ${run.pomodoro.breakMin === 1 ? 'Minute' : 'Minuten'} durchatmen.`);
         if (t + f + b < run.endAt && kommt(t + f + b)) await at(t + f + b, 'Weiter geht’s', 'Die nächste Runde beginnt.');
       }
     }

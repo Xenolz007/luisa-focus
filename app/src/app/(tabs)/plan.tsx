@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import * as C from '../../lib/core.js';
 import { useStore, type Item } from '../../lib/store';
-import { Btn, Card, Chip, Field, Kopf, Page, T, useUI } from '../../lib/ui';
+import { Btn, Card, Chip, Field, Kopf, Page, T, useUI, Weg } from '../../lib/ui';
 
 type Kind = 'tasks' | 'exams' | 'deadlines';
 const KINDS: [Kind, string][] = [['tasks', 'Aufgabe'], ['exams', 'Prüfung'], ['deadlines', 'Abgabe']];
@@ -26,9 +26,8 @@ export default function Plan() {
   const del = (k: Kind, id: string) => update((p) => ({ ...p, [k]: p[k].filter((i) => i.id !== id) }));
   const dates = [...state.exams.map((e) => ({ ...e, k: 'exams' as Kind, l: 'Prüfung' })), ...state.deadlines.map((e) => ({ ...e, k: 'deadlines' as Kind, l: 'Abgabe' }))].sort((a, b) => a.ts! - b.ts!);
   const tasks = [...state.tasks].sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.day ?? '9').localeCompare(b.day ?? '9'));
-  const X = ({ k, i }: { k: Kind; i: Item }) => <Pressable accessibilityRole="button" accessibilityLabel={`${i.text} löschen`} hitSlop={10} onPress={() => del(k, i.id)}><Ionicons name="close" size={20} color={c.muted} /></Pressable>;
   return <Page>
-    <Kopf title="Planer" text="Was steht an?" bilder={[['lavendel', 96], ['katze2', 84]]} />
+    <Kopf title="Planer" text="Aufgaben, Prüfungen und Abgaben" bilder={[['lavendel', 96], ['katze2', 84]]} />
     <Card>
       <View style={s.wrap}>{KINDS.map(([k, l]) => <Chip key={k} label={l} on={kind === k} onPress={() => setKind(k)} />)}</View>
       <Field placeholder={kind === 'tasks' ? 'Was steht an?' : kind === 'exams' ? 'Welche Prüfung?' : 'Was gibst du ab?'} value={text} onChangeText={setText} maxLength={120} onSubmitEditing={add} />
@@ -36,10 +35,10 @@ export default function Plan() {
       {badDate && <T v="muted" style={{ color: c.rose }}>Bitte so eingeben: 24.1. oder 24.1.2027</T>}
       <Btn title="Hinzufügen" kind="soft" disabled={!ok} onPress={add} />
     </Card>
-    {dates.length > 0 && <Card><T v="head">Termine</T>{dates.map((e) => { const d = C.daysUntil(e.ts!, now); return <View key={e.id} style={s.row}><View style={{ flex: 1 }}><T>{e.text}</T><T v="muted">{e.l} · {new Date(e.ts!).toLocaleDateString('de-DE')}</T></View><T v="head" style={{ color: d >= 0 && d <= 7 ? c.rose : c.ink }}>{d < 0 ? 'vorbei' : d === 0 ? 'heute' : d === 1 ? 'morgen' : `${d} Tage`}</T><X k={e.k} i={e} /></View>; })}</Card>}
+    {dates.length > 0 && <Card><T v="head">Termine</T>{dates.map((e) => { const d = C.daysUntil(e.ts!, now); return <View key={e.id} style={s.row}><View style={{ flex: 1 }}><T>{e.text}</T><T v="muted">{e.l} · {new Date(e.ts!).toLocaleDateString('de-DE')}</T></View><T v="head" style={{ color: d >= 0 && d <= 7 ? c.rose : c.ink }}>{d < 0 ? 'vorbei' : d === 0 ? 'heute' : d === 1 ? 'morgen' : `${d} Tage`}</T><Weg label={`${e.text} löschen`} on={() => del(e.k, e.id)} /></View>; })}</Card>}
     <Card><T v="head">Aufgaben</T>{tasks.length === 0 && <T v="muted">Noch nichts eingetragen.</T>}{tasks.map((t) => <View key={t.id} style={s.row}>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!t.done }} aria-checked={!!t.done} accessibilityLabel={t.text} style={[s.row, { flex: 1, minHeight: 44 }]} onPress={() => update((p) => { const n = { ...p, tasks: p.tasks.map((q) => (q.id === t.id ? { ...q, done: !q.done } : q)) }; return { ...n, unlocked: [...new Set([...p.unlocked, ...C.unlockedAchievements(n as any, Date.now())])] }; })}>
-        <Ionicons name={t.done ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={c.accent} /><View style={{ flex: 1 }}><T style={t.done ? { textDecorationLine: 'line-through', color: c.muted } : undefined}>{t.text}</T>{!!t.day && <T v="muted">{new Date(t.day + 'T12:00').toLocaleDateString('de-DE')}</T>}</View></Pressable><X k="tasks" i={t} /></View>)}</Card>
+        <Ionicons name={t.done ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={c.accent} /><View style={{ flex: 1 }}><T style={t.done ? { textDecorationLine: 'line-through', color: c.muted } : undefined}>{t.text}</T>{!!t.day && <T v="muted">{new Date(t.day + 'T12:00').toLocaleDateString('de-DE')}</T>}</View></Pressable><Weg label={`${t.text} löschen`} on={() => del('tasks', t.id)} /></View>)}</Card>
     <Card><T v="head">Notizen</T><Field multiline accessibilityLabel="Notizen" value={state.notes} onChangeText={(v) => update((p) => ({ ...p, notes: v }))} placeholder="Nur auf diesem Gerät" style={{ minHeight: 110, paddingTop: 12, textAlignVertical: 'top' }} /></Card>
   </Page>;
 }

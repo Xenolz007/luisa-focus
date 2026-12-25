@@ -33,7 +33,7 @@ export default function Browser() {
       {btn('close', 'Schließen', () => (router.canGoBack() ? router.back() : router.replace('/social')))}
       {btn('chevron-back', 'Eine Seite zurück', () => ref.current?.goBack(), !back)}
       {btn('refresh', 'Neu laden', () => ref.current?.reload())}
-      <View style={{ flex: 1, paddingLeft: 4 }}><T v="head">{x.name}</T><T v="muted">{run ? `Noch ${C.formatClock(C.runRemaining(run as any, now))}` : st.blockWhen === 'always' ? 'Filter aktiv' : 'Filter nur beim Lernen aktiv'}</T></View>
+      <View style={{ flex: 1, paddingLeft: 4 }}><T v="head">{x.name}</T><T v="muted">{Platform.OS === 'web' ? 'Im Browser' : run ? `Noch ${C.formatClock(C.runRemaining(run as any, now))}` : st.blockWhen === 'always' ? 'Filter aktiv' : 'Filter nur beim Lernen aktiv'}</T></View>
     </View>
     {Platform.OS === 'web' ? <T style={{ padding: 20 }}>Nur in der iPhone-App verfügbar.</T> : <WebView<{}> ref={ref} source={{ uri }} style={{ flex: 1, backgroundColor: c.bg }}
       injectedJavaScriptBeforeContentLoaded={script} injectedJavaScript={script}

@@ -10,8 +10,8 @@ execSync('node scripts/build-filter.mjs && npx expo export --platform web --clea
 const B = '/luisa-focus/app/';
 const head = `<link rel="manifest" href="${B}manifest.webmanifest"><link rel="apple-touch-icon" href="${B}icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Isi Focus"><meta name="robots" content="noindex"><script>navigator.serviceWorker&&navigator.serviceWorker.register('${B}sw.js').catch(function(){})</script></head>`;
 const idx = join(dist, 'index.html');
-const schriften = readdirSync(dist, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => /Fredoka_\w+\.\w+\.ttf$/.test(f)).map((f) => `<link rel="preload" as="font" type="font/ttf" crossorigin href="${B}${f}">`).join('');
-const html = readFileSync(idx, 'utf8').replace('</head>', schriften + head).replace('<html lang="en"', '<html lang="de"').replace('initial-scale=1,', 'initial-scale=1, viewport-fit=cover,');
+const schriften = readdirSync(dist, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => /(Fredoka_\w+|Ionicons)\.\w+\.ttf$/.test(f)).map((f) => `<link rel="preload" as="font" type="font/ttf" crossorigin href="${B}${f}">`).join('');
+const html = readFileSync(idx, 'utf8').replace('</head>', schriften + head).replace(/You need to enable JavaScript[^<]*/, 'Bitte aktiviere JavaScript, um Isi Focus zu nutzen.').replace('<html lang="en"', '<html lang="de"').replace('initial-scale=1,', 'initial-scale=1, viewport-fit=cover,');
 writeFileSync(idx, html);
 // Symbolschrift auf die benutzten Symbole kürzen: jeder Text im Quellcode, der ein Symbolname ist, bleibt drin.
 const zeichen = JSON.parse(readFileSync(join(app, 'node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json'), 'utf8'));

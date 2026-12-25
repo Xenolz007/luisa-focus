@@ -1,10 +1,11 @@
 import { View } from 'react-native';
+import { F } from '../lib/theme';
 import { Card, Page, T } from '../lib/ui';
 
 // Öffnet Isi Focus direkt in Expo Go.
 const APP_URL = 'exp://u.expo.dev/da3922d0-5223-4ea8-92e5-da102adb6a04?channel-name=main';
 
-const Steps = ({ items }: { items: string[] }) => <View style={{ gap: 10 }}>{items.map((t, i) => <View key={i} style={{ flexDirection: 'row', gap: 10 }}><T style={{ fontWeight: '700', width: 20 }}>{i + 1}.</T><T selectable style={{ flex: 1 }}>{t}</T></View>)}</View>;
+const Steps = ({ items }: { items: string[] }) => <View style={{ gap: 10 }}>{items.map((t, i) => <View key={i} style={{ flexDirection: 'row', gap: 10 }}><T style={{ fontFamily: F.m, minWidth: 20 }}>{i + 1}.</T><T selectable style={{ flex: 1 }}>{t}</T></View>)}</View>;
 
 export default function Setup() {
   return <Page edges={['bottom']} lesen>

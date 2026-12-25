@@ -1,7 +1,7 @@
 {
   "name": "Isi Focus",
   "short_name": "Isi Focus",
-  "description": "Focus on You – Lernen mit Ruhe und Struktur.",
+  "description": "Lernen mit Ruhe und Struktur.",
   "lang": "de",
   "start_url": "./index.html",
   "scope": "./",

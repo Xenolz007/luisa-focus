@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { tap, useStore } from './store';
 import { F, useColors, type Colors } from './theme';
@@ -35,10 +36,10 @@ export function Page({ children, edges = ['top'] as const, lesen }: { children: 
 }
 /** Bunter Seitenkopf: Wiese mit Figuren, die über den Rand schauen. */
 export function Kopf({ title, text, bilder, farbe }: { title: string; text?: string; bilder: [Deko, number][]; farbe?: string }) {
-  const { c } = useUI();
+  const { c } = useUI(), k = useWindowDimensions().width < 350 ? 0.72 : 1; // schmale Geräte: Überschrift bleibt in einer Zeile
   return <View style={{ backgroundColor: farbe ?? c.wiese, borderRadius: 30, minHeight: 132, padding: 20, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-    <View style={{ flex: 1, gap: 4 }}><T v="title">{title}</T>{!!text && <T>{text}</T>}</View>
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>{bilder.map(([b, n], i) => <Bild key={b} name={b} size={n} style={{ marginLeft: i ? -n * 0.3 : 0 }} />)}</View>
+    <View style={{ flex: 1, gap: 4 }}><T v="title" maxFontSizeMultiplier={1.3}>{title}</T>{!!text && <T>{text}</T>}</View>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>{bilder.map(([b, n], i) => <Bild key={b} name={b} size={n * k} style={{ marginLeft: i ? -n * k * 0.3 : 0 }} />)}</View>
   </View>;
 }
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) { const { s } = useUI(); return <View style={[s.card, style]}>{children}</View>; }
@@ -52,8 +53,11 @@ export function Btn({ title, onPress, kind = 'main', disabled }: { title: string
 export function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
   const { c } = useUI();
   return <Pressable accessibilityRole="button" accessibilityState={{ selected: on, disabled: !!disabled }} {...(Platform.OS === 'web' ? { 'aria-pressed': on } : null)} disabled={disabled} onPress={() => { tap(); onPress(); }}
-    style={{ backgroundColor: on ? c.accent : c.soft, borderRadius: 999, minHeight: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
+    style={{ backgroundColor: on ? c.accent : c.soft, borderRadius: 999, minHeight: 44, minWidth: 44, maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 6, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
     <Text style={{ color: on ? c.onAccent : c.ink, fontSize: 15, fontFamily: F.m }}>{label}</Text></Pressable>;
 }
+export function Schalter({ label, wert, on, disabled }: { label: string; wert: boolean; on: (v: boolean) => void; disabled?: boolean }) { const { c } = useUI(); return <Switch accessibilityLabel={label} disabled={disabled} value={wert} onValueChange={on} trackColor={{ true: c.accent, false: c.aus }} />; }
+/** Kreuz zum Entfernen, mit voller Tippfläche von 44 Punkten. */
+export function Weg({ label, on }: { label: string; on: () => void }) { const { c } = useUI(); return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={on} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -12 }}><Ionicons name="close" size={20} color={c.muted} /></Pressable>; }
 export function Field(p: TextInputProps) { const { c, s } = useUI(); return <TextInput placeholderTextColor={c.muted} {...p} style={[s.input, p.style]} />; }
 export function Bar({ value, farbe }: { value: number; farbe?: string }) { const { c } = useUI(); return <View style={{ height: 14, borderRadius: 14, backgroundColor: c.soft, overflow: 'hidden' }}><View style={{ height: 14, borderRadius: 14, width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`, backgroundColor: farbe ?? c.accent }} /></View>; }

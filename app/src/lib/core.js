@@ -195,7 +195,7 @@ export function totals(sessions, now) {
 export function byCategory(sessions) {
   const map = {};
   for (const s of sessions) {
-    const k = s.category || 'Ohne Kategorie';
+    const k = s.category || 'Ohne Fach';
     map[k] = (map[k] || 0) + s.actualMin;
   }
   return Object.entries(map).map(([name, minutes]) => ({ name, minutes })).sort((a, b) => b.minutes - a.minutes);
@@ -267,8 +267,8 @@ export function gardenNext(totalMinutes) {
 
 // ---------- Erfolge ----------
 export const ACHIEVEMENTS = [
-  { id: 'first', title: 'Der erste Schritt', text: 'Erste abgeschlossene Lernsession', test: (c) => c.completedCount >= 1 },
-  { id: 'ten', title: 'Kleine Schritte, große Ziele', text: '10 abgeschlossene Sessions', test: (c) => c.completedCount >= 10 },
+  { id: 'first', title: 'Der erste Schritt', text: 'Erste Lernzeit abgeschlossen', test: (c) => c.completedCount >= 1 },
+  { id: 'ten', title: 'Kleine Schritte, große Ziele', text: '10 Lernzeiten abgeschlossen', test: (c) => c.completedCount >= 10 },
   { id: 'five_h', title: 'Fokus-Queen', text: '5 Stunden konzentriert gelernt', test: (c) => c.totalMin >= 300 },
   { id: 'twentyfive_h', title: 'Zukünftige Lieblingslehrerin', text: '25 Stunden gelernt', test: (c) => c.totalMin >= 1500 },
   { id: 'fifty_h', title: 'Bibliotheksprofi', text: '50 Stunden gelernt', test: (c) => c.totalMin >= 3000 },
@@ -276,16 +276,16 @@ export const ACHIEVEMENTS = [
   { id: 'break', title: 'Zeit für dich', text: 'Eine Lernpause bewusst eingehalten', test: (c) => c.breaksTaken >= 1 },
   { id: 'streak3', title: 'Dranbleiberin', text: '3 Tage in Folge gelernt', test: (c) => c.bestStreak >= 3 },
   { id: 'streak7', title: 'Wochenheldin', text: '7 Tage in Folge gelernt', test: (c) => c.bestStreak >= 7 },
-  { id: 'long', title: 'Tiefes Eintauchen', text: 'Eine Session von mindestens 90 Minuten abgeschlossen', test: (c) => c.longestCompleted >= 90 },
-  { id: 'garden10', title: 'Grüner Daumen', text: '10 Pflanzen im Lerngarten', test: (c) => Math.floor(c.totalMin / GARDEN_STEP_MIN) >= 10 },
-  { id: 'cats3', title: 'Vielseitig interessiert', text: 'In 3 verschiedenen Kategorien gelernt', test: (c) => c.categories >= 3 },
+  { id: 'long', title: 'Tiefes Eintauchen', text: 'Eine Lernzeit von mindestens 90 Minuten abgeschlossen', test: (c) => c.longestCompleted >= 90 },
+  { id: 'garden10', title: 'Grüner Daumen', text: '10 Blumen im Garten', test: (c) => Math.floor(c.totalMin / GARDEN_STEP_MIN) >= 10 },
+  { id: 'cats3', title: 'Vielseitig interessiert', text: 'In 3 verschiedenen Fächern gelernt', test: (c) => c.categories >= 3 },
   { id: 'goal', title: 'Ziel erreicht', text: 'Ein Tagesziel erreicht', test: (c) => c.goalReached },
-  { id: 'todo', title: 'Aufgabe erledigt', text: 'Fünf Aufgaben abgehakt', test: (c) => c.tasksDone >= 5 },
-  { id: 'early', title: 'Frühstarterin', text: 'Vor 8 Uhr eine Session gestartet', test: (c) => c.early },
+  { id: 'todo', title: 'Aufgaben erledigt', text: '5 Aufgaben abgehakt', test: (c) => c.tasksDone >= 5 },
+  { id: 'early', title: 'Frühstarterin', text: 'Vor 8 Uhr eine Lernzeit gestartet', test: (c) => c.early },
   { id: 'geheim3', title: 'Neugierige Nase', text: '3 Geheimnisse im Garten entdeckt', test: (c) => c.funde >= 3 },
   { id: 'geheim9', title: 'Kennt jeden Winkel', text: 'Alle Geheimnisse im Garten entdeckt', test: (c) => c.funde >= GEHEIMNISSE },
   { id: 'feder5', title: 'Federleicht', text: '5 goldene Federn gefunden', test: (c) => c.federn >= 5 },
-  { id: 'night', title: 'Nachteule', text: 'Nach 21 Uhr eine Session abgeschlossen', test: (c) => c.late },
+  { id: 'night', title: 'Nachteule', text: 'Nach 21 Uhr eine Lernzeit abgeschlossen', test: (c) => c.late },
 ];
 
 export function achievementContext(state, now = Date.now()) {
