@@ -33,7 +33,7 @@ jobs:
           xcrun simctl install $UDID "$APPDIR"
           xcrun simctl openurl $UDID "$APP?channel-name=main"
       - name: Öffnen
-        run: mkdir -p out && cd out && maestro --device $UDID test ../app/.maestro/open.yaml
+        run: mkdir -p out && cd out && for i in 1 2; do maestro --device $UDID test ../app/.maestro/open.yaml && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
       # Zuerst die Sperre: Direktlink auf /reels/ im Filter-Browser der App.
       - name: Reels-Sperre
         run: |

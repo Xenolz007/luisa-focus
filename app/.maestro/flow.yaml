@@ -2,6 +2,8 @@ appId: host.exp.Exponent
 ---
 - extendedWaitUntil: { visible: "Lernen.*", timeout: 60000 }
 - tapOn: "45 Min."
+# Auf kleinen iPhones liegt der Knopf unter der Tab-Leiste.
+- scrollUntilVisible: { element: "Lernzeit starten", direction: DOWN, centerElement: true, timeout: 40000 }
 - tapOn: "Lernzeit starten"
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Allow|Erlauben", optional: true }
