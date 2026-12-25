@@ -16,6 +16,7 @@ jobs:
         with: { node-version: 22 }
       - run: git archive 39f6b91 app/public/lerngarten | tar x -C "$(mkdir -p vorher && echo vorher)"
       - run: cd app && npm i --no-save --no-package-lock --prefix /tmp/pw playwright@$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version") && ln -s /tmp/pw/node_modules node_modules && npx playwright install webkit
+      - run: cd app && node scripts/garten-probe.mjs
       - name: Messen
         run: |
           cd app; for r in 1 2; do for x in ../vorher/app/public/lerngarten public/lerngarten; do echo "== $x"; node scripts/garten-messen.mjs --ordner $x --browser webkit --runden 1 --staende 0,50,100,194; done; done
