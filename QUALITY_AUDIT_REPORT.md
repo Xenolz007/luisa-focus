@@ -1,6 +1,6 @@
 # Prüfbericht Isi Focus 3.1.0 (25.12.2026)
 
-Geprüft: Branch `qualitaet-3.1`, Ausgangspunkt ist der Git-Tag `vor-audit` (3.0.1, nur lokal). **Nicht veröffentlicht, nicht in `main` übernommen.**
+Geprüft auf dem Branch `qualitaet-3.1`, Ausgangspunkt war Version 3.0.1. Nach Freigabe am 25.12.2026 veröffentlicht (Web und Expo Go).
 
 ## 1. Zustand vorher
 Alle 22 Unit-Tests und der Ablauf-Test bestanden, Bau und Typprüfung ohne Fehler. Die neuen Sonderfall-Tests fanden trotzdem Fehler, darunter einen möglichen Datenverlust und einen Absturz. Die App hat kein Backend, keine Konten und keine Datenbank: Alles liegt auf dem Gerät. Prüfpunkte wie Rollen, Sitzungen, Cookies oder Passwort-Rücksetzung entfallen deshalb.
