@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luisa Focus: Test auf dem iPhone</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#FAF7F2;--card:#fff;--soft:#EFE8DE;--ink:#34343A;--muted:#66666E;--accent:#5E7059;--on:#fff;--line:#E6DFD5}
+@media(prefers-color-scheme:dark){:root{--bg:#1C1C20;--card:#27272C;--soft:#35353B;--ink:#F3EEE8;--muted:#B2B0B8;--accent:#A8B5A2;--on:#1C1C20;--line:#3A3A41}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:32px 20px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:0 0 8px}p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px}
+ol{margin:0 0 12px;padding-left:22px}li{margin:6px 0}a{color:var(--accent)}
+.btn{display:block;width:100%;text-align:center;background:var(--accent);color:var(--on);text-decoration:none;font:inherit;font-weight:600;padding:14px;border:0;border-radius:14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0}legend{float:left;width:100%;font-weight:600;padding:0;margin:0 0 8px}legend+*{clear:both}
+.opts{display:flex;gap:8px;clear:both}.opts label{flex:1;position:relative}.opts input{position:absolute;opacity:0;inset:0}.opts span{display:block;text-align:center;background:var(--soft);border-radius:12px;padding:11px 4px;font-size:16px}
+.opts input:checked+span{background:var(--accent);color:var(--on)}.opts input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+textarea{width:100%;font:inherit;font-size:16px;background:var(--soft);color:var(--ink);border:0;border-radius:12px;padding:12px;margin-bottom:12px}
+</style></head><body><main>
+<h1>Kurzer Test auf dem iPhone</h1>
+<p>Er zeigt, ob die Sperre wirklich hält. Dauert etwa 10 Minuten, kostet nichts und lässt sich ganz rückgängig machen.</p>
+
+<div class="card"><h2>1. Instagram komplett sperren</h2><ol>
+<li><a href="https://apps.apple.com/de/app/screenzen-screen-time-control/id1541027222">ScreenZen</a> aus dem App Store laden. Trinkgeld, „halo“ und Anmeldung überspringen.</li>
+<li>Öffnen und den Zugriff auf die Bildschirmzeit erlauben.</li>
+<li>Unter „Apps“ auf „Apps hinzufügen“ tippen und nur Instagram auswählen.</li>
+<li>Als Regel „Full block“ (komplett blockiert) für jeden Tag, ganztägig einstellen.</li>
+<li>Zum Home-Bildschirm gehen und Instagram antippen.</li></ol>
+<fieldset data-q="Instagram-App gesperrt"><legend>Bleibt Instagram zu?</legend></fieldset></div>
+
+<div class="card"><h2>2. Neustart</h2><p>iPhone aus- und wieder einschalten, entsperren und Instagram noch einmal antippen.</p>
+<fieldset data-q="Nach Neustart gesperrt"><legend>Bleibt Instagram weiter zu?</legend></fieldset></div>
+
+<div class="card"><h2>3. Instagram ohne Reels</h2><ol><li>In ScreenZen unten „Minimal“ öffnen und Instagram wählen.</li><li>Freiwillig: dort bei Instagram anmelden und nach Reels suchen.</li></ol>
+<fieldset data-q="Minimal trotz Sperre nutzbar"><legend>Öffnet sich Instagram hier trotz der Sperre?</legend></fieldset>
+<fieldset data-q="Minimal ohne Reels"><legend>Sind die Reels weg?</legend></fieldset>
+<fieldset data-q="Minimal Nachrichten"><legend>Gehen Nachrichten?</legend></fieldset></div>
+
+<div class="card"><h2>4. Der Umweg über Safari</h2><p>In Safari <b>instagram.com</b> in die Adresszeile tippen.</p>
+<fieldset data-q="Webseite in Safari auch gesperrt"><legend>Ist auch die Webseite gesperrt?</legend></fieldset></div>
+
+<div class="card"><h2>5. Wieder aufheben</h2><p>In ScreenZen bei der Instagram-Regel auf das X tippen. Falls das nicht geht: ScreenZen löschen.</p>
+<fieldset data-q="Aufheben klappt"><legend>Öffnet sich Instagram wieder normal?</legend></fieldset></div>
+
+<div class="card"><h2>Ergebnis</h2><label for="n" class="muted">Was war umständlich? Wollte ScreenZen Geld oder ein Konto?</label><textarea id="n" rows="3"></textarea>
+<button class="btn" id="copy" type="button">Ergebnis kopieren</button><p class="muted" id="msg" role="status" style="margin:10px 0 0">Danach im Chat einfügen. Die Seite selbst sendet nichts.</p></div>
+<p class="muted">Die Knöpfe in ScreenZen können leicht anders heißen. ScreenZen gehört nicht zu Luisa Focus und hat nichts mit Instagram zu tun.</p>
+</main><script>
+const q=[...document.querySelectorAll('fieldset')];let s={};try{s=JSON.parse(localStorage.getItem('luisa-test')||'{}')}catch(e){}
+const n=document.getElementById('n'),save=()=>{try{localStorage.setItem('luisa-test',JSON.stringify(s))}catch(e){}};
+q.forEach((f,i)=>{const d=document.createElement('div');d.className='opts';['Ja','Nein','Unklar'].forEach(v=>{const l=document.createElement('label'),r=document.createElement('input'),t=document.createElement('span');r.type='radio';r.name='q'+i;r.checked=s[i]===v;r.onchange=()=>{s[i]=v;save()};t.textContent=v;l.append(r,t);d.append(l)});f.append(d)});
+n.value=s.n||'';n.oninput=()=>{s.n=n.value;save()};
+document.getElementById('copy').onclick=async()=>{const ios=(navigator.userAgent.match(/Version\/([\d.]+)/)||[])[1]||'?';
+const t=['Test Luisa Focus (Safari '+ios+')',...q.map((f,i)=>f.dataset.q+': '+(s[i]||'nicht getestet')),n.value&&'Notiz: '+n.value].filter(Boolean).join('\n');
+const m=document.getElementById('msg');try{await navigator.clipboard.writeText(t);m.textContent='Kopiert. Jetzt im Chat einfügen.'}catch(e){n.value=t;m.textContent='Kopieren ging nicht. Der Text steht jetzt im Feld darüber.'}};
+</script></body></html>

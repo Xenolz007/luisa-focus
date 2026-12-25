@@ -24,3 +24,48 @@
 | Eigenes App-Symbol über TestFlight/App Store | 99 €/Jahr | Apple Developer Program; der Code ist dafür vorbereitet |
 
 Quellen: docs.expo.dev (Expo Go sign-in, version mismatch, WebView, EAS Update), developer.apple.com (Family Controls).
+
+# Version 3.0: kostenlos und ohne Expo Go (geprüft am 25.12.2026)
+
+Nur Recherche. **Auf einem echten iPhone ist davon noch nichts geprüft.** Testanleitung: `site/test.html`.
+
+**Empfehlung:** ScreenZen sperrt, Luisa Focus ist die Zentrale daneben (Timer, Planer, Fortschritt, Anleitung). ScreenZen hat Apples Freigabe für die Bildschirmzeit, ist deutsch und nennt beides: Apps komplett sperren und „Minimal“, also Instagram ohne Reels.
+
+| Frage | Antwort | Beleg |
+|---|---|---|
+| Automation „App wird geöffnet“ | Muster ist verbreitet: App öffnet, Fokus abfragen, zum Home-Bildschirm. Sie leitet um, sperrt aber nicht. Tempo und Endlosschleife ungeklärt. | [Back to Focus](https://github.com/non-fungible-human/back-to-focus) |
+| Automation per Link teilen | Ab iOS 27 offenbar möglich, kommt aber ausgeschaltet an. Keine Apple-Quelle gefunden. | [Back to Focus](https://github.com/non-fungible-human/back-to-focus), [Seaman](https://www.derekseaman.com/2026/07/perfect-shortcut-focus-mode-tracking-for-ios-27-and-ipados-27.html) |
+| Safari-Erweiterungen in Web-Apps vom Home-Bildschirm | Laut MacRumors nein. Instagram müsste als normaler Safari-Tab öffnen. | [MacRumors](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/) |
+| Kleinstes App-Limit | 1 Minute wird überall genannt, bliebe also täglich offen. iOS 27 ersetzt App-Limits durch Zeitkontingente je Kategorie. | [fixsleep](https://fixsleep.app/blog/screen-time-app-limits-not-working), [detox](https://detox.so/blog/screen-time-downtime-not-working) |
+| Sperrt ein App-Limit auch instagram.com? | Drittquelle sagt nein, Webseiten müssen eigens gesperrt werden. | [detox](https://detox.so/blog/screen-time-loopholes) |
+
+## Fertige Sperr-Apps (deutscher App Store)
+
+| App | Preis | Daten laut App Store | Urteil |
+|---|---|---|---|
+| [ScreenZen](https://apps.apple.com/de/app/screenzen-screen-time-control/id1541027222) | gratis, Käufe nur als Trinkgeld | nicht mit der Person verknüpft (Nutzung, Diagnose) | **empfohlen**: deutsch, 4,8 bei 8.666 Bewertungen |
+| [FeedOff](https://apps.apple.com/de/app/feedoff-reels-shorts-sperren/id6815511380) | gratis, keine Käufe | keine Daten erfasst | Ersatz: kann beides, aber englisch und erst 7 Bewertungen |
+| [Nope](https://apps.apple.com/de/app/nope-reels-shorts-blocker/id6768192042) | gratis, keine Käufe | laut [Vergleichsliste](https://github.com/albertmajor/iphone-reels-shorts-blockers) mit der Person verknüpft | nur Instagram und YouTube |
+| minulo | Grundfunktion gratis, Abo 39,99 € im Jahr | Nutzung, Geräte-ID, Werbedaten | nein, Abo |
+| Foqos | seit Dezember 2026 mit Abo | nicht geprüft | **nein**: gerade an eine andere Firma [verkauft](https://github.com/foqos-community/foqos/issues/696) |
+
+## Bekannte Lücken
+- Wer ScreenZen den Zugriff auf die Bildschirmzeit entzieht oder die App löscht, hebt die Sperre auf. Das ist zugleich der Notausstieg.
+- Gesperrte App heißt nicht gesperrte Webseite. Andere Browser und Geräte bleiben offen.
+- „Minimal“ ist ein Browser in ScreenZen. Wer es nutzt, meldet sich dort auf Instagrams Seite an. ScreenZen erklärt, [Passwort und Eingaben nicht zu lesen](https://www.screenzen.co/policies/privacy-policy).
+- Kostenlose Apps können ihr Preismodell ändern, wie Foqos zeigt.
+
+## App Store für 0 € (nur nebenbei)
+Apple erlässt die Gebühr [gemeinnützigen Organisationen, anerkannten Bildungseinrichtungen und Behörden](https://developer.apple.com/help/account/membership/fee-waivers/), nicht Einzelpersonen oder Ein-Personen-Firmen. Kostenpflichtige Apps sind ausgeschlossen. Laut [iMore](https://www.imore.com/apple-extends-developer-membership-fee-exemptions-australia-canada-and-more) gehört Deutschland dazu; vor einem Antrag bei Apple bestätigen lassen. Zusätzlich nötig: Apples Freigabe für Family Controls, ein Mac-Build und eine Person, die die Schule vor Apple vertritt. Wer die App veröffentlicht, trägt auch die Verantwortung dafür.
+
+**Textentwurf für eine Schule**
+
+> Guten Tag,
+>
+> ich habe eine kostenlose, werbefreie App entwickelt, die beim Lernen hilft: Sie plant Lernzeiten und sperrt auf Wunsch ablenkende Apps. Sie sammelt keine Daten und verkauft nichts.
+>
+> Für den App Store verlangt Apple von Privatpersonen eine Jahresgebühr. Anerkannte Bildungseinrichtungen können davon befreit werden. Könnten Sie sich vorstellen, die App als Schule zu veröffentlichen? Nötig wären ein Apple-Entwicklerkonto der Schule und der Antrag auf Gebührenbefreiung. Die technische Arbeit übernehme ich, der Quellcode ist öffentlich.
+>
+> Gerne zeige ich Ihnen die App in einem kurzen Gespräch.
+>
+> Freundliche Grüße
