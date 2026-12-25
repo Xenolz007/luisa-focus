@@ -7,7 +7,8 @@ appId: host.exp.Exponent
 - tapOn: "Lernzeit starten"
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Allow|Erlauben", optional: true }
-- extendedWaitUntil: { visible: "Beenden", timeout: 30000 }
+- extendedWaitUntil: { visible: "Hier wächst.*", timeout: 30000 }
+- scrollUntilVisible: { element: "Beenden", direction: DOWN, timeout: 40000 }
 - takeScreenshot: 02-timer
 - tapOn: "Nachrichten ohne Reels"
 - extendedWaitUntil: { visible: "Social ohne Sog", timeout: 30000 }

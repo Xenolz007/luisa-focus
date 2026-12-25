@@ -73,18 +73,18 @@ function Running() {
   const { c, s } = useUI();
   const [ask, setAsk] = useState(false);
   const [wait, setWait] = useState(0);
-  const run = state.activeRun!;
+  const run = state.activeRun!, flach = useWindowDimensions().height < 740, k = flach ? 0.7 : 1; // kleines iPhone: „Beenden“ ohne Scrollen erreichbar
   useEffect(() => { if (!ask || wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [ask, wait]);
   const ph = C.pomodoroPhase(run as any, now) as { phase: string; remainingMs: number } | null;
   const total = C.sumMinutes(state.sessions as any), gelernt = total + C.learnedMs(run as any, now) / 60000, blumen = Math.floor(gelernt / C.GARDEN_STEP_MIN), q = (gelernt % C.GARDEN_STEP_MIN) / C.GARDEN_STEP_MIN, art = BLUME[ARTEN[blumen] ?? 'r'], schon = blumen - Math.floor(total / C.GARDEN_STEP_MIN);
   const elapsed = C.finishRun(run as any, now).actualMin;
   return <Page>
-    <View style={{ alignItems: 'center', gap: 14, paddingVertical: 14 }}>
+    <View style={{ alignItems: 'center', gap: flach ? 8 : 14, paddingVertical: flach ? 0 : 14 }}>
       <T v="muted">{run.category ?? 'Lernzeit'}{run.strict ? ' · Streng' : ''}</T>
-      <View><View accessible accessibilityLabel={`Hier wächst: ${art.name}`} style={{ width: 270, height: 270, borderRadius: 135, backgroundColor: c.wiese, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', bottom: -350, width: 420, height: 420, borderRadius: 210, backgroundColor: '#7A5038' }} />
-        <Bild name={q < 0.2 ? 'keimling' : art.bild} size={q < 0.2 ? 54 + q * 220 : 84 + q * 116} style={{ marginBottom: 40 }} />
-      </View><Bild name="schlaf" size={104} style={{ position: 'absolute', right: -34, bottom: -26 }} /></View>
+      <View><View accessible accessibilityLabel={`Hier wächst: ${art.name}`} style={{ width: 270 * k, height: 270 * k, borderRadius: 135 * k, backgroundColor: c.wiese, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', bottom: -350 * k, width: 420 * k, height: 420 * k, borderRadius: 210 * k, backgroundColor: '#7A5038' }} />
+        <Bild name={q < 0.2 ? 'keimling' : art.bild} size={(q < 0.2 ? 54 + q * 220 : 84 + q * 116) * k} style={{ marginBottom: 40 * k }} />
+      </View><Bild name="schlaf" size={104 * k} style={{ position: 'absolute', right: -34 * k, bottom: -26 * k }} /></View>
       <T v="muted" style={{ marginTop: 8 }}>{schon > 0 ? `${schon} ${schon === 1 ? 'Blume' : 'Blumen'} schon gewachsen, jetzt: ` : 'Hier wächst: '}{art.name}</T>
       <T accessibilityRole="timer" style={{ fontSize: 66, lineHeight: 76, fontFamily: F.m, fontVariant: ['tabular-nums'] }}>{C.formatClock(C.runRemaining(run as any, now))}</T>
       {ph && <T>{ph.phase === 'focus' ? 'Lernen' : 'Pause'}, noch {C.formatClock(ph.remainingMs)}</T>}

@@ -24,7 +24,7 @@ Alle 22 Unit-Tests und der Ablauf-Test bestanden, Bau und Typprüfung ohne Fehle
 | P2 | Beenden während der iOS-Frage nach Mitteilungen konnte später eine falsche Mitteilung auslösen | im Code gefunden | Aufträge laufen nacheinander (nur im Code geprüft) |
 
 ## 4. Bedienung und Aussehen
-- Kleines iPhone (375 × 667): „Lernzeit starten“ ist ohne Scrollen sichtbar. Dafür ist die Gartenvorschau dort niedriger.
+- Kleines iPhone (375 × 667): „Lernzeit starten“ ist ohne Scrollen sichtbar. Dafür ist die Gartenvorschau dort niedriger. Während der Lernzeit ist auch „Beenden“ ohne Scrollen erreichbar.
 - Zahlenfelder sagen, was erlaubt ist. Die Eingabetaste fügt im Planer hinzu.
 - Unbekannte Adressen zeigen eine deutsche Seite mit Rückweg statt der englischen Standardseite.
 - Sperrbildschirm in den Farben der App.
@@ -75,7 +75,7 @@ Nur für Entwicklung: `axe-core` und `subset-font` (BSD-3-Clause). Dazu Firefox 
 - Die normalen Apps von Instagram, YouTube und TikTok kann Isi Focus nicht sperren.
 
 ## 12. Nicht geprüft
-- Echtes iPhone. Version 3.1 im iOS-Simulator (der Lauf dort prüft noch die Fassung davor).
+- Echtes iPhone. Version 3.1 im iOS-Simulator. Die veröffentlichte Fassung davor lief dort: Start, Reels-Sperre, YouTube und Garten bestanden. Der Timer lief auf dem Bild, der Testschritt scheiterte aber, weil „Beenden“ auf dem kleinen iPhone unterhalb des Bildschirms lag. Das ist in 3.1 behoben. Der Wechsel zu den Nachrichten während der Lernzeit blieb dadurch ungeprüft. Instagrams Anmeldeseite antwortete dort mit Fehler 429 (zu viele Anfragen).
 - Instagram-Anmeldung, Nachrichten, Mitteilungen, Ton nach Gehör, Teilen und Einspielen der Sicherung in Expo Go.
 
 ## 13. Vorschläge, nicht umgesetzt
