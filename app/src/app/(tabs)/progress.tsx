@@ -8,6 +8,7 @@ import { useStore } from '../../lib/store';
 import { F } from '../../lib/theme';
 import { Bar, Bild, BLUME, Btn, Card, Kopf, Page, T, useUI, type Deko } from '../../lib/ui';
 
+const Num = ({ n, l }: { n: string; l: string }) => <View style={{ width: '46%' }}><T v="big" maxFontSizeMultiplier={1.3}>{n}</T><T v="muted" maxFontSizeMultiplier={1.3}>{l}</T></View>;
 export default function Progress() {
   const { state, now } = useStore();
   const { c, s } = useUI();
@@ -15,7 +16,6 @@ export default function Progress() {
   const ses = state.sessions as any;
   const t = C.totals(ses, now), days = C.lastDays(ses, now, 7) as { key: string; ts: number; minutes: number }[], max = Math.max(30, ...days.map((d) => d.minutes));
   const plants = C.gardenPlants(t.total) as string[], art = ARTEN[plants.length], kommt = C.MEILENSTEINE.filter((m) => m.min > t.total).slice(0, 3), next = C.gardenNext(t.total), cats = C.byCategory(ses) as { name: string; minutes: number }[], best = C.bests(ses);
-  const Num = ({ n, l }: { n: string; l: string }) => <View style={{ width: '46%' }}><T v="big" maxFontSizeMultiplier={1.3}>{n}</T><T v="muted" maxFontSizeMultiplier={1.3}>{l}</T></View>;
   const ach = C.ACHIEVEMENTS.filter((a) => all || state.unlocked.includes(a.id));
   return <Page>
     <Kopf title="Erfolge" text={`${plants.length} ${plants.length === 1 ? 'Blume' : 'Blumen'}, ${state.garten.federn.length} goldene ${state.garten.federn.length === 1 ? 'Feder' : 'Federn'}`} bilder={[['sonnenblume', 104], ['katze', 78]]} />

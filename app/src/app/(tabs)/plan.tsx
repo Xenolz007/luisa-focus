@@ -23,10 +23,9 @@ export default function Plan() {
   const ok = text.trim() !== '' && !badDate && (kind === 'tasks' || ts !== null);
   const zu = useRef(false); useEffect(() => { zu.current = false; }); // zweiter Tipp vor dem Neuzeichnen zählt nicht
   const add = () => { if (!ok || zu.current) return; zu.current = true; const item: Item = { id: 'i' + Date.now(), text: text.trim(), ...(kind === 'tasks' ? { day: ts ? C.dayKey(ts) : null, done: false } : { ts: ts! }) }; update((p) => ({ ...p, [kind]: [...p[kind], item] })); setText(''); setDate(''); };
-  const [geloescht, setGeloescht] = useState<{ k: Kind; item: Item; stelle: number } | null>(null);
-  const del = (k: Kind, id: string) => { const stelle = state[k].findIndex((i) => i.id === id); if (stelle < 0) return; setGeloescht({ k, item: state[k][stelle], stelle }); update((p) => ({ ...p, [k]: p[k].filter((i) => i.id !== id) })); };
-  useEffect(() => { setGeloescht(null); }, [fassung]); // andere Daten: nichts Altes zurückholen
-  useEffect(() => { if (!geloescht) return; const t = setTimeout(() => setGeloescht(null), 12000); return () => clearTimeout(t); }, [geloescht]);
+  const [zuletzt, setGeloescht] = useState<{ k: Kind; item: Item; stelle: number; fassung: number } | null>(null), geloescht = zuletzt?.fassung === fassung ? zuletzt : null; // andere Daten eingespielt: nichts Altes zurückholen
+  const del = (k: Kind, id: string) => { const stelle = state[k].findIndex((i) => i.id === id); if (stelle < 0) return; setGeloescht({ k, item: state[k][stelle], stelle, fassung }); update((p) => ({ ...p, [k]: p[k].filter((i) => i.id !== id) })); };
+  useEffect(() => { if (!zuletzt) return; const t = setTimeout(() => setGeloescht(null), 12000); return () => clearTimeout(t); }, [zuletzt]);
   const zurueck = () => { const g = geloescht; if (!g) return; setGeloescht(null); update((p) => (p[g.k].some((i) => i.id === g.item.id) ? p : { ...p, [g.k]: [...p[g.k].slice(0, g.stelle), g.item, ...p[g.k].slice(g.stelle)] })); };
   const dates = [...state.exams.map((e) => ({ ...e, k: 'exams' as Kind, l: 'Prüfung' })), ...state.deadlines.map((e) => ({ ...e, k: 'deadlines' as Kind, l: 'Abgabe' }))].sort((a, b) => a.ts! - b.ts!);
   const tasks = [...state.tasks].sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.day ?? '9').localeCompare(b.day ?? '9'));
