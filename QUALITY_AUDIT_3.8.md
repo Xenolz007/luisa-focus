@@ -1,5 +1,5 @@
 # Prüfbericht Isi Focus 3.8 (27.12.2026)
-Stand: Branch `isi-focus-3.8`, **nicht veröffentlicht**. Geprüft am PC (Chrome mit Grafikkarte, WebKit, Chromium), auf GitHub (auch Firefox) und im iOS-Simulator. **Auf einem echten iPhone ist nichts davon geprüft.** Alle Funktionen mit Kategorie: [FUNCTIONALITY_STATUS.md](FUNCTIONALITY_STATUS.md). Garfield: [GARFIELD_PREVIEW.md](GARFIELD_PREVIEW.md). Messwerte: [GARDEN_PERFORMANCE_3.8.md](GARDEN_PERFORMANCE_3.8.md).
+Stand: Version 3.8.0, veröffentlicht am 27.12.2026. Geprüft am PC (Chrome mit Grafikkarte, WebKit, Chromium), auf GitHub (auch Firefox) und im iOS-Simulator. **Auf einem echten iPhone ist nichts davon geprüft.** Alle Funktionen mit Kategorie: [FUNCTIONALITY_STATUS.md](FUNCTIONALITY_STATUS.md). Garfield: [GARFIELD_PREVIEW.md](GARFIELD_PREVIEW.md). Messwerte: [GARDEN_PERFORMANCE_3.8.md](GARDEN_PERFORMANCE_3.8.md).
 
 ## Gefundene und behobene Fehler
 „Test“ heißt: Ein neuer Test scheitert mit dem Code von 3.7 und besteht mit 3.8. „Code“ heißt: beim Lesen gefunden, vorher nicht ausgelöst.
@@ -45,7 +45,7 @@ Eine zweite, nur lesende Prüfung aller Änderungen fand keinen ernsten Fehler, 
 | Linting mit den Expo-Regeln | 14 Meldungen wie in 3.7, Stilregeln zu bewussten Mustern |
 | GitHub Actions, alle Reihen | bestanden (Lauf 52143444717), danach nur noch Simulatorablauf und Berichte geändert |
 | Alle Seiten hell und dunkel in 375 Pixel Breite | angesehen, in Ordnung |
-| iOS-Simulator (Expo Go 58) | Lauf 52145178920, läuft noch |
+| iOS-Simulator (Expo Go 58) | Bestanden: Reels-Sperre, YouTube, Ablauf, Neustart während der Lernzeit (Lauf 52145178920) und alle Seiten hell, dunkel, mit großer Schrift (Lauf 52141374670). Mitteilung „Geschafft, Isi“ im Bild zu sehen (Lauf 52141374670), im zweiten Lauf begann die Aufnahme erst nach dem Ende. Instagram selbst wies die Testrechner mit Fehler 429 ab, die App zeigt dafür eine verständliche Meldung. Im ersten Lauf scheiterte der Filterteil am Testablauf (Expo Go verliert den Direktlink beim Kaltstart), das ist berichtigt. Der Gartenteil lief bei der Veröffentlichung noch |
 
 Im ersten Durchgang gab es Zeitüberschreitungen, wenn mehrere Reihen gleichzeitig liefen. Einzeln bestanden dieselben Prüfungen.
 
