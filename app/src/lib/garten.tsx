@@ -18,7 +18,7 @@ export function Garten({ mini, aktiv = true }: GartenProps) {
   useEffect(() => { if (da) ref.current?.injectJavaScript(`window.setzeAktiv&&setzeAktiv(${aktiv});${aktiv ? `window.setzeStand&&setzeStand(${stand}.stand);` : ''}true;`); }, [stand, da, aktiv]);
   useEffect(() => { if (aktiv) { setBeendet(false); setFehler(false); } /* nach einem Netzausfall beim nächsten Öffnen neu versuchen */ }, [aktiv]);
   // Kein Netz: den abgelegten Garten zeigen. Gibt es noch keinen, bleibt es beim Hinweis.
-  const ohne = useCallback((sicher: boolean) => { const datei = lokal ? null : gartenDatei(); if (datei) { ohneNetz = true; setDa(false); setLokal(datei); setRunde((n) => n + 1); } else if (sicher) setFehler(true); }, [lokal]);
+  const ohne = useCallback((sicher: boolean) => { const d = gartenDatei(), datei = d !== lokal ? d : null; if (datei) { ohneNetz = true; setDa(false); setLokal(datei); setRunde((n) => n + 1); } else if (sicher) { ohneNetz = false; setLokal(null); setFehler(true); /* nächster Versuch wieder über das Netz */ } }, [lokal]);
   useEffect(() => { if (da || lokal || !aktiv || fehler) return; const t = setTimeout(() => ohne(false), GEDULD); return () => clearTimeout(t); }, [da, lokal, aktiv, fehler, ohne]);
   useEffect(() => { if (!da || lokal) return; const t = setTimeout(() => gartenAblegen(SEITE), 10000); return () => clearTimeout(t); }, [da, lokal]);
   // Das System brauchte den Speicher und hat die Seite beendet: neu aufbauen, wenn der Garten zu sehen ist, sonst erst beim nächsten Öffnen.

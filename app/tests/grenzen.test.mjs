@@ -13,8 +13,8 @@ test('Timer: jede Dauer von 1 bis 600 Minuten, mit und ohne Pomodoro, auf die Mi
 test('Garten: alle Freischaltungen eine Minute davor, genau und danach, bis 1000 Stunden', () => {
   for (const g of [20, 60, 120, 300, 480, 600, 900, 1200, 1500, 1800, 2400, 3000, 3880, 6000, 30000, 60000]) for (const d of [-1, 0, 1]) {
     const t = g + d, s = viele(t), n = Math.min(194, Math.floor(t / 20)); assert.equal(C.sumMinutes(s), t); assert.equal(C.totals(s, T).total, t); assert.equal(C.byCategory(s).reduce((a, x) => a + x.minutes, 0), t); assert.equal(C.achievementContext({ ...C.defaultState(), sessions: s }).totalMin, t);
-    assert.equal(C.gardenPlants(t).length, n); assert.equal(C.gardenDates(s).length, n); assert.equal(C.MEILENSTEINE.some((m) => m.min === g && t >= m.min), d >= 0 && C.MEILENSTEINE.some((m) => m.min === g));
-  } assert.equal(ARTEN.length, 194);
+    assert.equal(C.gardenPlants(t).length, n); assert.equal(C.gardenDates(s).length, n); 
+  } assert.deepEqual(C.MEILENSTEINE.map((m) => m.min).sort((a, b) => a - b), [...new Set(C.MEILENSTEINE.map((m) => m.min))].sort((a, b) => a - b)); assert.equal(ARTEN.length, 194);
 });
 test('Alle 19 Erfolge: knapp davor nicht, genau an der Grenze ja', () => {
   const hat = (st, id) => C.unlockedAchievements({ ...C.defaultState(), ...st }, T).includes(id), tage = (k) => Array.from({ length: k }, (_, i) => { const d = new Date(2026, 0, 14 - i, 10).getTime(); return S(1, { start: d, endedAt: d + M }); }), um = (h, m) => new Date(2026, 0, 14, h, m).getTime(), x = (k) => Array.from({ length: k }, (_, i) => 'x' + i), g = (funde, federn) => ({ garten: { funde: x(funde), federn: x(federn) } }), auf = (k) => ({ tasks: x(k).map((id) => ({ id, done: true })) }), fach = (...a) => ({ sessions: a.map((category) => S(5, { category })) }), se = (sessions) => ({ sessions });

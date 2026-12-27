@@ -16,6 +16,8 @@ export type State = {
 export type Finished = { session: Session; fresh: string[] } | null;
 
 const KEY = 'luisa-focus-v1';
+/** Beschädigtes Original beiseitelegen. Eine frühere Kopie bleibt erhalten. */
+async function kopiere(text: string) { const da = await AsyncStorage.getItem(KEY + '-defekt'); if (da !== text) await AsyncStorage.setItem(KEY + '-defekt' + (da ? '-2' : ''), text); }
 export function load(raw: unknown): State {
   return C.mergeState(raw) as unknown as State;
 }
@@ -43,7 +45,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [speicherFehler, setSpeicherFehler] = useState<false | 'schreiben' | 'lesen'>(false);
   const [finished, setFinished] = useState<Finished>(null);
   const [fassung, setFassung] = useState(0);
-  const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0), offen = useRef(false); // offen: Das letzte Speichern ist gescheitert
+  const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0), offen = useRef(false), ungesichert = useRef<string | null>(null); // offen: Das letzte Speichern ist gescheitert. ungesichert: beschädigtes Original, dessen Kopie noch fehlt
 
   const uebernimm = useCallback((text: string) => { try { const alt = ref.current?.activeRun?.verschoben; ref.current = load(JSON.parse(text)); if (ref.current.activeRun?.verschoben !== alt) gesehen.current = Date.now(); /* das andere Fenster hat die Uhr schon ausgeglichen */ zuletzt.current = text; setState(ref.current); } catch {} }, []);
   // Web: Hat ein anderes Fenster gespeichert und dieses die Meldung verpasst (etwa im Schlaf), gilt dessen Stand.
@@ -77,6 +79,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const tick = useCallback(() => {
     const t = Date.now();
     abgleich();
+    if (ungesichert.current) kopiere(ungesichert.current).then(() => { if (!ungesichert.current) return; ungesichert.current = null; nurLesen.current = false; update((s) => s); }, () => {}); // wieder Platz: erst die Kopie, dann darf gespeichert werden
     if (offen.current) update((s) => s); // Nicht Gespeichertes nachholen, auch wenn niemand mehr etwas ändert
     // Uhr zurückgestellt: Die laufende Lernzeit wandert mit, sonst ginge Gelerntes verloren.
     // Geschah das bei geschlossener App, ist der letzte Zeitpunkt unbekannt: Dann beginnt die Lernzeit jetzt, statt Stunden zu lange zu laufen.
@@ -94,10 +97,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       for (let n = 0; ; n++) try { text = await AsyncStorage.getItem(KEY); break; } catch { if (n >= 2) { nurLesen.current = true; setSpeicherFehler('lesen'); break; } await new Promise((r) => setTimeout(r, 200)); }
       try { raw = text ? JSON.parse(text) : null; } catch { raw = undefined; }
       const s = load(raw);
-      if (text && C.hasLoss(raw, s)) try {
-        // Eine frühere Kopie bleibt erhalten. Klappt die Kopie nicht, wird das Original nicht angerührt.
-        const da = await AsyncStorage.getItem(KEY + '-defekt'); if (da !== text) await AsyncStorage.setItem(KEY + '-defekt' + (da ? '-2' : ''), text);
-      } catch { nurLesen.current = true; setSpeicherFehler('lesen'); }
+      if (text && C.hasLoss(raw, s)) try { await kopiere(text); } catch { ungesichert.current = text; nurLesen.current = true; setSpeicherFehler('lesen'); } // ohne Kopie wird das Original nicht angerührt
       zuletzt.current = text; ref.current = s; setState(s); tick();
     };
     lies();
@@ -124,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     stop: () => finish(Date.now()),
     closeFinished: () => setFinished(null),
-    replaceAll: (raw) => { if (raw === null) for (const k of ['-defekt', '-defekt-2']) AsyncStorage.removeItem(KEY + k).catch(() => {}); /* „Alles löschen“ meint auch Kopien */ cancelEnd(); setFinished(null); update(() => load(raw)); setFassung((n) => n + 1); },
+    replaceAll: (raw) => { ungesichert.current = null; nurLesen.current = false; /* Ersetzen ist ausdrücklich bestätigt */ if (raw === null) for (const k of ['-defekt', '-defekt-2']) AsyncStorage.removeItem(KEY + k).catch(() => {}); /* „Alles löschen“ meint auch Kopien */ cancelEnd(); setFinished(null); update(() => load(raw)); setFassung((n) => n + 1); },
   }), [fassung, state, now, finished, speicherFehler, update, finish]);
 
   return value ? <StoreContext.Provider value={value}><SekundeContext.Provider value={sekunde}>{children}</SekundeContext.Provider></StoreContext.Provider> : null;

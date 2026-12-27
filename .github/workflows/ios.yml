@@ -85,7 +85,7 @@ jobs:
           sleep 30 # die App legt den Garten 10 Sekunden nach dem Öffnen ab
           grep -c 'offline.html' srv.log
           xcrun simctl terminate $UDID host.exp.Exponent || true
-          pkill -f 'http.server 8088'; ! curl -s -m 3 http://127.0.0.1:8088/ > /dev/null
+          pkill -f 'http.server 8088'; if curl -s -m 3 http://127.0.0.1:8088/ > /dev/null; then echo 'Server läuft noch'; exit 1; fi
           bash oeffne.sh "$APP/--/garten?$Q"
           cd out && maestro --device $UDID test ../app/.maestro/garten-offline.yaml
       # Nur wer kurz gelernt hat, bekommt die Mitteilung: 1 Minute lernen, App in den Hintergrund, Banner fotografieren.

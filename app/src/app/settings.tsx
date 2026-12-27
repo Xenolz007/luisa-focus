@@ -19,7 +19,7 @@ export default function Settings() {
   const { c, s } = useUI();
   const st = state.settings, locked = !!state.activeRun;
   const [cat, setCat] = useState(''); const [vid, setVid] = useState('');
-  const Row = ({ t, on, fest }: { t: string; on: () => void; fest?: boolean }) => <View style={s.row}><T style={{ flex: 1 }}>{t}</T>{!fest && <Weg label={`${t} entfernen`} on={on} />}</View>;
+  const Row = ({ t, on }: { t: string; on: () => void }) => <View style={s.row}><T style={{ flex: 1 }}>{t}</T><Weg label={`${t} entfernen`} on={on} /></View>;
   const wipe = () => { const go = () => replaceAll(null); if (Platform.OS === 'web') { if (window.confirm('Alle Daten unwiderruflich löschen?')) go(); } else Alert.alert('Alle Daten löschen?', 'Lernzeiten, Garten, Planer und Notizen sind danach weg.', [{ text: 'Abbrechen', style: 'cancel' }, { text: 'Löschen', style: 'destructive', onPress: go }]); };
   const exportData = () => { teileSicherung(JSON.stringify(state)); };
   const [text, setText] = useState<string | null>(null), [meldung, setMeldung] = useState('');
@@ -38,8 +38,8 @@ export default function Settings() {
     <Card>
       <T v="head">YouTube beim Lernen</T>
       <View style={s.row}><View style={{ flex: 1 }}><T>Alle normalen Videos erlauben</T><T v="muted">Shorts und Vorschläge bleiben gesperrt.</T></View><Schalter label="Alle normalen Videos erlauben" disabled={locked} wert={st.allowLearningVideos} on={(v) => setSettings({ allowLearningVideos: v })} /></View>
-      {!st.allowLearningVideos && <><T v="muted">Oder einzelne Lernvideos freigeben:</T>{st.allowedVideos.map((v) => <Row key={v} fest={locked} t={`youtu.be/${v}`} on={() => setSettings({ allowedVideos: st.allowedVideos.filter((q) => q !== v) })} />)}
-        <Field placeholder="YouTube-Link einfügen" autoCapitalize="none" autoCorrect={false} value={vid} onChangeText={setVid} /><Btn title="Video freigeben" kind="soft" disabled={locked || !videoId(vid)} onPress={() => { const id = videoId(vid)!; setSettings({ allowedVideos: [...new Set([...st.allowedVideos, id])] }); setVid(''); }} /></>}
+      {!st.allowLearningVideos && <><T v="muted">Oder einzelne Lernvideos freigeben:</T>{st.allowedVideos.map((v) => <Row key={v} t={`youtu.be/${v}`} on={() => setSettings({ allowedVideos: st.allowedVideos.filter((q) => q !== v) })} />)}
+        <Field placeholder="YouTube-Link einfügen" autoCapitalize="none" autoCorrect={false} value={vid} onChangeText={setVid} /><Btn title="Video freigeben" kind="soft" disabled={!videoId(vid)} onPress={() => { const id = videoId(vid)!; setSettings({ allowedVideos: [...new Set([...st.allowedVideos, id])] }); setVid(''); }} /></>}
       {locked && <T v="muted">Während der Lernzeit nicht änderbar.</T>}
     </Card>
     <Card><T v="head">Fächer</T>{st.categories.map((k) => <Row key={k} t={k} on={() => setSettings({ categories: st.categories.filter((q) => q !== k) })} />)}<Field placeholder="Neues Fach" value={cat} onChangeText={setCat} maxLength={40} /><Btn title="Hinzufügen" kind="soft" disabled={!cat.trim() || st.categories.includes(cat.trim())} onPress={() => { setSettings({ categories: [...st.categories, cat.trim()] }); setCat(''); }} /></Card>

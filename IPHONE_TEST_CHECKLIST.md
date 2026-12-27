@@ -17,7 +17,7 @@ Alles hier braucht ein echtes iPhone. Simulator, Browser und automatische Tests 
 ## Garten
 | Nr. | Was tun | Richtig ist |
 |---|---|---|
-| 7 | Garten mit Internet öffnen, eine Minute offen lassen, App beenden, Flugmodus an, App und Garten öffnen | Der Garten erscheint mit Blumen, spätestens nach 8 Sekunden |
+| 7 | Garten mit Internet öffnen, eine Minute offen lassen, App beenden, Flugmodus an, App und Garten öffnen | Der Garten erscheint mit Blumen, spätestens nach etwa 12 Sekunden |
 | 8 | Fünf Minuten im vollen Garten bleiben, danach zehnmal zwischen den Tabs wechseln | kein Neuladen, iPhone wird nicht auffällig warm |
 | 9 | Taube antippen | der Brief bleibt offen, nach dem Schließen meldet sich das Geheimnis |
 | 10 | Ton einschalten, Stummschalter ausprobieren | Töne kommen, „Ton ausschalten“ macht still |

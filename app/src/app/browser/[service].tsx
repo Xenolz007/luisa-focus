@@ -49,6 +49,8 @@ export default function Browser() {
         const vorher = raus.current; raus.current = istWeiterleitung(r.url);
         if (hostAllowed(r.url, x.hosts)) return true;
         if (/^(mailto|tel):/i.test(r.url)) { if (r.navigationType === 'click') Linking.openURL(r.url).catch(() => {}); return false; }
+        // Unverschlüsselte Links auf denselben Dienst bleiben hier beim Filter, statt nach Safari zu wandern.
+        const sicher = r.url.replace(/^http:/i, 'https:'); if (hostAllowed(sicher, x.hosts)) { ref.current?.injectJavaScript(`location.href=${JSON.stringify(sicher).replace(/</g, '\\u003c')};true;`); return false; }
         // Fremde Links in Safari öffnen; App-Links (instagram://) werden bewusst ignoriert.
         if (/^https?:\/\//i.test(r.url) && (r.navigationType === 'click' || vorher) && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
         return false;
