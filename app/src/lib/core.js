@@ -256,7 +256,7 @@ export function gardenDates(sessions) {
 export const MEILENSTEINE = [
   { min: 60, bild: 'taubenhaus', text: 'Taubenhaus und die ersten zwei Tauben' }, { min: 120, bild: 'taubegrau', text: 'Zwei weitere Tauben' }, { min: 300, bild: 'katze', text: 'Katze Florence zieht mit ihrem Körbchen ein' },
   { min: 480, bild: 'kirschbaum', text: 'Ein Kirschbaum am Ostweg' }, { min: 600, bild: 'bogen', text: 'Der Rosenbogen' }, { min: 900, bild: 'katze2', text: 'Katze Nebel kommt dazu' }, { min: 1200, bild: 'pavillon', text: 'Der Rosenpavillon' },
-  { min: 1800, bild: 'taube', text: 'Der ganze Taubenschwarm' }, { min: 2400, bild: 'schlaf', text: 'Katze Amy findet den Garten' }, { min: 3000, bild: 'vogel', text: 'Der goldene Vogel' },
+  { min: 1500, bild: 'pflaume', text: 'Pflaume, die Mondkatze, zieht ein' }, { min: 1800, bild: 'taube', text: 'Der ganze Taubenschwarm' }, { min: 2400, bild: 'schlaf', text: 'Katze Amy findet den Garten' }, { min: 3000, bild: 'vogel', text: 'Der goldene Vogel' },
 ];
 export const GEHEIMNISSE = 9;
 

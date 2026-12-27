@@ -1,4 +1,7 @@
 # Changelog
+## 3.6.0
+- Neu im Garten ab 25 Stunden: Pflaume, die Mondkatze. Rund, pflaumenfarben, mit Mond auf der Stirn, Knickohr und mintgrünem Schal. Beim Streicheln hüpft sie.
+
 ## 3.5.1
 - Knödel und Krümel sind wieder ausgezogen. Im Garten leben Florence, Nebel und Amy.
 
