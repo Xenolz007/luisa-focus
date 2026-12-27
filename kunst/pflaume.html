@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pflaume, die Mondkatze</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#f0d3bd;font-family:"Trebuchet MS",system-ui,sans-serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+  nav{position:fixed;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  button{font:600 16px/1 inherit;font-family:inherit;padding:14px 20px;border:0;border-radius:14px;background:#4b3358;color:#fff4e6;cursor:pointer}
+  button:hover{background:#63456f} button:active{transform:translateY(2px)}
+  button:focus-visible{outline:3px solid #1c7f6b;outline-offset:3px}
+  .p{position:fixed;pointer-events:none;font-weight:700;animation:hoch 1.8s ease-out forwards}
+  @keyframes hoch{from{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:1}to{opacity:0;transform:translate(var(--x),-130px) scale(1.2)}}
+  #fehler{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:#4b3358}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Eine rundliche, pflaumenfarbene Katze mit Mondfleck und mintgrünem Schal"></canvas>
+<nav><button id="lieb">Streicheln</button><button id="hopp">Springen</button><button id="ruhe">Schlafen</button></nav>
+<div id="fehler">Dieser Browser kann die Katze leider nicht zeichnen (WebGL fehlt).</div>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes, uLook;
+uniform float uT, uOpen, uYawn, uHop, uSq, uEar, uSleep, uHappy, uTail;
+
+// Formen (Abstandsfunktionen)
+float ell(vec3 p, vec3 r){ float a=length(p/r), b=length(p/(r*r)); return a*(a-1.)/max(b,1e-4); }
+float cap(vec3 p, vec3 a, vec3 b, float r){ vec3 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.))-r; }
+float smin(float a, float b, float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
+float tri(vec2 p, vec2 a, vec2 b, vec2 c){ vec2 e0=b-a,e1=c-b,e2=a-c,v0=p-a,v1=p-b,v2=p-c;
+  vec2 q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.,1.),q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.,1.),q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.,1.);
+  float s=sign(e0.x*e2.y-e0.y*e2.x);
+  vec2 d=min(min(vec2(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x)));
+  return -sqrt(d.x)*sign(d.y); }
+float platte(float d, float z, float r){ vec2 w=vec2(d,abs(z)-.02); return length(max(w,0.))+min(max(w.x,w.y),0.)-r; }
+mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+float hash(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float noise(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
+
+vec3 toCat(vec3 p){ p.y=(p.y-uHop)/uSq; p.xz*=sqrt(uSq); return p; }
+vec3 toHead(vec3 p){ p-=vec3(0.,1.45,.05);
+  p.xy=rot(-uSleep*.16-uHappy*sin(uT*5.)*.07)*p.xy;
+  p.xz=rot(uLook.x*.45)*p.xz; p.yz=rot(uLook.y*.25-uSleep*.28+uYawn*.18)*p.yz;
+  return p-vec3(0.,.42,.08); }
+vec3 tailPt(float u){ float w=sin(uT*1.6-u*3.)*uTail*u;
+  return vec3(.35+u*1.05+w*.12-.35*u*u*u, .2+u*u*1.15, -.45+u*.2+w*.22); }
+
+// Stoffe: 1 Fell Körper, 2 Fell Kopf, 3 Auge, 4 Nase, 5 Mund, 6 Schal, 7 Schwanz, 8 Pfote, 9 Schnurrhaar, 10 Ohr
+vec2 U(vec2 a, float d, float m){ return d<a.x?vec2(d,m):a; }
+vec2 map(vec3 w){
+  vec3 p=toCat(w), a=vec3(abs(p.x),p.yz);
+  float br=sin(uT*mix(2.,1.2,uSleep))*.014;
+  float d=smin(ell(p-vec3(0.,.62,-.02),vec3(.80,.64,.66)+br), ell(p-vec3(0.,1.12,.0),vec3(.53,.52,.46)+br),.35);
+  d=smin(d,ell(a-vec3(.58,.34,.18),vec3(.30,.34,.42)),.12);
+  d=smin(d,cap(a,vec3(.40,1.02,.24),vec3(.24,.24,.62),.135),.10);
+  vec2 r=vec2(d,1.);
+  float pf=min(ell(a-vec3(.24,.12,.70),vec3(.17,.125,.21)), ell(a-vec3(.66,.12,.55),vec3(.18,.13,.25)));
+  r=U(r,pf,8.);
+  // Schwanz
+  float tb=length(p-vec3(.85,.75,-.35))-1.05;
+  if(tb>.25) r=U(r,tb,7.); else {
+  float t=1e3; vec3 q=tailPt(0.);
+  for(int i=1;i<8;i++){ vec3 n=tailPt(float(i)/7.); t=smin(t,cap(p,q,n,.115),.05); q=n; }
+  r=U(r,t,7.); }
+  // Schal
+  vec3 s=p-vec3(0.,1.44,.05); s.yz=rot(.12)*s.yz;
+  float sc=length(vec2(length(s.xz*vec2(.95,1.05))-.42,s.y*.85))-.115;
+  vec3 e=p-vec3(.27,1.18,.50); e.xy=rot(.16+sin(uT*1.3)*.03)*e.xy; e.yz=rot(-.1)*e.yz;
+  vec3 b=abs(e)-vec3(.10,.24,.02);
+  sc=min(sc,length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.03);
+  r=U(r,sc*.85,6.);
+  // Kopf
+  float kb=length(p-vec3(0.,1.95,.13))-1.12; if(kb>.25) return U(r,kb,2.);
+  vec3 h=toHead(p), g=vec3(abs(h.x),h.yz);
+  float k=smin(ell(h,vec3(.70,.53,.54)), ell(g-vec3(.38,-.16,.10),vec3(.33,.29,.36)),.15);
+  k=smin(k,ell(g-vec3(.095,-.17,.47),vec3(.135,.105,.12)),.05);
+  r=U(r,k,2.);
+  // Ohren: links steht, rechts ist die Spitze umgeknickt
+  float er;
+  if(h.x<0.){ vec2 o=g.xy; o.x+=uEar*.22*max(o.y-.35,0.); er=platte(tri(o,vec2(.20,.40),vec2(.56,.22),vec2(.57,.80)),g.z+.02,.05); }
+  else { er=platte(max(tri(g.xy,vec2(.20,.40),vec2(.56,.22),vec2(.57,.80)),g.y-.56),g.z+.02,.05);
+    er=smin(er,platte(tri(g.xy,vec2(.40,.58),vec2(.60,.56),vec2(.63,.34)),g.z-.10+(g.y-.58)*.45,.045)*.9,.05); }
+  er*=.9;
+  r=U(r,er,10.);
+  r=U(r,length(g-vec3(.285,.05,.385))-.155,3.);
+  r=U(r,ell(h-vec3(0.,-.085,.585),vec3(.062,.042,.04)),4.);
+  r=U(r,ell(h-vec3(0.,-.295-.03*uYawn+3.2*h.x*h.x*(1.-uYawn),.43),vec3(.125,.014+.12*uYawn,.115))*.8,5.);
+  float wh=min(cap(g,vec3(.20,-.15,.53),vec3(.78,-.06,.42),.006),cap(g,vec3(.20,-.19,.53),vec3(.78,-.24,.42),.006));
+  r=U(r,wh,9.);
+  return r;
+}
+vec3 normal(vec3 p){ vec2 e=vec2(1,-1)*.0015;
+  return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x); }
+float shadow(vec3 o, vec3 d){ float r=1.,t=.04; for(int i=0;i<34;i++){ float h=map(o+d*t).x; r=min(r,9.*h/t); t+=clamp(h*.8,.025,.2); if(r<.01||t>4.)break; } return smoothstep(0.,1.,r); }
+
+const vec3 PLUM=vec3(.36,.20,.44), DARK=vec3(.16,.08,.23), CREAM=vec3(.96,.82,.67), MINT=vec3(.20,.66,.54);
+vec3 lin(vec3 c){ return c*c; }
+
+vec3 stoff(vec3 w, float m, inout vec3 n, out float gl){
+  vec3 p=toCat(w), h=toHead(p); gl=.06; vec3 c=PLUM;
+  float f=noise(p*vec3(75.,22.,75.));
+  if(m<1.5){ // Körper: heller Bauch, dunkle Tupfen am Rücken
+    float bauch=1.-smoothstep(.85,1.05,length((p.xy-vec2(0.,.72))/vec2(.40,.52)));
+    c=mix(c,CREAM,bauch*smoothstep(.25,.42,p.z));
+    c=mix(c,DARK,(1.-bauch)*smoothstep(.62,.70,noise(p*4.2+3.))*.65);
+  } else if(m<2.5){
+    float mz=1.-smoothstep(.9,1.1,length((h.xy-vec2(0.,-.21))/vec2(.25,.15)));
+    c=mix(c,CREAM,mz*step(0.,h.z));
+    float mond=max(length(h.xy-vec2(0.,.335))-.105, .092-length(h.xy-vec2(.052,.365)));
+    c=mix(CREAM,c,max(smoothstep(-.006,.008,mond),step(h.z,0.)));
+    float ba=length((vec2(abs(h.x),h.y)-vec2(.46,-.15))/vec2(.12,.075));
+    c=mix(c,vec3(.80,.38,.48),(1.-smoothstep(.3,1.2,ba))*(.45+.4*uHappy)*step(0.,h.z));
+  } else if(m<3.5){
+    vec3 e=(vec3(abs(h.x),h.yz)-vec3(.285,.05,.385))/.155; e.x*=sign(h.x);
+    float hi=mix(-.18,.76,uOpen), lo=mix(-.18,-.80,uOpen), cur=e.x*e.x*.22*(1.-uOpen)*(uHappy>.5?-1.:1.);
+    float y=e.y-cur;
+    if(y>hi||y<lo){ c=PLUM; }
+    else { vec2 v=e.xy-uLook*vec2(.26,.20); float l=length(v);
+      c=vec3(1.,.98,.93); c=mix(c,mix(vec3(.93,.62,.16),vec3(.99,.84,.38),smoothstep(.3,-.5,v.y)),1.-smoothstep(.60,.64,l));
+      c=mix(c,DARK*.6,smoothstep(.55,.60,l)*(1.-smoothstep(.64,.68,l)));
+      c=mix(c,vec3(.05,.03,.08),1.-smoothstep(.9,1.05,length(v/vec2(.25,.44))));
+      c=mix(c,vec3(1.4),1.-smoothstep(.11,.15,length(e.xy-vec2(-.20,.32)))); gl=.7; }
+    float rand=min(abs(y-hi),abs(y-lo)); c=mix(DARK*.5,c,smoothstep(.04,.09,rand)); f=.5;
+  } else if(m<4.5){ c=vec3(.88,.42,.50); gl=.6; f=.5; }
+  else if(m<5.5){ c=mix(vec3(.20,.06,.13),vec3(.86,.38,.45),smoothstep(-.30,-.38,h.y)*uYawn); f=.5; }
+  else if(m<6.5){ float ang=atan(p.x,p.z-.05); float st=p.y<1.33&&p.z>.4?p.y*34.:ang*11.; c=mix(MINT,vec3(.95,.90,.76),smoothstep(.55,.75,sin(st))); f=noise(p*vec3(60.)); }
+  else if(m<7.5){ c=mix(c,DARK,smoothstep(.2,.5,sin(p.y*17.))*.6*step(p.y,1.02)); c=mix(c,CREAM,smoothstep(1.05,1.10,p.y)); }
+  else if(m<8.5){ c=DARK*1.35; float z=abs(abs(abs(p.x)-(p.x*p.x>.2?.66:.24))-.055); c=mix(c,DARK*.45,(1.-smoothstep(.006,.016,z))*smoothstep(.72,.78,p.z)*step(p.y,.16)); }
+  else if(m<9.5){ c=vec3(.98,.93,.86); f=.5; }
+  else { float q=tri(vec2(-h.x,h.y),vec2(.30,.42),vec2(.54,.32),vec2(.55,.70)); c=mix(DARK*1.3,vec3(.80,.45,.55),(1.-smoothstep(-.01,.02,q))*step(0.,h.z)); }
+  n=normalize(n+(f-.5)*.16*vec3(1.,.6,.4));
+  return lin(c)*(.82+.36*f);
+}
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy*2.-uRes)/min(uRes.y,uRes.x*1.12);
+  vec3 ro=vec3(sin(uT*.13)*.35,1.75,6.4), ta=vec3(.10,1.20,0.);
+  vec3 f=normalize(ta-ro), r=normalize(cross(f,vec3(0,1,0))), u=cross(r,f);
+  vec3 rd=normalize(f*3.25+r*uv.x+u*uv.y), L=normalize(vec3(-.55,.85,.65));
+  vec3 col; float tf=ro.y/max(-rd.y,1e-4);
+  // Raum: Wand, Lichtfleck, Boden, runder Teppich
+  float tw=(-2.6-ro.z)/rd.z; vec3 wp=ro+rd*tw;
+  if(wp.y>0.){
+    col=lin(vec3(.95,.80,.69))*(.82+.09*wp.y);
+    vec2 b=abs(wp.xy-vec2(-1.7+wp.y*.12,2.2))-vec2(.75,.95);
+    float fen=(1.-smoothstep(-.03,.08,max(b.x,b.y)))*smoothstep(.03,.07,abs(b.x+.75))*smoothstep(.03,.07,abs(b.y+.95));
+    col+=vec3(.34,.22,.08)*fen;
+    col*=mix(1.,.72,1.-smoothstep(.13,.15,wp.y));
+  } else {
+    vec3 p=ro+rd*tf; float br=noise(vec3(p.x*1.6,p.z*14.,2.));
+    col=lin(vec3(.70,.48,.37))*(.85+.25*br)*(1.-.35*(1.-smoothstep(.0,.03,abs(fract(p.z*1.6)-.5))));
+    float R=length(p.xz-vec2(.1,.1));
+    vec3 te=mix(vec3(.93,.70,.45),vec3(.86,.45,.38),step(.5,fract(R*2.6)));
+    col=mix(col,lin(te)*(.85+.3*noise(p*45.)),1.-smoothstep(1.90,1.92,R));
+    if(length(p.xz)<3.6){ col*=mix(.38,1.,shadow(p+vec3(0,.01,0),L)); col*=mix(.45,1.,clamp(map(p+vec3(0,.14,0)).x/.14,0.,1.)); }
+  }
+  // Katze: nur innerhalb der Hüllkugel suchen
+  vec3 oc=ro-vec3(.2,1.25+uHop,0.); float bq=dot(oc,rd), dc=bq*bq-dot(oc,oc)+3.4;
+  if(dc>0.){
+    float t=-bq-sqrt(dc), te=-bq+sqrt(dc); vec2 hi=vec2(1.); bool ok=false;
+    for(int i=0;i<90;i++){ hi=map(ro+rd*t); if(hi.x<.0012*t){ ok=true; break; } t+=hi.x*.82; if(t>te) break; }
+    if(ok){
+      vec3 p=ro+rd*t, n=normal(p), g=n; float gl; vec3 c=stoff(p,hi.y,n,gl);
+      float dif=max(dot(n,L),0.), sh=dif>0.?shadow(p+g*.02,L):0.;
+      float ao=clamp(.35+.65*map(p+g*.12).x/.12,0.,1.);
+      float rim=pow(1.-max(dot(g,-rd),0.),3.);
+      vec3 li=vec3(1.75,1.50,1.22)*mix(dif,.5+.5*dot(n,L),.3)*mix(.35,1.,sh);
+      li+=vec3(.42,.42,.58)*(.5+.5*n.y)*ao+vec3(.34,.20,.14)*(.5-.5*n.y)*ao;
+      col=c*li+rim*vec3(.40,.28,.30)*ao*(hi.y==3.?.2:1.);
+      col+=gl*pow(max(dot(reflect(rd,g),L),0.),42.)*sh;
+    }
+  }
+  col=col/(1.+col*.22); col=sqrt(max(col,0.));
+  col*=1.-.10*dot(uv*.6,uv*.6);
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+
+<script>
+const $=id=>document.getElementById(id), c=$('c'), gl=c.getContext('webgl',{antialias:false,powerPreference:'high-performance'});
+const zeigeFehler=()=>{ $('fehler').style.display='grid'; c.style.display='none'; document.querySelector('nav').style.display='none'; };
+if(!gl) zeigeFehler(); else start();
+
+function start(){
+  const pr=gl.createProgram(), sh=(typ,src)=>{ const s=gl.createShader(typ); gl.shaderSource(s,src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(pr,s); };
+  sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+  sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()); gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(pr)); return zeigeFehler(); }
+  gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  const U={}; for(const n of ['Res','Look','T','Open','Yawn','Hop','Sq','Ear','Sleep','Happy','Tail']) U[n]=gl.getUniformLocation(pr,'u'+n);
+
+  let q=.8, qmax=1, letzte=0, T=0, mittel=16, bilder=0, hop=-9, lieb=-9, gaehn=9, blinz=2.5, ohr=4, partikel=0, schlaf=false, aktiv=0;
+  const ziel=[0,0], blick=[0,0]; let mausZeit=-9, sl=0, ha=0, auf=1;
+  const weich=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)), glocke=(x,d)=>x<0||x>d?0:Math.sin(Math.PI*x/d)**2;
+  const setzeSchlaf=v=>{ schlaf=v; $('ruhe').textContent=v?'Aufwecken':'Schlafen'; if(!v) aktiv=T; };
+  const teil=(txt,farbe)=>{ const e=document.createElement('span'); e.className='p'; e.textContent=txt; e.style.cssText=`left:calc(50% + ${(Math.random()<.5&&txt==='♥'?-1:1)*(21+Math.random()*5)}vmin);top:${22+Math.random()*8}%;color:${farbe};font-size:${22+Math.random()*16}px;--x:${Math.random()*80-40}px`; document.body.append(e); setTimeout(()=>e.remove(),1800); };
+  const springen=()=>{ setzeSchlaf(false); if(T-hop>1.1) hop=T; }, streicheln=()=>{ setzeSchlaf(false); lieb=T; partikel=0; };
+  $('hopp').onclick=springen; $('lieb').onclick=streicheln; $('ruhe').onclick=()=>setzeSchlaf(!schlaf); c.onclick=springen;
+  addEventListener('keydown',e=>{ if(e.key==='g'){ setzeSchlaf(false); gaehn=T; } });
+  addEventListener('pointermove',e=>{ ziel[0]=Math.max(-1,Math.min(1,(e.clientX/innerWidth-.5)*2.4)); ziel[1]=Math.max(-1,Math.min(1,(.42-e.clientY/innerHeight)*2.2)); mausZeit=T; aktiv=T; });
+
+  function bild(ms){
+    requestAnimationFrame(bild);
+    const roh=ms-letzte; letzte=ms; const dt=Math.min(.05,Math.max(0,roh/1000)); T+=dt;
+    // Auflösung passt sich an die Grafikkarte an
+    if(roh<200) mittel+=(roh-mittel)*.05;
+    if(++bilder%45===0){ if(mittel>40&&q>.45){ q*=.85; qmax=q; } else if(mittel<35&&q<qmax) q=Math.min(qmax,q*1.08); }
+    const s=q*Math.min(devicePixelRatio||1,1.5), w=Math.max(1,innerWidth*s|0), h=Math.max(1,innerHeight*s|0);
+    if(c.width!==w||c.height!==h){ c.width=w; c.height=h; gl.viewport(0,0,w,h); }
+
+    if(!schlaf&&T-aktiv>28) setzeSchlaf(true);
+    const froh=T-lieb<2.6;
+    if(T>gaehn+2.4) gaehn=T+12+Math.random()*10;
+    if(T>blinz+.22) blinz=T+1.8+Math.random()*3.5;
+    if(T>ohr+.4) ohr=T+2+Math.random()*5;
+    const y=schlaf||froh?0:glocke(T-gaehn,2.4), frei=T-mausZeit>4;
+    const zx=schlaf?0:frei?Math.sin(T*.5)*.6*Math.sin(T*.23):ziel[0], zy=schlaf?0:frei?Math.sin(T*.37)*.25:ziel[1];
+    blick[0]=weich(blick[0],zx,5,dt); blick[1]=weich(blick[1],zy,5,dt);
+    sl=weich(sl,schlaf?1:0,2.5,dt); ha=weich(ha,froh?1:0,6,dt);
+    auf=weich(auf,schlaf||froh?0:1,8,dt);
+    const offen=auf*(1-glocke(T-blinz,.22))*(1-.85*y);
+    // Sprung: ducken, fliegen, landen, nachfedern
+    const j=T-hop; let hoch=0, sq=1;
+    if(j<.18) sq=1-.16*Math.sin(j/.18*Math.PI/2);
+    else if(j<.78){ const a=(j-.18)/.6; hoch=4*a*(1-a)*.42; sq=1+.10*Math.sin(a*Math.PI*2+.6)*(1-a)-.16*Math.max(0,1-a*6); }
+    else if(j<1.6) sq=1-.15*Math.exp(-(j-.78)*6)*Math.cos((j-.78)*16)*Math.min(1,(j-.78)*20);
+    if(T>partikel){ if(froh){ teil('♥','#b8324f'); partikel=T+.28; } else if(schlaf&&sl>.8){ teil('z','#4b3358'); partikel=T+1.1; } }
+
+    gl.uniform2f(U.Res,w,h); gl.uniform2f(U.Look,blick[0],blick[1]); gl.uniform1f(U.T,T); gl.uniform1f(U.Open,offen); gl.uniform1f(U.Yawn,y);
+    gl.uniform1f(U.Hop,hoch); gl.uniform1f(U.Sq,sq); gl.uniform1f(U.Ear,glocke(T-ohr,.4)); gl.uniform1f(U.Sleep,sl); gl.uniform1f(U.Happy,ha); gl.uniform1f(U.Tail,1-.75*sl);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  requestAnimationFrame(bild);
+}
+</script>
+</body>
+</html>

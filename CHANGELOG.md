@@ -1,4 +1,7 @@
 # Changelog
+## 3.5.0
+- Neu im Garten: ein goldroter Tigerkater, nach dem Foto einer echten Katze gestaltet. Er ersetzt Knödel, ab 25 Stunden.
+
 ## 3.4.0
 - Die rote Katze heißt jetzt Florence, die schwarz-weiße Amy.
 - Neu im Garten: Kater Knödel, rund und verschlafen, ab 25 Stunden, und sein Freund, der Hund Krümel, ab 35 Stunden. Wer schon so viel gelernt hat, sieht sie sofort.

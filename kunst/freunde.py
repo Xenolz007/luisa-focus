@@ -1,9 +1,10 @@
-# Kater Knödel (rund, cremefarben, schokobraune Pfoten) und Hund Krümel (klein, grau-weiß, zottelig). Eigene Figuren, gleiche Bauweise wie tiere.py.
-# Aufruf: blender -b -P freunde.py -- ppu proben probe|knoedel|kruemel [Reihe]
+# Goldroter Tigerkater nach dem Foto einer echten Katze und Hund Krümel (klein, grau-weiß, zottelig). Gleiche Bauweise wie tiere.py.
+# Aufruf: blender -b -P freunde.py -- ppu proben probe|tiger|kruemel [Reihe]
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tiere
 from tiere import *
-CREME, SAND, MILCH, SCHOKO, KAKAO = '#F6E7CD', '#DDBE93', '#FFFAF0', '#6B4632', '#4A2F22'
-KATZEN['knoedel'] = (SCHOKO, KAKAO, MILCH, '#6FB4DC')
+GOLD, ROST, HELL = '#F3C48C', '#CB8440', '#FFF3DF'
+KATZEN['tiger'] = (GOLD, ROST, HELL, '#C08A3A')
 def weich(x): x = max(0, min(1, x)); return x * x * (3 - 2 * x)
 def faerbe(o, name, f, laenge):
     me = o.data; at = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
@@ -13,38 +14,20 @@ def nah(p, kette_, ab=0):
     """Wie sehr gehört p zu dieser Kette (Schwanz)? 0 bis 1"""
     return max((weich((r * 1.75 - (p - Vector(q)).length) / (r * .5)) for q, r, _ in kette_[ab:]), default=0)
 
-def knoedel(pose='geh', t=0):
-    ph = t * 2 * pi; zu = False
-    if pose == 'geh':   # watschelt: Bauch schwingt seitlich, kurze Beine
-        hub = .016 * sin(ph * 2); w = .035 * sin(ph); K = Vector((.60, -.03 + w * .5, .88 + hub * .6))
-        T = [((x, w * (1 - abs(x)), z + hub), r, (1.12, 1.16, 1.0)) for x, r, z in ((-.40, .29, .54), (-.22, .355, .53), (0, .375, .52), (.20, .335, .53), (.36, .24, .59))] + [((-.03, w * 1.8, .35 + hub), .29, (1.65, 1.2, .72))]
-        T += kette((.36, 0, .60 + hub), (.55, 0, .72 + hub), .19, .17, 4)
-        for (x, y, off) in ((.33, -.17, 0), (.33, .17, .5), (-.38, -.18, .75), (-.38, .18, .25)):
-            c = (t + off) % 1; dx = .13 * cos(c * 2 * pi); z = max(0, -sin(c * 2 * pi)) * .085; fuss = Vector((x + dx, y, .06 + z)); T += kette((x, y, .34 + hub), fuss, .125, .078, 5); T.append(((fuss.x + .035, y, fuss.z - .006), .074, (1.25, 1, .72)))
-        S = kette((-.58, 0, .56 + hub), (-.92 + .03 * sin(ph), .10 * sin(ph), 1.10), .085, .125, 12, Vector((-1.02, .05 * sin(ph), .56))); dreh = -.55 + .06 * sin(ph); socken = .17
-    elif pose == 'sitz':   # breit auf dem Po, Bauch vor den Beinen
-        at = .008 * sin(ph); K = Vector((.12, -.06, 1.00 + at)); T = [((-.12, 0, .28), .42, (1.05, 1.15, .86)), ((-.02, 0, .37), .39 + at, (1.02, 1.12, .92)), ((.02, 0, .58), .28 + at, (1, 1.1, 1)), ((.06, 0, .76), .20, (1, 1.08, 1)), ((.13, 0, .31), .33, (1, 1.18, .9))]
-        for y in (-.115, .115): T += kette((.22, y, .60), (.43, y * .95, .43), .095, .074, 6); T.append(((.455, y * .92, .415), .078, (1.15, 1, .85)))   # Vorderpfoten liegen auf dem Bauch
-        for y in (-.27, .27): T += [((.18, y * 1.1, .11), .14, (1.3, .9, .85)), ((.46, y * 1.1, .10), .100, (1.2, 1, 1.05))]
-        S = kette((-.50, 0, .13), (-.20, -.72, .12 + .04 * max(0, sin(ph))), .085, .115, 14, Vector((-.86, -.66, .10))); dreh = -.95 + .08 * sin(ph); zu = t > .6; socken = 0
-    else:   # schläft auf dem Bauch, breit wie ein Kissen
-        at = .016 * sin(ph); K = Vector((.42, -.14, .27)); T = [((-.22, 0, .25 + at), .34 + at, (1.2, 1.2, .82)), ((.04, 0, .26 + at), .35 + at, (1.12, 1.2, .82)), ((.24, 0, .20), .22, (1, 1.2, .85))]
-        for y in (-.30, .22): T += kette((.28, y, .10), (.60, y - .02, .06), .085, .072, 5)
-        S = kette((-.50, 0, .12), (-.12, -.60, .11), .085, .115, 14, Vector((-.90, -.58, .10))); dreh = -.75; zu = True; socken = 0
-    R = Matrix.Rotation(dreh, 4, 'Z'); T.append((tuple(K), .275, (1, 1.18, .93))); T += [(tuple(K + R @ Vector((.17, s * .085, -.095))), .125, (1, 1.05, .85)) for s in (1, -1)]
-    o = koerper(T + S)
+def tigerfell(o, art, kopf, dreh, laenge=.05, streifen=True):
+    """Fell nach dem Foto einer echten Katze: goldrot, weiche Tigerstreifen, Streifen auf Stirn und Wangen, heller Mund, helles Kinn, keine weißen Pfoten."""
+    K = Vector(kopf); D = Matrix.Rotation(-dreh, 4, 'Z')
     def farbe(p):
-        q = p - K; vorn = q @ Vector((cos(dreh), sin(dreh), 0)); c = misch(CREME, SAND, weich((p.z - K.z + .25) * 1.2) * .55 if q.length > .4 else .18)
-        if q.length < .45 and vorn > .10: c = misch(c, MILCH, weich((-.02 - q.z) * 9))
-        if p.x > .05 and abs(p.y) < .24 and pose == 'sitz' and p.z < K.z - .25: c = misch(c, MILCH, .8)
-        if socken: c = misch(c, SCHOKO, weich((socken - p.z) * 16))
-        elif pose == 'sitz':
-            for y in (-.115, .115): c = misch(c, SCHOKO, weich((.125 - (p - Vector((.47, y * .92, .41))).length) * 22))
-            for y in (-.27, .27): c = misch(c, SCHOKO, weich((.175 - (p - Vector((.49, y * 1.1, .10))).length) * 18))
-        else:
-            for y in (-.32, .20): c = misch(c, SCHOKO, weich((.150 - (p - Vector((.58, y, .06))).length) * 18))
-        return misch(c, misch(SCHOKO, KAKAO, .5 + .5 * sin(p.x * 14)), nah(p, S, 3))
-    faerbe(o, 'knoedel', farbe, .058); gesicht(o, K, 'knoedel', dreh, zu)
+        q = D @ (p - K); kopfnah = weich((.40 - q.length) * 10)
+        rumpf = max(0, sin(p.x * 36 + sin(p.z * 9 + p.y * 6) * 1.2)) ** 2 * weich((p.z - .08) * 5) * .85
+        stirn = max(0, cos(q.y * 52)) ** 3 * weich((q.z - .09) * 16) * weich((q.x + .14) * 8) * .9
+        wange = max(0, sin(q.z * 46 + abs(q.y) * 16)) ** 3 * weich((abs(q.y) - .13) * 14) * weich((.09 - q.z) * 12) * weich((q.x + .06) * 9) * .8
+        c = misch(GOLD, ROST, rumpf * (1 - kopfnah) + max(stirn, wange) * kopfnah)
+        c = misch(c, HELL, max(kopfnah * weich((q.x - .08) * 12) * weich((.015 - q.z) * 14) * weich((.19 - abs(q.y)) * 11), .45 * weich((K.z - .17 - p.z) * 7) * weich((p.z - .16) * 8) * weich((.13 - abs(p.y - K.y * .5)) * 10) * weich((p.x - K.x + .22) * 9)))
+        return c
+    faerbe(o, 'tiger', farbe, laenge)
+def tiger(pose='geh', t=0):
+    tiere.fellfarbe = tigerfell; tiere.katze('tiger', pose, t)
 
 GRAU, DUNKEL, WEISS = '#B4B8BF', '#7E848F', '#F8F7F4'
 def hundegesicht(o, K, dreh, zu, zunge=0):
@@ -91,7 +74,7 @@ def kruemel(pose='geh', t=0):
 
 POSEN, TIEF = {'geh': (12, 2.7, 2.4), 'sitz': (6, 2.3, 2.4), 'schlaf': (2, 2.3, 1.8)}, .62   # TIEF: Platz unter den Füßen, der Schwanz liegt vor dem Tier
 if __name__ == '__main__':
-    arg = sys.argv[sys.argv.index('--') + 1:]; ppu, smp, wahl = int(arg[0]), int(arg[1]), arg[2]; F = {'knoedel': knoedel, 'kruemel': kruemel}
+    arg = sys.argv[sys.argv.index('--') + 1:]; ppu, smp, wahl = int(arg[0]), int(arg[1]), arg[2]; F = {'tiger': tiger, 'kruemel': kruemel}
     if wahl == 'probe':
         for n, f in F.items():
             for p, t in (('geh', .1), ('sitz', .2), ('schlaf', 0)): bild(f'probe_{n}_{p}', lambda: f(p, t), *POSEN[p][1:], ppu, smp, True, TIEF)
