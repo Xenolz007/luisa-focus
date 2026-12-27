@@ -70,6 +70,8 @@ function luisaInstall(initial) {
     H + ' a[href="/reels/"]', H + ' a[href*="applink.instagram.com"]',
     H + '[data-luisa="ig-feed"] article:has(a[href*="/reel/"])', H + '[data-luisa="ig-feed"] article:has(video)',
     H + '[data-luisa="ig-explore"] a[href*="/p/"]', H + '[data-luisa="ig-explore"] a[href*="/reel/"]', H + '[data-luisa="ig-explore"] video',
+    // Ergebnisse zu Hashtag, Ort oder Stichwort: gesucht statt empfohlen, nur Reels und Videos bleiben weg
+    H + '[data-luisa="ig-suche"] a[href*="/reel/"]', H + '[data-luisa="ig-suche"] video',
     H + '[data-luisa^="ig"]:not([data-luisa="ig-chat"]) a[href$="/reels/"]',
     // YouTube: Shorts überall, Startseiten-Feed, Vorschläge neben/unter Videos
     H + ' ytm-shorts-lockup-view-model', H + ' ytm-reel-shelf-renderer', H + ' ytd-reel-shelf-renderer', H + ' grid-shelf-view-model:has(a[href^="/shorts"])',
@@ -84,7 +86,7 @@ function luisaInstall(initial) {
   function kind() {
     if (!opts.active) return null;
     const h = location.hostname.replace(/^(www|m)\./, ''), p = location.pathname;
-    if (h === 'instagram.com') return p === '/' ? 'ig-feed' : /^\/explore(\/|$)/.test(p) ? 'ig-explore' : /^\/direct(\/|$)/.test(p) ? 'ig-chat' : 'ig';
+    if (h === 'instagram.com') return p === '/' ? 'ig-feed' : /^\/explore\/(tags|locations|search\/keyword)\//.test(p) ? 'ig-suche' : /^\/explore(\/|$)/.test(p) ? 'ig-explore' : /^\/direct(\/|$)/.test(p) ? 'ig-chat' : 'ig';
     if (h === 'youtube.com') return p === '/' ? 'yt-home' : p === '/watch' ? 'yt-watch' : 'yt';
     if (h === 'tiktok.com') return 'tt';
     return null;

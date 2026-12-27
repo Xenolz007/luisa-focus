@@ -1,4 +1,15 @@
 # Changelog
+## 3.7.0
+- Garten in der App auch ohne Internet: Nach dem ersten Öffnen liegt er auf dem Gerät und springt ein, wenn das Netz fehlt oder hängt.
+- Garten: Nach dem Zoomen schiebt ein liegen gebliebener Finger weiter. Anhalten zählt nicht mehr als Antippen. Beim Drehen springt nichts mehr.
+- Garten behoben: Die Taubenpost ging manchmal sofort wieder zu, ihr Geheimnis wurde nicht gemeldet, gestreichelte Katzen liefen quer durch die Beete, mit „Bewegung reduzieren“ froren Tiere mitten in der Bewegung ein, „Ton aus“ ließ die Tonausgabe laufen.
+- Behoben: Was bei vollem Speicher nicht gespeichert werden konnte, wird von selbst nachgeholt. Lässt sich von beschädigten Daten keine Kopie anlegen, wird das Original nicht mehr überschrieben. „Alles löschen“ löscht auch solche Kopien.
+- Behoben: Uhr zurückgestellt, während die App zu war: Die Restzeit wird nicht mehr länger als geplant.
+- Sicherung: In der App als Datei statt als langer Text. Meldet beschädigte Einträge aus allen Bereichen und lehnt Sicherungen aus neueren Fassungen ab.
+- Planer: Gelöschtes lässt sich zurückholen.
+- Instagram: Ergebnisse zu Hashtag, Ort und Stichwort sind sichtbar, Reels bleiben auch dort weg.
+- Feinschliff: lange Fachnamen auf kleinen Geräten, Hinweis bei ungültiger Dauer, gut sichtbarer Tastaturfokus im dunklen Modus, bessere Angaben für die Vorlesefunktion.
+
 ## 3.6.0
 - Neu im Garten ab 25 Stunden: Pflaume, die Mondkatze. Rund, pflaumenfarben, mit Mond auf der Stirn, Knickohr und mintgrünem Schal. Beim Streicheln hüpft sie.
 
