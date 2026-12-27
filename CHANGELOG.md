@@ -1,6 +1,6 @@
 # Changelog
-## 3.5.0
-- Neu im Garten: ein goldroter Tigerkater, nach dem Foto einer echten Katze gestaltet. Er ersetzt Knödel, ab 25 Stunden.
+## 3.5.1
+- Knödel und Krümel sind wieder ausgezogen. Im Garten leben Florence, Nebel und Amy.
 
 ## 3.4.0
 - Die rote Katze heißt jetzt Florence, die schwarz-weiße Amy.
