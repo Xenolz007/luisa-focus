@@ -1,4 +1,4 @@
-import { useMemo, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,7 +12,9 @@ export const make = (c: Colors) => StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   input: { backgroundColor: c.bg, color: c.ink, borderRadius: 18, borderWidth: 1.5, borderColor: c.line, paddingHorizontal: 16, minHeight: 48, fontSize: 16, fontFamily: F.n },
 });
-export function useUI() { const c = useColors(); const s = useMemo(() => make(c), [c]); return { c, s }; }
+// Einmal je Farbwelt, nicht je Baustein: Lange Listen legten sonst Hunderte gleicher Vorlagen an.
+const vorlagen = new Map<object, ReturnType<typeof make>>();
+export function useUI() { const c = useColors(); let s = vorlagen.get(c); if (!s) vorlagen.set(c, (s = make(c))); return { c, s }; }
 
 // Bilder aus kunst/packen.py, ausgetauscht wird nur dort
 export const DEKO = {
