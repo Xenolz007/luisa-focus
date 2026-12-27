@@ -1,5 +1,6 @@
 # Changelog
 ## Noch nicht veröffentlicht
+- Die rote Katze heißt jetzt Florence, die schwarz-weiße Amy.
 - Behoben: Auf Geräten ohne schnelle Grafikkarte konnten Blumen, Tiere und Brunnen aus dem Garten verschwinden, wenn das System den Grafikprozess beendet hatte. Sie kommen jetzt von selbst zurück.
 
 ## 3.3.0
