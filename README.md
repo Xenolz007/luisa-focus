@@ -18,6 +18,8 @@ npm install
 npx expo start            # Entwicklung
 npm test                  # Logik und Filterregeln
 npm run build:web && npm run test:app   # Abläufe in WebKit
+npm run test:filter       # Filter an nachgebauten Seiten
+npm run test:rand && npm run test:garten   # Randfälle, dann Garten
 npm run test:live         # Filter an den echten Seiten
 npm run publish:expo      # neue Fassung für Expo Go
 npm run publish:expo -- 59 expo@next    # zusätzlich für Expo Go 59

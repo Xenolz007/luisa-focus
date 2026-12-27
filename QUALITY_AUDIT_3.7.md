@@ -41,7 +41,7 @@ Neu dazugekommen sind nur drei kleine Dinge, die zu diesen Punkten gehören: der
 | Timer 1 bis 600 Minuten, Pomodoro, Zeitumstellung, Mitternacht | nein | Start, Neustart, Mitteilung | ja | jede Dauer, auf die Minute |
 | Garten: Bildrate, Speicher | **nein** | nur Anzeige | ja | ja |
 | Garten: Finger, Zoom | **nein** | nein | ja | echte Mehrfinger-Ereignisse in Chrome |
-| Garten ohne Internet | **nein** | läuft noch | ja, WebKit und Chrome | ja |
+| Garten ohne Internet | **nein** | nicht erreicht | ja, WebKit und Chrome | ja |
 | Einzug aller Tiere und Bauten, alle 19 Erfolge | nein | nein | ja | eine Minute davor, genau und danach |
 | 1 Tag bis 3 Jahre, 1000 Stunden, 3288 Lernzeiten | nein | nein | ja | ja |
 | Sicherung, jedes Feld hin und zurück, jede abgeschnittene Datei | nein | nein | ja | ja |
@@ -61,7 +61,7 @@ Bei den echten Seiten trat heute kein Fehler 429 auf. Im ersten Versuch gab es Z
 | Typprüfung, Expo Doctor (SDK 58 und 59) | bestanden, je 20 von 20 |
 | Linting mit den Expo-Regeln | 14 Meldungen (3.6: 20), alles Stilregeln zu bewussten Mustern, kein Fehlverhalten |
 | GitHub Actions, alle Testreihen | bestanden (Lauf 52128336783 auf dem letzten Code-Stand) |
-| iOS-Simulator (Expo Go 58) | Filter, YouTube, Ablauf, Mitteilung, Neustart und alle Seiten (hell, dunkel, große Schrift) bestanden, Lauf 52125386247. Im zweiten Lauf erkannte das Prüfwerkzeug die Seite „Erfolge“ auf dem iPad nicht, obwohl das Bild sie vollständig zeigt. Gartenteil läuft noch |
+| iOS-Simulator (Expo Go 58) | Filter, YouTube, Ablauf, Mitteilung, Neustart und alle Seiten (hell, dunkel, große Schrift) bestanden, Lauf 52125386247. Im zweiten Lauf erkannte das Prüfwerkzeug die Seite „Erfolge“ auf dem iPad nicht, obwohl das Bild sie vollständig zeigt. Der Gartenteil lief nicht durch: Das Prüfwerkzeug verlor auf dem langsamen Rechner die Verbindung zum Simulator. Ein Fehler der App war nicht zu sehen, bestanden ist er damit nicht |
 
 Keine bestehende Prüfung wurde entfernt oder abgeschwächt.
 

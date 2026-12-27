@@ -1,4 +1,4 @@
-# iPhone-Checkliste für Isi Focus 3.7
+# iPhone-Checkliste für Isi Focus 3.8
 
 Alles hier braucht ein echtes iPhone. Simulator, Browser und automatische Tests können es nicht ersetzen. Dauer: etwa 20 Minuten. Nichts davon verändert deine gelernte Zeit, außer Punkt 3 (1 Minute).
 
@@ -13,6 +13,17 @@ Alles hier braucht ein echtes iPhone. Simulator, Browser und automatische Tests 
 | 4 | Bei Instagram im Filter-Browser anmelden | Anmeldung klappt und bleibt nach dem Neustart der App bestehen | nicht überprüfbar ohne Konto |
 | 5 | Instagram: Nachrichten lesen und eine selbst schreiben | geht normal, Reels-Tab fehlt, ein geteiltes Reel öffnet die Sperre | nur Code und Testseiten |
 | 6 | Instagram: nach einem Hashtag suchen | Beiträge sichtbar, Reels nicht (in 3.6 blieb die Seite leer) | Testseite im Browser |
+
+## Garfield
+Er zieht ab 25 Stunden Lernzeit ein. Vorher zeigt ihn „Vorschau: alles blüht“.
+
+| Nr. | Was tun | Richtig ist |
+|---|---|---|
+| G1 | Garfield suchen, eine Minute zusehen | läuft weich, setzt sich, gähnt oder denkt an Essen, nichts ruckt oder springt |
+| G2 | Antippen, dann „Leckerli geben“ | ein Spruch, er frisst auf und bedankt sich |
+| G3 | Mit dem Finger über ihn streichen | Herzen, die Karte bleibt liegen, bei langem Kraulen rollt er sich auf den Rücken und schläft ein |
+| G4 | Ton einschalten, warten, bis er an Essen denkt | leises Bauchknurren, ohne Ton nichts |
+| G5 | Weit wegschieben, eine Minute warten, zurück | Er ist sofort scharf da |
 
 ## Garten
 | Nr. | Was tun | Richtig ist |
