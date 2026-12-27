@@ -1,14 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import * as C from '../../lib/core.js';
 import { ARTEN } from '../../lib/gartenarten.js';
 import { useStore } from '../../lib/store';
 import { F } from '../../lib/theme';
 import { Bar, Bild, BLUME, Btn, Card, Kopf, Page, T, useUI, type Deko } from '../../lib/ui';
 
-const Num = ({ n, l }: { n: string; l: string }) => <View style={{ width: '46%' }}><T v="big" maxFontSizeMultiplier={1.3}>{n}</T><T v="muted" maxFontSizeMultiplier={1.3}>{l}</T></View>;
+// Schmale Geräte: kleinere Zahlen, damit „22 Std. 36 Min.“ in einer Zeile bleibt und nicht an die Nachbarzahl stößt.
+const Num = ({ n, l }: { n: string; l: string }) => { const b = useWindowDimensions().width; return <View style={{ width: '47%' }}><T v="big" maxFontSizeMultiplier={1.3} style={b < 385 && { fontSize: b < 350 ? 16.5 : 19 }}>{n}</T><T v="muted" maxFontSizeMultiplier={1.3}>{l}</T></View>; };
 export default function Progress() {
   const { state, now } = useStore();
   const { c, s } = useUI();
