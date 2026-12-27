@@ -5,6 +5,7 @@ import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 import * as C from '../../lib/core.js';
 import { Garten } from '../../lib/garten';
 import { ARTEN } from '../../lib/gartenarten.js';
+import { abgelehnt } from '../../lib/notify';
 import { useSekunde, useStore } from '../../lib/store';
 import { F } from '../../lib/theme';
 import { Bar, Bild, BLUME, Btn, Card, Chip, Field, Page, Schalter, T, useUI } from '../../lib/ui';
@@ -70,7 +71,9 @@ function Start() {
 }
 
 function Running() {
-  const { state, stop } = useStore(), now = useSekunde();
+  const { state, stop, now: takt } = useStore(), now = useSekunde();
+  const [stumm, setStumm] = useState(false);
+  useEffect(() => { let da = true; abgelehnt().then((a) => { if (da) setStumm(a); }); return () => { da = false; }; }, [takt]);
   const { c, s } = useUI();
   const [ask, setAsk] = useState(false);
   const [wait, setWait] = useState(0);
@@ -94,6 +97,7 @@ function Running() {
     </View>
     <Btn title="Nachrichten ohne Reels" kind="soft" onPress={() => router.push('/social')} />
     <Btn title="Beenden" kind="plain" onPress={() => { setWait(run.strict ? state.settings.strictWaitSec : 0); setAsk(true); }} />
+    {stumm && <T v="muted" style={{ textAlign: 'center' }}>Mitteilungen sind aus. Am Ende erscheint keine, deine Zeit zählt trotzdem. Erlauben kannst du sie in den iPhone-Einstellungen.</T>}
     <Modal aria-label="Jetzt beenden?" visible={ask} transparent animationType="fade" onRequestClose={() => setAsk(false)}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.45)', justifyContent: 'center', padding: 24 }}><View style={[s.card, { width: '100%', maxWidth: 420, alignSelf: 'center', padding: 20 }]}>
         <T v="head">Jetzt beenden?</T>
