@@ -123,8 +123,10 @@ void main(){ vec4 c; if(va.x>-.5) { c=hole(va.x,vp); if(va.y>0.) c*=(1.-va.y)/ma
   // ---------- Bilder ----------
   // Fehlt ein Bild, wird es nach 2, 5, 15 und dann alle 60 Sekunden noch einmal geholt, und sofort, wenn das Netz zurück ist.
   const offen = new Set(), spaeter = (f, s) => { const los = () => { clearTimeout(t); if (offen.delete(los)) f(); }, t = setTimeout(los, s * 1000); offen.add(los); }; addEventListener('online', () => [...offen].forEach((f) => f()));
+  // Auf scharfen Bildschirmen wird der Boden selbst im Überblick kaum verkleinert. Dann entfallen die kleineren Bildstufen, ein Viertel des Speichers.
+  const nurGross = (ppu) => minZ() * dpr > ppu * .58;
   // Entschlüsselt wird vor dem Zeichnen, sonst stockt das erste Bild, in dem etwas Neues auftaucht.
-  const fertig = async (i, ganz, spaet) => { const q = Maler.quelle(i); q.ganz = ganz; if (ganz && i === kartenbild) q.nurGross = minZ() * dpr > KW / KP / 46 * 50; /* wird nie verkleinert gezeichnet: keine kleineren Stufen nötig */ if (!spaet) await (maler.art === 'gl' ? Maler.vorbereiten(q) : i.decode().catch(() => {})); return q; };
+  const fertig = async (i, ganz, spaet) => { const q = Maler.quelle(i); q.ganz = ganz; if (ganz) q.nurGross = nurGross(i === kartenbild ? i.naturalWidth * KP / KW : KP); if (!spaet) await (maler.art === 'gl' ? Maler.vorbereiten(q) : i.decode().catch(() => {})); return q; };
   let neu = true, gezeigt = false, kartenbild = null; const bilder = {}, lade = (n, fehlt, spaet) => (bilder[n] ??= new Promise((ok) => { let k = 0; wartend++; const los = () => Maler.hole(pfad(n), true, (i) => { wartend--; if (n === 'karte') kartenbild = i; fertig(i, n === 'karte', spaet).then((q) => { bilder[n].da = q; neu = true; ok(i); }); }, () => { fehlt?.(); spaeter(los, [2, 5, 15, 60][Math.min(k++, 3)]); }); los(); }));
   // Kacheln: Die geladene Datei bleibt (klein), auf der Grafikkarte liegen nur die sichtbaren und die zuletzt gesehenen.
   const kacheln = new Map(), KW = D.karte[0], KH = D.karte[1], KP = D.karte[2], KG = D.karte[3]; let ladend = 0, wartend = 0;
@@ -134,7 +136,7 @@ void main(){ vec4 c; if(va.x>-.5) { c=hole(va.x,vp); if(va.y>0.) c*=(1.-va.y)/ma
   const minZ = () => Math.max(B / W, HH / H), maxZ = () => 230;
   function grenzen(c = cam, b = B, h = HH) { c.z = klemm(c.z, Math.max(b / W, h / H), maxZ()); c.u = klemm(c.u, b / 2 / c.z, W - b / 2 / c.z); c.v = klemm(c.v, h / 2 / c.z, H - (h / 2 - (MINI ? 0 : 120)) / c.z); }
   let stufe = MINI ? 2 : 3; const grund = () => Math.min(3, window.devicePixelRatio || 1);
-  function groesse() { dpr = Math.min(stufe, grund()); B = innerWidth; HH = innerHeight; cv.width = Math.round(B * dpr); cv.height = Math.round(HH * dpr); grenzen(); neu = true; }
+  function groesse() { dpr = Math.min(stufe, grund()); B = innerWidth; HH = innerHeight; cv.width = Math.round(B * dpr); cv.height = Math.round(HH * dpr); const boden = [...kacheln.values()].map((t) => t.da).filter(Boolean), anders = boden.filter((q) => q.nurGross !== nurGross(KP)); anders.forEach((q) => { q.nurGross = !q.nurGross; }); if (anders.length) maler.ruhen(anders, -1); /* gedreht oder unschärfer gestellt: neu hochladen */ grenzen(); neu = true; }
   const flug = (x, y, z, dauer = 1100) => { const n = { u: u(x), v: v(y) , z: z || cam.z }; grenzen(n); ziel = { a: { ...cam }, b: n, t0: null, d: RUHIG ? 1 : dauer }; };
   // ---------- Bestand ----------
   const ARTNAME = { rose: 'Rote Rose', orchidee: 'Orchidee', sonnenblume: 'Sonnenblume', tulpen: 'Tulpen', gaensebluemchen: 'Gänseblümchen', lavendel: 'Lavendel' }, artname = (n) => ARTNAME[n.replace(/\d$/, '')];
@@ -335,7 +337,7 @@ void main(){ vec4 c; if(va.x>-.5) { c=hole(va.x,vp); if(va.y>0.) c*=(1.-va.y)/ma
     for (const t of teilchen) if (t.herz) { const g = t.r * z / 32; c.bild(HERZ(), 0, 0, 64, 64, t.x * z, t.y * z, -32 * g, -32 * g, 32 * g, 32 * g, 1, 0, 0, 1, Math.min(1, t.l * 1.6), true); } else c.oval(t.x * z, t.y * z, t.r * z, t.r * z * .65, t.f, Math.min(1, t.l), 0, t.l * 3);
     if (fisch && !viel) { const q = klemm((zeit - fisch.t) / 1.1, 0, 1), a = Math.atan2(-Math.cos(Math.PI * q) * 2, 1.2), s = z / 300, co = Math.cos(a), si = Math.sin(a); c.bild(FISCH(), 0, 0, 320, 160, (fisch.u + (q - .5) * 1.2) * z, (fisch.v - Math.sin(Math.PI * q) * .9) * z, -180 * s, -80 * s, 140 * s, 80 * s, co, si, -si, co, 1, true); }
     if (feiertag) { const s = c === maler ? dpr : b / 420; for (const f of flocken) c.oval(((f.x + .02 * Math.sin(zeit * .6 + f.p) + 1) % 1) * b + l * z, ((f.y + (RUHIG ? 0 : zeit * f.v)) % 1) * h + o * z, f.r * s, f.r * s, '#ffffff', .85); }
-    c.ende(); if (kacheln.size) c.raeume([...kacheln.values()].map((t) => t.da).filter(Boolean), 8); if (c === maler && gezeigt && zeit - geruht > 5) { geruht = zeit; c.ruhen(Object.entries(bilder).filter(([n, p]) => p.da && n !== 'karte').map(([, p]) => p.da), 45000); }
+    c.ende(); if (kacheln.size) c.raeume([...kacheln.values()].map((t) => t.da).filter(Boolean), 5); if (c === maler && gezeigt && zeit - geruht > 5) { geruht = zeit; const da = Object.entries(bilder).filter(([n, p]) => p.da && n !== 'karte'), sein = (n) => n.startsWith('garfield_'); c.ruhen(da.filter(([n]) => !sein(n)).map(([, p]) => p.da), 45000); c.ruhen(da.filter(([n]) => sein(n)).map(([, p]) => p.da), 15000); /* von Garfields vier Bögen braucht er immer nur einen oder zwei */ }
   }
   // ---------- Blasen, Brief, Ton ----------
   let blasen = null; const stelleBlase = () => { const { e, x, y, z, b } = blasen; e.style.left = klemm((u(x) - cam.u) * cam.z + B / 2, b + 8, B - b - 8) + 'px'; e.style.top = Math.max(120, (v(y, z) - cam.v) * cam.z + HH / 2 - 10) + 'px'; };

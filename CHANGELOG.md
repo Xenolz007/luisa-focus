@@ -1,4 +1,15 @@
 # Changelog
+## 3.8.0
+- Garfield zieht ein (ab 25 Stunden, statt Pflaume): Luisas orange Katze, rund und kurzbeinig, mit eigenen Bewegungen zum Watscheln, Sitzen, Gähnen, Strecken, Lecken, Fressen, Einrollen und Auf-dem-Rücken-Liegen. Er ist ständig hungrig und hat 58 eigene Sprüche. Antippen, mit dem Finger kraulen oder ein Leckerli geben, alles freiwillig und ohne Einfluss auf den Fortschritt.
+- Garten braucht weniger Grafikspeicher: Bilder außer Sicht werden freigegeben, der Boden kommt ohne unnötige Bildstufen aus. Katzen wechseln weich zwischen ihren Bildern.
+- Planer: Aufgaben, Prüfungen und Abgaben lassen sich ändern. „Rückgängig“ steht dort, wo gelöscht wurde. „heute“ und „morgen“ stehen ausgeschrieben.
+- Mitteilungen behoben: keine veralteten Meldungen nach Absturz, Neustart oder verstellter Uhr, Pausenmeldungen auch nach vielen kurzen Runden, nachträglich erlaubte Mitteilungen gelten schon für die laufende Lernzeit. Sind sie abgelehnt, steht das während der Lernzeit dabei.
+- Filter: Lücken bei Reels und Shorts geschlossen, Links zwischen Instagram, YouTube und TikTok bleiben im Filter-Browser, TikTok-Kurzlinks werden nicht mehr fälschlich gesperrt.
+- Während der Lernzeit lassen sich keine YouTube-Videos mehr freigeben.
+- Kleine Geräte und große Schrift: Umbrüche im Planer, bei den Erfolgen und unter „Apps sperren“ behoben.
+- Webfassung: Anmeldeseiten fremder WLANs werden nicht mehr als Bild gespeichert.
+- Vorbereitet, aber ausgeschaltet: Hilfe für ScreenZen. Sie erscheint erst, wenn sie auf einem echten iPhone bestätigt ist.
+
 ## 3.7.0
 - Garten in der App auch ohne Internet: Nach dem ersten Öffnen liegt er auf dem Gerät und springt ein, wenn das Netz fehlt oder hängt.
 - Garten: Nach dem Zoomen schiebt ein liegen gebliebener Finger weiter. Anhalten zählt nicht mehr als Antippen. Beim Drehen springt nichts mehr.

@@ -360,6 +360,7 @@ export function defaultState() {
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const zeitpunkt = (v) => Number.isFinite(v) && Math.abs(v) <= 8.64e15; // weiter reicht kein Datum
+const tagEcht = (v) => { const m = typeof v === 'string' && /^(\d{4})-(\d\d)-(\d\d)$/.exec(v); if (!m) return false; const d = new Date(+m[1], +m[2] - 1, +m[3], 12); return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3]; }; // den 30. Februar gibt es nicht
 const zahl = (v, sonst, lo = 0, hi = Infinity) => (Number.isFinite(v) && v >= lo && v <= hi ? v : sonst);
 const texte = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 const pomo = (v, sonst) => (zahl(obj(v).focusMin, 0, 1) && zahl(obj(v).breakMin, 0, 1) ? { focusMin: v.focusMin, breakMin: v.breakMin } : sonst);
@@ -386,7 +387,7 @@ export function mergeState(saved) {
     },
     sessions: liste(saved.sessions).filter((s) => zeitpunkt(s.start) && zahl(s.actualMin, -1, 0, 6000) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000, 0, 8.64e15) })),
     activeRun: zeitpunkt(r.start) && zeitpunkt(r.endAt) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id ?? 's' + r.start), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
-    tasks: eintraege(saved.tasks).map((x) => ({ ...x, day: /^\d{4}-\d\d-\d\d$/.test(x.day) ? x.day : null })),
+    tasks: eintraege(saved.tasks).map((x) => ({ ...x, day: tagEcht(x.day) ? x.day : null })),
     exams: eintraege(saved.exams).filter((x) => zeitpunkt(x.ts)), deadlines: eintraege(saved.deadlines).filter((x) => zeitpunkt(x.ts)),
     notes: typeof saved.notes === 'string' ? saved.notes : '', unlocked: [...new Set(texte(saved.unlocked))],
     breaksTaken: zahl(saved.breaksTaken, 0), messageIndex: Math.floor(zahl(saved.messageIndex, 0)), blockedCount: zahl(saved.blockedCount, 0),

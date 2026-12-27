@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { liesHilfe, nachSchritt, naechsterSchritt, notfall } from '../lib/sperrhilfe.js';
 import { useStore } from '../lib/store';
 import { F } from '../lib/theme';
@@ -45,7 +45,7 @@ export default function Setup() {
     <T>Kein Entwickler darf Teile der fremden Instagram-App ausschalten. Deshalb: normale App sperren, Instagram hier ohne Reels nutzen.</T>
     <Card><T v="head">Am einfachsten: App löschen</T><T>Dein Konto und deine Chats bleiben bei Instagram erhalten. Du meldest dich danach in Isi Focus an. Hinweis: Mitteilungen über neue Nachrichten kommen dann nicht mehr.</T></Card>
     <Card><T v="head">Oder: Zeitlimit von Apple</T><Steps items={['Einstellungen, dann „Bildschirmzeit“ öffnen.', '„App-Limits“ und „Limit hinzufügen“ wählen.', 'Unter „Soziale Netze“ Instagram und TikTok auswählen, bei „Unterhaltung“ YouTube.', '1 Minute einstellen und „Am Ende des Limits blockieren“ einschalten. Dafür braucht es einen Bildschirmzeit-Code.']} /></Card>
-    <Card><T v="head">Extra: Automatisch hierher</T><Steps items={['App „Kurzbefehle“ öffnen, dann „Automation“ und „Neu“.', '„App“ wählen, Instagram antippen, „Wird geöffnet“ und „Sofort ausführen“.', 'Als Aktion „URL öffnen“ wählen und diese Adresse eintragen: '+APP_URL]} /></Card>
+    <Card><T v="head">Extra: Automatisch hierher</T><Steps items={['App „Kurzbefehle“ öffnen, dann „Automation“ und „Neu“.', '„App“ wählen, Instagram antippen, „Wird geöffnet“ und „Sofort ausführen“.', 'Als Aktion „URL öffnen“ wählen und diese Adresse eintragen:']} /><T selectable style={Platform.OS === 'web' ? { overflowWrap: 'anywhere' } as object : undefined}>{APP_URL}</T></Card>
     {SPERRHILFE_TEST && <Sperrhilfe />}
     <T v="muted">Je nach iOS-Version heißen die Punkte leicht anders. Telefon, Nachrichten und Notruf bleiben davon unberührt.</T>
   </Page>;

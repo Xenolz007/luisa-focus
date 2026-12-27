@@ -14,6 +14,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps webkit chromium firefox
+      - run: npm run test:filter
       - run: npm run test:app
       - run: npm run test:rand
       - run: npm run test:garten
