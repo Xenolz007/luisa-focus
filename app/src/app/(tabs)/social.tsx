@@ -21,7 +21,7 @@ export default function Social() {
       <T v="head">Wann sperren?</T>
       <View style={s.wrap}><Chip label="Immer" on={state.settings.blockWhen === 'always'} disabled={locked} onPress={() => setSettings({ blockWhen: 'always' })} /><Chip label="Nur beim Lernen" on={state.settings.blockWhen === 'focus'} disabled={locked} onPress={() => setSettings({ blockWhen: 'focus' })} /></View>
       {locked && <T v="muted">Während der Lernzeit nicht änderbar.</T>}
-      <T v="muted">Beim Lernen sind zusätzlich alle YouTube-Videos gesperrt, außer den freigegebenen.</T>
+      <T v="muted">{state.settings.allowLearningVideos ? 'Normale YouTube-Videos bleiben auch beim Lernen offen. Das änderst du in den Einstellungen.' : 'Beim Lernen sind zusätzlich alle YouTube-Videos gesperrt, außer den freigegebenen.'}</T>
     </Card>}
     <Card><T v="head">Die normale Instagram-App</T><T>Der Filter wirkt nur hier in Isi Focus. Damit die normale App dich nicht weglockt, sperrst du sie einmalig über dein iPhone.</T><Btn title="Anleitung ansehen" kind="soft" onPress={() => router.push('/setup')} /></Card>
     {state.blockedCount > 0 && <T v="muted" style={{ textAlign: 'center' }}>{state.blockedCount}-mal hat der Filter schon eingegriffen.</T>}

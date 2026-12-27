@@ -11,6 +11,8 @@
 
 ## Grenzen
 - Instagram, YouTube und TikTok können ihre Seiten ändern. Adressregeln (`/reels/`, `/shorts/`) sind stabil, das Ausblenden einzelner Elemente kann Nacharbeit brauchen.
+- Instagram kann ein Reel auch unter einer Beitragsadresse (`/p/…`) zeigen. Der Filter sperrt es, wenn die Seite sich selbst als Reel ausweist (canonical oder og:url). Ob Instagram das nach der Anmeldung und beim Wechsel ohne Neuladen immer angibt, ist nicht geprüft.
+- Links von einem Dienst zum anderen (etwa ein YouTube-Link in einem Chat) öffnen im Filter-Browser statt in Safari oder der normalen App.
 - TikTok leitet Nachrichten im mobilen Web ohne Anmeldung auf den Feed um. Ob sie nach Anmeldung gehen, ist nicht geprüft.
 - Keine Push-Mitteilungen von Instagram im Filter-Browser. Einzelne Funktionen der App (z. B. Anrufe) fehlen im Web.
 - Dienste können eingebettete Browser ablehnen. Google-Anmeldung ist in WebViews gesperrt; YouTube funktioniert ohne Anmeldung.
@@ -48,6 +50,21 @@ Nur Recherche. **Auf einem echten iPhone ist davon noch nichts geprüft.** Testa
 | [Nope](https://apps.apple.com/de/app/nope-reels-shorts-blocker/id6768192042) | gratis, keine Käufe | laut [Vergleichsliste](https://github.com/albertmajor/iphone-reels-shorts-blockers) mit der Person verknüpft | nur Instagram und YouTube |
 | minulo | Grundfunktion gratis, Abo 39,99 € im Jahr | Nutzung, Geräte-ID, Werbedaten | nein, Abo |
 | Foqos | nach Nutzerberichten seit Dezember 2026 mit Abo | nicht geprüft | **nein**: gerade an eine andere Firma [verkauft](https://github.com/foqos-community/foqos/issues/696) |
+
+## Kann Isi Focus ScreenZen starten? (geprüft am 27.12.2026)
+
+**Nach heutigem Stand nein.** Belegt ist nur der allgemeine Teil von Apple:
+
+| Frage | Antwort | Beleg |
+|---|---|---|
+| Nennt ScreenZen Kurzbefehl-Aktionen oder eine eigene Adresse? | Nein. Weder Webseite noch App Store (4.0.0) erwähnen das. Es kann sie trotzdem geben, das zeigt nur die App „Kurzbefehle“ auf dem iPhone. | [screenzen.co](https://www.screenzen.co/), [App Store](https://apps.apple.com/de/app/screenzen-screen-time-control/id1541027222) |
+| Was kann ScreenZen selbst? | Strikte Sperren und Wartezeit vor dem Öffnen, je App nach Wochentag und Uhrzeit | App Store |
+| Eigenen Kurzbefehl per Link starten | `shortcuts://run-shortcut?name=…` ist dokumentiert | [Apple](https://support.apple.com/guide/shortcuts/run-a-shortcut-from-a-url-apd624386f42/ios) |
+| Automatisch zurück zu Isi Focus | Apple bietet `x-success`. In Expo Go ist die Rückadresse veröffentlichter Fassungen laut Expo nicht verlässlich, deshalb nicht benutzt. | [Apple](https://support.apple.com/guide/shortcuts/use-x-callback-url-apdcd7f20a6f/ios), [Expo](https://docs.expo.dev/versions/v58.0.0/sdk/linking/) |
+
+Folgen: Jeder Start wechselt sichtbar zu „Kurzbefehle“. Endet die Lernzeit im Hintergrund, kann Isi Focus nichts öffnen, die Sperre bliebe bis zum nächsten Öffnen bestehen. Verlässlicher ist der Zeitplan in ScreenZen.
+
+Vorbereitet ist `app/src/lib/sperrhilfe.js` (reine Logik mit Tests) samt Karte unter „Apps sperren“. Der Schalter `SPERRHILFE_TEST` in `app/src/app/setup.tsx` steht auf `false`, die Karte ist unsichtbar. Erst einschalten, wenn `site/test.html` auf einem iPhone bestanden ist.
 
 ## Bekannte Lücken
 - Wer ScreenZen den Zugriff auf die Bildschirmzeit entzieht oder die App löscht, hebt die Sperre auf. Das ist zugleich der Notausstieg.

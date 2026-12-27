@@ -59,3 +59,47 @@ test('Links nach draußen: Weiterleitungen werden erkannt, App-Links bleiben bei
   for (const u of ['https://www.instagram.com/lea/', 'https://fremd.de/?l.instagram.com/', 'https://l.instagram.com.fremd.de/']) assert.ok(!re.test(u), u);
   assert.match(readFileSync(new URL('../src/app/browser/[service].tsx', import.meta.url), 'utf8'), /originWhitelist=\{\['\*'\]\}/);
 });
+// Neu in 3.8
+const lade = async () => { // services.ts ohne Typen laden
+  const q = readFileSync(new URL('../src/lib/services.ts', import.meta.url), 'utf8').replace(/^import type.*$/m, ''), ts = (await import('typescript')).default;
+  return import('data:text/javascript,' + encodeURIComponent(ts.transpileModule(q, { compilerOptions: { module: 'ESNext', target: 'ES2022' } }).outputText));
+};
+test('Reels: kaputte Zeichen, Punkt am Seitennamen, Kurz- und Teilen-Links öffnen keine Lücke', () => {
+  for (const u of [IG + '/%72eel/%E0%A4%A', 'https://www.instagram.com./reel/A/', 'https://instagr.am/reel/A', IG + '/share/reel/A/?igsh=1', IG + '/explore/reels/', IG + '/reels/?hl=de', IG + '/reel/A?utm_source=x#y', 'https://fb.watch/abc/', 'https://www.facebook.com/share/r/A/', 'https://www.facebook.com/share/v/A/', 'https://m.facebook.com/lea/videos/1/']) assert.equal(reason(u), 'reels', u);
+  for (const p of ['/share/A/', '/share/p/A/', '/explore/tags/reels/', '/explore/search/keyword?q=reels', '/direct/t/1/?x=/reel/A', '/challenge/', '/accounts/onetap/?next=/reels/', '/lea/tagged/']) assert.equal(reason(IG + p), null, p);
+});
+test('YouTube: Shorts-Seite eines Kanals gesperrt, andere Schreibweisen von Videos erkannt', () => {
+  for (const p of ['/@lea/shorts', '/channel/UC1/shorts/', '/c/lea/shorts', '/source/x/shorts', '/Shorts/x', '/shorts?x=1']) assert.equal(reason(YT + p), 'shorts', p);
+  for (const p of ['/@lea', '/@shorts', '/@lea/videos', '/@lea/shortsfan', '/playlist?list=x', '/redirect?q=x', '/watch?v=abc123&list=x&t=5s', '/live/abc123?si=1']) assert.equal(reason(YT + p), null, p);
+  for (const p of ['/watch_popup?v=zzz', '/WATCH?v=zzz', '/Live/zzz']) assert.equal(reason(YT + p), 'video', p);
+});
+test('TikTok: geteilte Kurzlinks und Links nach draußen laufen durch, Sprachpfade in jeder Schreibweise', () => {
+  for (const p of ['/t/ZT1/', '/link/v2?target=https%3A%2F%2Funi.de', '/DE/inbox', '/zh-Hant-TW/search?q=a', '/de-de/@lea', '/@lea?lang=de']) assert.equal(reason(TT + p), null, p);
+  for (const p of ['/t', '/DE', '/zh-Hant-TW/foryou', '/de-DE/@lea/video/1?is_from_webapp=1', '/@lea/photo/1', '/@lea/live']) assert.equal(reason(TT + p), 'feed', p);
+  assert.equal(reason('https://vm.tiktok.com/ZM1/'), null);
+});
+test('Links zwischen den Diensten behalten den Filter, fremde nicht', async () => {
+  const S = await lade(), id = (u) => S.dienstFuer(u)?.id ?? null;
+  for (const [u, d] of [['https://www.instagram.com/reel/A/', 'instagram'], ['http://instagr.am/p/A', 'instagram'], ['https://youtu.be/x', 'youtube'], ['https://YOUTUBE.com/shorts/x', 'youtube'], ['https://vm.tiktok.com/x/', 'tiktok'], ['https://uni.de/?u=instagram.com', null], ['https://xyoutube.com/', null], ['https://youtube.com.fremd.de/', null], ['https://youtube.com@fremd.de/', null], ['https://www.google.com/', null]]) assert.equal(id(u), d, u);
+  const yt = S.SERVICES.find((x) => x.id === 'youtube');
+  assert.equal(S.startAdresse(yt), 'https://m.youtube.com/'); assert.equal(S.startAdresse(yt, '/results?search_query=a'), 'https://m.youtube.com/results?search_query=a');
+  assert.equal(S.startAdresse(yt, 'https://youtu.be/x?t=5'), 'https://youtu.be/x?t=5'); assert.equal(S.startAdresse(yt, encodeURIComponent('https://youtu.be/x?q=a%26b')), 'https://youtu.be/x?q=a%26b');
+  for (const p of ['//fremd.de', 'https://fremd.de/', 'https%3A%2F%2Ffremd.de', 'javascript:alert(1)', 'https://youtube.com@fremd.de/']) assert.equal(S.startAdresse(yt, p), 'https://m.youtube.com/', p);
+  assert.ok(S.istWeiterleitung('https://www.tiktok.com/link/v2?target=x'));
+  for (const u of ['https://applink.instagram.com/x', 'https://apps.apple.com/de/app/x', 'https://tiktok.onelink.me/x']) assert.ok(S.istAppWerbung(u), u);
+  for (const u of ['https://uni.de/applink.html', 'https://uni.de/?ref=onelink.me']) assert.ok(!S.istAppWerbung(u), u);
+});
+test('ScreenZen-Vorbereitung: aus und unsichtbar, richtiger Kurzbefehl bei Start, Ende, Abbruch, Neustart und Notfall', async () => {
+  const S = await import('../src/lib/sperrhilfe.js'), run = { id: 'r1', endAt: 1000 }, h = S.liesHilfe({ an: true, start: ' Lernen & los ', ende: 'Schluss' });
+  assert.match(readFileSync(new URL('../src/app/setup.tsx', import.meta.url), 'utf8'), /SPERRHILFE_TEST: boolean = false/);
+  assert.deepEqual(S.liesHilfe('kaputt'), { an: false, start: '', ende: '', offen: null });
+  assert.equal(S.naechsterSchritt({ ...h, an: false }, run, 0), null); assert.equal(S.naechsterSchritt(h, null, 0), null); assert.equal(S.naechsterSchritt({ ...h, start: ' ' }, run, 0), null);
+  assert.equal(S.naechsterSchritt(h, run, 0).url, 'shortcuts://run-shortcut?name=Lernen%20%26%20los');
+  const offen = S.liesHilfe(JSON.parse(JSON.stringify(S.nachSchritt(h, 'start', run)))); // übersteht den Neustart
+  assert.equal(offen.offen, 'r1'); assert.equal(S.naechsterSchritt(offen, run, 0), null);
+  assert.equal(S.naechsterSchritt(offen, null, 0).name, 'Schluss', 'Abbruch'); assert.equal(S.naechsterSchritt(offen, run, 1000).art, 'ende', 'abgelaufen');
+  assert.equal(S.naechsterSchritt({ ...offen, an: false }, null, 0).art, 'ende', 'ausgeschaltet, Ende steht noch aus');
+  assert.equal(S.naechsterSchritt(offen, { id: 'r2', endAt: 9 }, 0), null, 'nächste Lernzeit läuft schon');
+  assert.equal(S.naechsterSchritt({ ...offen, ende: '' }, null, 0).url, null, 'ohne Namen: von Hand');
+  assert.equal(S.naechsterSchritt(S.nachSchritt(offen, 'ende', null), null, 0), null); assert.equal(S.notfall(offen).name, 'Schluss');
+});
