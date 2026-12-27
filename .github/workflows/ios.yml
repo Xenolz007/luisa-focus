@@ -56,28 +56,28 @@ jobs:
           APPDIR=$(find go -maxdepth 3 -name '*.app' | head -1); [ -n "$APPDIR" ] || { T=$(find go -name '*.tar.gz' | head -1); mkdir -p go/x.app; tar xzf "$T" -C go/x.app; APPDIR=go/x.app; }
           xcrun simctl install $UDID "$APPDIR"
           mkdir -p out
+          # oeffne.sh Adresse [Ablauf …]: Zuerst startet Maestro, dann öffnet es selbst die App. Andersherum findet Maestros Helfer
+          # auf dem Rechner ohne Grafikkarte keine Rechenzeit mehr, sobald der Garten zu sehen ist, und gibt nach Minuten auf.
           cat > oeffne.sh <<'SH'
-          cd "$GITHUB_WORKSPACE/out"
-          for i in 1 2; do xcrun simctl openurl $UDID "$1"; maestro --device $UDID test ../app/.maestro/${OEFFNE:-open}.yaml && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
+          cd "$GITHUB_WORKSPACE/out"; F=../app/.maestro; L=$F/lauf-$RANDOM.yaml
+          { printf 'appId: host.exp.Exponent\n---\n- openLink: "%s"\n- runFlow: %s.yaml\n' "$1" "${OEFFNE:-open}"; shift; for f in "$@"; do echo "- runFlow: $f.yaml"; done; } > $L; cat $L
+          for i in 1 2; do xcrun simctl terminate $UDID host.exp.Exponent || true; maestro --device $UDID test $L && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
           SH
       # Direktlink auf /reels/ im Filter-Browser der App.
       - name: Reels-Sperre
         if: ${{ matrix.teil == 'filter' }}
         run: |
           bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
-          bash oeffne.sh "$APP/--/browser/instagram?$Q&path=%2Freels%2F"
-          cd out && maestro --device $UDID test ../app/.maestro/reels.yaml
+          bash oeffne.sh "$APP/--/browser/instagram?$Q&path=%2Freels%2F" reels
       - name: YouTube
         if: ${{ matrix.teil == 'filter' && !cancelled() }}
         run: |
-          bash oeffne.sh "$APP/--/browser/youtube?$Q&path=%2Fresults%3Fsearch_query%3Ddidaktik"
-          cd out && maestro --device $UDID test ../app/.maestro/youtube.yaml
+          bash oeffne.sh "$APP/--/browser/youtube?$Q&path=%2Fresults%3Fsearch_query%3Ddidaktik" youtube
       - name: Garten
         if: ${{ matrix.teil == 'garten' }}
         run: |
           bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
-          bash oeffne.sh "$APP/--/garten?$Q"
-          cd out && maestro --device $UDID test ../app/.maestro/garten.yaml
+          bash oeffne.sh "$APP/--/garten?$Q" garten
       # Nur mit kanal=vorschau: Der Garten kommt dann von diesem Rechner, und ohne den kleinen Server ist er wirklich weg.
       - name: Garten ohne Internet
         if: ${{ matrix.teil == 'garten' && inputs.kanal == 'vorschau' && !cancelled() }}
@@ -86,14 +86,14 @@ jobs:
           grep -c 'offline.html' srv.log
           xcrun simctl terminate $UDID host.exp.Exponent || true
           pkill -f 'http.server 8088'; if curl -s -m 3 http://127.0.0.1:8088/ > /dev/null; then echo 'Server läuft noch'; exit 1; fi
-          bash oeffne.sh "$APP/--/garten?$Q"
-          cd out && maestro --device $UDID test ../app/.maestro/garten-offline.yaml
+          bash oeffne.sh "$APP/--/garten?$Q" garten-offline
       # Nur wer kurz gelernt hat, bekommt die Mitteilung: 1 Minute lernen, App in den Hintergrund, Banner fotografieren.
       - name: Mitteilung am Ende der Lernzeit
         if: ${{ matrix.teil == 'ablauf' }}
         run: |
-          bash oeffne.sh "$APP?$Q"
-          cd out && maestro --device $UDID test ../app/.maestro/kurz.yaml
+          bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
+          bash oeffne.sh "$APP?$Q" kurz
+          cd out
           for i in $(seq 1 24); do xcrun simctl io $UDID screenshot mitteilung-$(printf %02d $i).png > /dev/null 2>&1; sleep 2; done
           maestro --device $UDID test ../app/.maestro/geschafft.yaml
       - name: Ablauf
@@ -103,8 +103,7 @@ jobs:
         if: ${{ matrix.teil == 'ablauf' && !cancelled() }}
         run: |
           xcrun simctl terminate $UDID host.exp.Exponent || true
-          bash oeffne.sh "$APP?$Q"
-          cd out && maestro --device $UDID test ../app/.maestro/neustart.yaml
+          bash oeffne.sh "$APP?$Q" neustart
       - name: Alle Seiten, dunkel und mit großer Schrift
         if: ${{ matrix.teil == 'seiten' }}
         run: |
