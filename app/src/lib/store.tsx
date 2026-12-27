@@ -25,8 +25,8 @@ type Ctx = {
   fassung: number; state: State; finished: Finished;
   /** Uhrzeit, auf etwa eine halbe Minute genau. Für Sekunden gibt es useSekunde(). */
   now: number;
-  /** Speichern oder Lesen auf diesem Gerät klappt gerade nicht. */
-  speicherFehler: boolean;
+  /** Speichern klappt gerade nicht (wird weiter versucht), oder die Daten ließen sich beim Start nicht lesen oder sichern (dann wird nichts geschrieben). */
+  speicherFehler: false | 'schreiben' | 'lesen';
   update: (fn: (s: State) => State) => void; setSettings: (p: Partial<State['settings']>) => void;
   start: (o: { minutes: number; category: string | null; strict: boolean; pomodoro: boolean }) => void;
   stop: () => void; closeFinished: () => void; replaceAll: (raw: unknown) => void;
@@ -40,10 +40,10 @@ export const tap = () => { if (Platform.OS !== 'web') Haptics.selectionAsync().c
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State | null>(null);
   const [sekunde, setSekunde] = useState(() => Date.now()), [now, setNow] = useState(sekunde);
-  const [speicherFehler, setSpeicherFehler] = useState(false);
+  const [speicherFehler, setSpeicherFehler] = useState<false | 'schreiben' | 'lesen'>(false);
   const [finished, setFinished] = useState<Finished>(null);
   const [fassung, setFassung] = useState(0);
-  const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0);
+  const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0), offen = useRef(false); // offen: Das letzte Speichern ist gescheitert
 
   const uebernimm = useCallback((text: string) => { try { const alt = ref.current?.activeRun?.verschoben; ref.current = load(JSON.parse(text)); if (ref.current.activeRun?.verschoben !== alt) gesehen.current = Date.now(); /* das andere Fenster hat die Uhr schon ausgeglichen */ zuletzt.current = text; setState(ref.current); } catch {} }, []);
   // Web: Hat ein anderes Fenster gespeichert und dieses die Meldung verpasst (etwa im Schlaf), gilt dessen Stand.
@@ -56,7 +56,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState(ref.current);
     if (nurLesen.current) return;
     // Erst nach dem Speichern merken: Was nicht gespeichert wurde, darf der Abgleich nicht für veraltet halten.
-    const j = JSON.stringify(ref.current), gut = () => { zuletzt.current = j; setSpeicherFehler(false); }, schlecht = () => setSpeicherFehler(true);
+    const j = JSON.stringify(ref.current), gut = () => { zuletzt.current = j; offen.current = false; setSpeicherFehler(false); }, schlecht = () => { offen.current = true; setSpeicherFehler('schreiben'); };
     if (Platform.OS === 'web') { try { window.localStorage.setItem(KEY, j); gut(); } catch { schlecht(); } } else AsyncStorage.setItem(KEY, j).then(gut, schlecht);
   }, [abgleich]);
 
@@ -77,8 +77,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const tick = useCallback(() => {
     const t = Date.now();
     abgleich();
+    if (offen.current) update((s) => s); // Nicht Gespeichertes nachholen, auch wenn niemand mehr etwas ändert
     // Uhr zurückgestellt: Die laufende Lernzeit wandert mit, sonst ginge Gelerntes verloren.
-    const r = ref.current?.activeRun, um = t - gesehen.current; gesehen.current = t;
+    // Geschah das bei geschlossener App, ist der letzte Zeitpunkt unbekannt: Dann beginnt die Lernzeit jetzt, statt Stunden zu lange zu laufen.
+    const r = ref.current?.activeRun, um = !gesehen.current && r && t < r.start ? t - r.start : t - gesehen.current; gesehen.current = t;
     if (r && um < -60000) { const neu = { ...r, start: r.start + um, endAt: r.endAt + um, verschoben: t }; update((s) => ({ ...s, activeRun: neu })); scheduleEnd(neu, ref.current!.settings.name); }
     setSekunde(t); setNow((n) => (Math.abs(t - n) >= 25000 ? t : n));
     const run = ref.current?.activeRun;
@@ -89,10 +91,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const lies = async () => {
       let text: string | null = null, raw: unknown = null;
       // Lässt sich der Speicher nicht lesen, wird nichts geschrieben: sonst wären die alten Daten weg.
-      for (let n = 0; ; n++) try { text = await AsyncStorage.getItem(KEY); break; } catch { if (n >= 2) { nurLesen.current = true; setSpeicherFehler(true); break; } await new Promise((r) => setTimeout(r, 200)); }
+      for (let n = 0; ; n++) try { text = await AsyncStorage.getItem(KEY); break; } catch { if (n >= 2) { nurLesen.current = true; setSpeicherFehler('lesen'); break; } await new Promise((r) => setTimeout(r, 200)); }
       try { raw = text ? JSON.parse(text) : null; } catch { raw = undefined; }
       const s = load(raw);
-      if (text && C.hasLoss(raw, s)) await AsyncStorage.setItem(KEY + '-defekt', text).catch(() => {});
+      if (text && C.hasLoss(raw, s)) try {
+        // Eine frühere Kopie bleibt erhalten. Klappt die Kopie nicht, wird das Original nicht angerührt.
+        const da = await AsyncStorage.getItem(KEY + '-defekt'); if (da !== text) await AsyncStorage.setItem(KEY + '-defekt' + (da ? '-2' : ''), text);
+      } catch { nurLesen.current = true; setSpeicherFehler('lesen'); }
       zuletzt.current = text; ref.current = s; setState(s); tick();
     };
     lies();
@@ -119,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     stop: () => finish(Date.now()),
     closeFinished: () => setFinished(null),
-    replaceAll: (raw) => { cancelEnd(); setFinished(null); update(() => load(raw)); setFassung((n) => n + 1); },
+    replaceAll: (raw) => { if (raw === null) for (const k of ['-defekt', '-defekt-2']) AsyncStorage.removeItem(KEY + k).catch(() => {}); /* „Alles löschen“ meint auch Kopien */ cancelEnd(); setFinished(null); update(() => load(raw)); setFassung((n) => n + 1); },
   }), [fassung, state, now, finished, speicherFehler, update, finish]);
 
   return value ? <StoreContext.Provider value={value}><SekundeContext.Provider value={sekunde}>{children}</SekundeContext.Provider></StoreContext.Provider> : null;

@@ -17,7 +17,7 @@ function luisaDecide(href, opts) {
     if (/^\/[^/]+\/reels?(\/|$)/i.test(path) && !/^\/(direct|accounts|explore|stories|p)\//i.test(path)) return { service: 'instagram', reason: 'reels' };
     return null;
   }
-  // Facebook ist nur für die Anmeldung erreichbar, seine Reels bleiben ebenfalls zu.
+  // Facebook ist für die Anmeldung bei Instagram offen, seine Reels bleiben ebenfalls zu.
   if (/(^|\.)facebook\.com$/.test(host)) return /^\/(reels?|watch)(\/|$)/i.test(path) ? { service: 'instagram', reason: 'reels' } : null;
   if (host === 'youtube.com' || host === 'youtu.be') {
     if (/^\/shorts(\/|$)/i.test(path)) return { service: 'youtube', reason: 'shorts' };
@@ -124,6 +124,8 @@ function luisaInstall(initial) {
     history[n] = function () { const r = orig.apply(this, arguments); check(); return r; };
   });
   window.addEventListener('popstate', () => check());
+  // „Zurück“ holt Seiten samt altem Stand aus dem Seitenspeicher: Die App schickt dann, was jetzt gilt.
+  window.addEventListener('pageshow', (e) => { if (e.persisted && window.ReactNativeWebView) window.ReactNativeWebView.postMessage('{"type":"optionen"}'); });
   document.addEventListener('play', (e) => { if (blocked) { try { e.target.pause(); } catch (x) {} } }, true);
   // Verhindert das automatische nächste Video.
   window.addEventListener('ended', (e) => { if (opts.active && /youtube\.com$/.test(location.hostname)) e.stopImmediatePropagation(); }, true);

@@ -11,13 +11,13 @@ export function useGarten(nativ: boolean) {
   const { top: oben } = useSafeAreaInsets();
   const heute = new Date().toDateString(); // der Garten bleibt über Mitternacht bestehen, die Tage in Folge müssen dann neu zählen
   const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ, oben } }), [state.sessions, state.garten, nativ, oben, heute]);
-  const nachricht = useCallback((roh: unknown): boolean => {
-    let m: any; try { m = JSON.parse(String(roh)); } catch { return false; }
-    if (m?.quelle !== 'garten') return false;
+  const nachricht = useCallback((roh: unknown): string | null => {
+    let m: any; try { m = JSON.parse(String(roh)); } catch { return null; }
+    if (m?.quelle !== 'garten') return null;
     const dazu = (k: 'funde' | 'federn', v: unknown) => { if (typeof v === 'string' && v.length < 20) update((s: State) => { if (s.garten[k].includes(v)) return s; const n = { ...s, garten: { ...s.garten, [k]: [...s.garten[k], v] } }; return { ...n, unlocked: [...new Set([...n.unlocked, ...C.unlockedAchievements(n as any, Date.now())])] }; }); };
     if (m.typ === 'fund') dazu('funde', m.id);
     if (m.typ === 'feder') dazu('federn', m.tag);
-    return m.typ === 'da';
+    return typeof m.typ === 'string' ? m.typ : null; // 'da': bereit für den Stand, 'haengt': Bilder kommen nicht
   }, [update]);
   return { stand, nachricht };
 }

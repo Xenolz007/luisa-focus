@@ -5,6 +5,7 @@ import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import subsetFont from 'subset-font';
+import { packe } from './garten-offline.mjs';
 const app = fileURLToPath(new URL('..', import.meta.url)), dist = join(app, 'dist'), site = process.env.SITE ?? join(app, '..', 'site'), out = join(site, 'app'); // SITE=Ordner baut woandershin
 execSync('node scripts/build-filter.mjs && npx expo export --platform web --clear --output-dir dist', { cwd: app, stdio: 'inherit', env: { ...process.env, LUISA_WEB: '1' } });
 const B = '/luisa-focus/app/';
@@ -18,10 +19,11 @@ const zeichen = JSON.parse(readFileSync(join(app, 'node_modules/@expo/vector-ico
 const code = readdirSync(join(app, 'src'), { recursive: true }).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(join(app, 'src', f), 'utf8')).join('\n'), namen = [...new Set(code.match(/(?<=')[a-z][a-z0-9-]+(?=')|(?<=")[a-z][a-z0-9-]+(?=")/g))].filter((n) => zeichen[n]);
 for (const f of readdirSync(dist, { recursive: true }).filter((f) => /Ionicons\.\w+\.ttf$/.test(f))) writeFileSync(join(dist, f), await subsetFont(readFileSync(join(dist, f)), namen.map((n) => String.fromCodePoint(zeichen[n])).join(''), { targetFormat: 'truetype' }));
 console.log(`Symbolschrift: ${namen.length} Symbole`);
-const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => './' + relative(dist, join(f.parentPath, f.name)).replaceAll('\\', '/')).filter((f) => !/sw\.js|metadata|\.map$/.test(f) && (!/\.ttf$/.test(f) || /Ionicons|[Ff]redoka/.test(f)));
+const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => './' + relative(dist, join(f.parentPath, f.name)).replaceAll('\\', '/')).filter((f) => !/sw\.js|metadata|\.map$|lerngarten\/offline\./.test(f) && (!/\.ttf$/.test(f) || /Ionicons|[Ff]redoka/.test(f)));
 const bilder = files.filter((f) => f.startsWith('./lerngarten/bild/')), kern = files.filter((f) => !bilder.includes(f));
 const hash = (l) => { const h = createHash('sha1'); for (const f of l) h.update(f).update(readFileSync(join(dist, f))); return h.digest('hex').slice(0, 10); };
 writeFileSync(join(dist, 'sw.js'), `self.__FILES__=${JSON.stringify(['./', ...kern])};self.__BILDER__=${JSON.stringify(bilder)};self.__V__='${hash(kern)}';self.__VB__='${hash(bilder)}';\n` + readFileSync(join(dist, 'sw.js'), 'utf8'));
+packe(join(dist, 'lerngarten')); // nach der Dateiliste: Der Browser braucht sie nicht, er hat die einzelnen Bilder
 rmSync(out, { recursive: true, force: true }); cpSync(dist, out, { recursive: true });
 writeFileSync(join(site, '404.html'), html); // Unterseiten direkt aufrufbar
 console.log('Fertig: site/app');

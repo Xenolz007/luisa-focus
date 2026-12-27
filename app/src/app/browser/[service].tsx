@@ -26,7 +26,8 @@ export default function Browser() {
   const opts = useMemo(() => JSON.stringify({ active: st.blockWhen === 'always' || endAt > 0, focus: endAt > 0, learnVideos: st.allowLearningVideos, allowedVideos: st.allowedVideos, endAt, messages: C.MESSAGES.map((_, i) => C.messageAt(i, st.name)) }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ''), [st.blockWhen, st.allowLearningVideos, st.allowedVideos, st.name, endAt]);
   // Startet vor dem Laden jeder Seite, also bevor ein Reel spielen kann.
   const script = `(function(){${ENGINE_SOURCE}\nluisaInstall(${opts});})();true;`;
-  useEffect(() => { ref.current?.injectJavaScript(`window.__luisaFilter&&window.__luisaFilter.update(${opts});true;`); }, [opts]);
+  const auffrischen = () => ref.current?.injectJavaScript(`window.__luisaFilter&&window.__luisaFilter.update(${opts});true;`);
+  useEffect(auffrischen, [opts]);
   const btn = (icon: 'close' | 'chevron-back' | 'refresh', label: string, on: () => void, off = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={on} hitSlop={8} style={{ padding: 8, opacity: off ? 0.3 : 1 }}><Ionicons name={icon} size={24} color={c.ink} /></Pressable>;
   return <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
     <View style={[s.row, { paddingHorizontal: 10, minHeight: 48 }]}>
@@ -37,7 +38,7 @@ export default function Browser() {
     </View>
     {Platform.OS === 'web' ? <T style={{ padding: 20 }}>Nur in der iPhone-App verfügbar.</T> : <WebView<{}> ref={ref} source={{ uri }} style={{ flex: 1, backgroundColor: c.bg }}
       injectedJavaScriptBeforeContentLoaded={script} injectedJavaScript={script}
-      onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m?.type === 'blocked') update((p) => ({ ...p, blockedCount: p.blockedCount + 1 })); } catch {} }}
+      onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m?.type === 'optionen') auffrischen(); if (m?.type === 'blocked') update((p) => ({ ...p, blockedCount: p.blockedCount + 1 })); } catch {} }}
       onNavigationStateChange={(n) => setBack(n.canGoBack)}
       onLoadStart={() => setHttpError(0)}
       onHttpError={(e) => { const n = e.nativeEvent.statusCode; if (n !== 404 && n !== 410) setHttpError(n); /* gelöschte Seiten erklärt der Dienst selbst */ }}
@@ -49,7 +50,7 @@ export default function Browser() {
         if (hostAllowed(r.url, x.hosts)) return true;
         if (/^(mailto|tel):/i.test(r.url)) { if (r.navigationType === 'click') Linking.openURL(r.url).catch(() => {}); return false; }
         // Fremde Links in Safari öffnen; App-Links (instagram://) werden bewusst ignoriert.
-        if (r.url.startsWith('https://') && (r.navigationType === 'click' || vorher) && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
+        if (/^https?:\/\//i.test(r.url) && (r.navigationType === 'click' || vorher) && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
         return false;
       }}
       setSupportMultipleWindows={false} sharedCookiesEnabled allowsBackForwardNavigationGestures allowsInlineMediaPlayback mediaPlaybackRequiresUserAction pullToRefreshEnabled startInLoadingState

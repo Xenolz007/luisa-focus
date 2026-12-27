@@ -361,6 +361,7 @@ export function defaultState() {
 }
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const zeitpunkt = (v) => Number.isFinite(v) && Math.abs(v) <= 8.64e15; // weiter reicht kein Datum
 const zahl = (v, sonst, lo = 0, hi = Infinity) => (Number.isFinite(v) && v >= lo && v <= hi ? v : sonst);
 const texte = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 const pomo = (v, sonst) => (zahl(obj(v).focusMin, 0, 1) && zahl(obj(v).breakMin, 0, 1) ? { focusMin: v.focusMin, breakMin: v.breakMin } : sonst);
@@ -373,7 +374,7 @@ export function mergeState(saved) {
   const st = obj(saved.settings), g = obj(saved.garten), r = obj(saved.activeRun), liste = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x === 'object');
   // Bis Version 1 war „Luisa“ voreingestellt; ein selbst gewählter Name bleibt.
   const name = (saved.version ?? 1) < 2 && st.name === 'Luisa' ? NAME : typeof st.name === 'string' && st.name.trim() ? st.name : NAME;
-  const eintraege = (v) => liste(v).filter((x) => typeof x.text === 'string').map((x, i) => ({ ...x, id: String(x.id ?? 'e' + i) }));
+  const eintraege = (v) => { const ids = new Set(); return liste(v).filter((x) => typeof x.text === 'string').map((x, i) => { let id = String(x.id ?? 'e' + i); while (ids.has(id)) id += '-' + i; ids.add(id); return { ...x, id }; }); }; // doppelte Kennung: sonst löscht ein Tipp beide
   return {
     ...d,
     ...saved,
@@ -385,13 +386,13 @@ export function mergeState(saved) {
       allowLearningVideos: st.allowLearningVideos === true, allowedVideos: texte(st.allowedVideos), blockWhen: st.blockWhen === 'focus' ? 'focus' : 'always',
       platforms: { ...d.settings.platforms, ...obj(st.platforms) },
     },
-    sessions: liste(saved.sessions).filter((s) => Number.isFinite(s.start) && zahl(s.actualMin, -1, 0, 6000) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000) })),
-    activeRun: Number.isFinite(r.start) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
+    sessions: liste(saved.sessions).filter((s) => zeitpunkt(s.start) && zahl(s.actualMin, -1, 0, 6000) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000, 0, 8.64e15) })),
+    activeRun: zeitpunkt(r.start) && zeitpunkt(r.endAt) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
     tasks: eintraege(saved.tasks).map((x) => ({ ...x, day: /^\d{4}-\d\d-\d\d$/.test(x.day) ? x.day : null })),
-    exams: eintraege(saved.exams).filter((x) => Number.isFinite(x.ts)), deadlines: eintraege(saved.deadlines).filter((x) => Number.isFinite(x.ts)),
-    notes: typeof saved.notes === 'string' ? saved.notes : '', unlocked: texte(saved.unlocked),
+    exams: eintraege(saved.exams).filter((x) => zeitpunkt(x.ts)), deadlines: eintraege(saved.deadlines).filter((x) => zeitpunkt(x.ts)),
+    notes: typeof saved.notes === 'string' ? saved.notes : '', unlocked: [...new Set(texte(saved.unlocked))],
     breaksTaken: zahl(saved.breaksTaken, 0), messageIndex: Math.floor(zahl(saved.messageIndex, 0)), blockedCount: zahl(saved.blockedCount, 0),
-    garten: { funde: texte(g.funde), federn: texte(g.federn) },
+    garten: { funde: [...new Set(texte(g.funde))], federn: [...new Set(texte(g.federn))] },
   };
 }
 
@@ -403,6 +404,7 @@ export function hasLoss(saved, merged) {
 }
 
 // Erkennt eine eigene Sicherung (Einstellungen, „Daten exportieren“).
+export const istNeuer = (b) => Number(b?.version) > defaultState().version;
 export function parseBackup(text) {
   try { const v = JSON.parse(text); return v && Array.isArray(v.sessions) && v.settings && typeof v.settings === 'object' ? { ...v, activeRun: null } : null; } catch { return null; }
 }

@@ -16,14 +16,18 @@ export function parseDay(v: string, now: number): number | null {
   return null;
 }
 export default function Plan() {
-  const { state, now, update } = useStore();
+  const { state, now, update, fassung } = useStore();
   const { c, s } = useUI();
   const [kind, setKind] = useState<Kind>('tasks'); const [text, setText] = useState(''); const [date, setDate] = useState('');
   const ts = parseDay(date, now), badDate = date.trim() !== '' && ts === null;
   const ok = text.trim() !== '' && !badDate && (kind === 'tasks' || ts !== null);
   const zu = useRef(false); useEffect(() => { zu.current = false; }); // zweiter Tipp vor dem Neuzeichnen zählt nicht
   const add = () => { if (!ok || zu.current) return; zu.current = true; const item: Item = { id: 'i' + Date.now(), text: text.trim(), ...(kind === 'tasks' ? { day: ts ? C.dayKey(ts) : null, done: false } : { ts: ts! }) }; update((p) => ({ ...p, [kind]: [...p[kind], item] })); setText(''); setDate(''); };
-  const del = (k: Kind, id: string) => update((p) => ({ ...p, [k]: p[k].filter((i) => i.id !== id) }));
+  const [geloescht, setGeloescht] = useState<{ k: Kind; item: Item; stelle: number } | null>(null);
+  const del = (k: Kind, id: string) => { const stelle = state[k].findIndex((i) => i.id === id); if (stelle < 0) return; setGeloescht({ k, item: state[k][stelle], stelle }); update((p) => ({ ...p, [k]: p[k].filter((i) => i.id !== id) })); };
+  useEffect(() => { setGeloescht(null); }, [fassung]); // andere Daten: nichts Altes zurückholen
+  useEffect(() => { if (!geloescht) return; const t = setTimeout(() => setGeloescht(null), 12000); return () => clearTimeout(t); }, [geloescht]);
+  const zurueck = () => { const g = geloescht; if (!g) return; setGeloescht(null); update((p) => (p[g.k].some((i) => i.id === g.item.id) ? p : { ...p, [g.k]: [...p[g.k].slice(0, g.stelle), g.item, ...p[g.k].slice(g.stelle)] })); };
   const dates = [...state.exams.map((e) => ({ ...e, k: 'exams' as Kind, l: 'Prüfung' })), ...state.deadlines.map((e) => ({ ...e, k: 'deadlines' as Kind, l: 'Abgabe' }))].sort((a, b) => a.ts! - b.ts!);
   const tasks = [...state.tasks].sort((a, b) => Number(!!a.done) - Number(!!b.done) || (a.day ?? '9').localeCompare(b.day ?? '9'));
   return <Page>
@@ -35,6 +39,7 @@ export default function Plan() {
       {badDate && <T v="muted" style={{ color: c.rose }}>Bitte so eingeben: 24.1. oder 24.1.2027</T>}
       <Btn title="Hinzufügen" kind="soft" disabled={!ok} onPress={add} />
     </Card>
+    {geloescht && <Card><View style={s.row}><T style={{ flex: 1 }} numberOfLines={2} accessibilityLiveRegion="polite">„{geloescht.item.text}“ gelöscht</T><Btn title="Rückgängig" kind="soft" onPress={zurueck} /></View></Card>}
     {dates.length > 0 && <Card><T v="head">Termine</T>{dates.map((e) => { const d = C.daysUntil(e.ts!, now); return <View key={e.id} style={s.row}><View style={{ flex: 1 }}><T>{e.text}</T><T v="muted">{e.l} · {new Date(e.ts!).toLocaleDateString('de-DE')}</T></View><T v="head" style={{ color: d >= 0 && d <= 7 ? c.rose : c.ink }}>{d < 0 ? 'vorbei' : d === 0 ? 'heute' : d === 1 ? 'morgen' : `${d} Tage`}</T><Weg label={`${e.text} löschen`} on={() => del(e.k, e.id)} /></View>; })}</Card>}
     <Card><T v="head">Aufgaben</T>{tasks.length === 0 && <T v="muted">Noch nichts eingetragen.</T>}{tasks.map((t) => <View key={t.id} style={s.row}>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!t.done }} aria-checked={!!t.done} accessibilityLabel={t.text} style={[s.row, { flex: 1, minHeight: 44 }]} onPress={() => update((p) => { const n = { ...p, tasks: p.tasks.map((q) => (q.id === t.id ? { ...q, done: !q.done } : q)) }; return { ...n, unlocked: [...new Set([...p.unlocked, ...C.unlockedAchievements(n as any, Date.now())])] }; })}>

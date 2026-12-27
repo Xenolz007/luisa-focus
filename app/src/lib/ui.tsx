@@ -32,7 +32,7 @@ export function T({ v = 'body', style, ...p }: TextProps & { v?: V }) {
 /** lesen: Seite ohne Bedienelemente; im Web lässt sie sich dann mit der Tastatur scrollen. */
 export function Page({ children, edges = ['top'] as const, lesen }: { children: ReactNode; edges?: readonly ('top' | 'bottom')[]; lesen?: boolean }) {
   const { c, s } = useUI(), { speicherFehler } = useStore();
-  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{speicherFehler && <Card><T accessibilityLiveRegion="polite" style={{ color: c.rose }}>Gerade lässt sich nichts speichern. Prüfe den freien Speicherplatz und öffne die App neu.</T></Card>}{children}</ScrollView></SafeAreaView>;
+  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{speicherFehler && <Card><T accessibilityLiveRegion="polite" style={{ color: c.rose }}>{speicherFehler === 'lesen' ? 'Deine Daten lassen sich gerade nicht lesen oder sichern. Damit nichts verloren geht, wird nichts überschrieben. Prüfe den freien Speicherplatz und öffne die App neu.' : 'Gerade lässt sich nichts speichern. Schaffe Speicherplatz und lass die App offen, sie versucht es weiter.'}</T></Card>}{children}</ScrollView></SafeAreaView>;
 }
 /** Bunter Seitenkopf: Wiese mit Figuren, die über den Rand schauen. */
 export function Kopf({ title, text, bilder, farbe }: { title: string; text?: string; bilder: [Deko, number][]; farbe?: string }) {

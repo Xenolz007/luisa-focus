@@ -1,0 +1,41 @@
+// Jede Grenze davor, genau und danach: Timer, Garten, alle Erfolge, Sicherung, Schadwerte, drei Jahre Nutzung. Nur ausgedachte Daten.
+process.env.TZ = 'Europe/Berlin';
+import test from 'node:test'; import assert from 'node:assert/strict';
+const C = await import('../src/lib/core.js'), { ARTEN } = await import('../src/lib/gartenarten.js'), M = 60000, T = new Date(2026, 0, 14, 10).getTime(); let nr = 0;
+const S = (min, o = {}) => ({ id: 'a' + nr++, start: T, plannedMin: min, actualMin: min, completed: true, category: null, strict: false, pomodoro: false, endedAt: T + min * M, ...o });
+const viele = (gesamt) => { const a = []; for (let i = 0; gesamt > 0; i++) { const q = Math.min(gesamt, 50); a.push(S(q, { start: T - i * 864e5, endedAt: T - i * 864e5 + q * M })); gesamt -= q; } return a; };
+test('Timer: jede Dauer von 1 bis 600 Minuten, mit und ohne Pomodoro, auf die Minute genau', () => {
+  for (let m = 1; m <= 600; m++) for (const p of [null, { focusMin: 25, breakMin: 5 }, { focusMin: 5, breakMin: 1 }, { focusMin: 120, breakMin: 60 }, { focusMin: 7, breakMin: 3 }]) {
+    const r = C.createRun({ now: T, plannedMin: m, pomodoro: p }); let soll = 0; for (let i = 0; i < m; i++) if (!p || i % (p.focusMin + p.breakMin) < p.focusMin) soll++; // unabhängig nachgezählt
+    const e = C.finishRun(r, T + m * M), k = C.finishRun(r, T + m * M - 1); assert.equal(e.actualMin, soll); assert.ok(e.completed && !k.completed && k.actualMin <= soll && k.actualMin >= soll - 1); assert.equal(C.finishRun(r, T + 1e10).actualMin, soll);
+  }
+});
+test('Garten: alle Freischaltungen eine Minute davor, genau und danach, bis 1000 Stunden', () => {
+  for (const g of [20, 60, 120, 300, 480, 600, 900, 1200, 1500, 1800, 2400, 3000, 3880, 6000, 30000, 60000]) for (const d of [-1, 0, 1]) {
+    const t = g + d, s = viele(t), n = Math.min(194, Math.floor(t / 20)); assert.equal(C.sumMinutes(s), t); assert.equal(C.totals(s, T).total, t); assert.equal(C.byCategory(s).reduce((a, x) => a + x.minutes, 0), t); assert.equal(C.achievementContext({ ...C.defaultState(), sessions: s }).totalMin, t);
+    assert.equal(C.gardenPlants(t).length, n); assert.equal(C.gardenDates(s).length, n); assert.equal(C.MEILENSTEINE.some((m) => m.min === g && t >= m.min), d >= 0 && C.MEILENSTEINE.some((m) => m.min === g));
+  } assert.equal(ARTEN.length, 194);
+});
+test('Alle 19 Erfolge: knapp davor nicht, genau an der Grenze ja', () => {
+  const hat = (st, id) => C.unlockedAchievements({ ...C.defaultState(), ...st }, T).includes(id), tage = (k) => Array.from({ length: k }, (_, i) => { const d = new Date(2026, 0, 14 - i, 10).getTime(); return S(1, { start: d, endedAt: d + M }); }), um = (h, m) => new Date(2026, 0, 14, h, m).getTime(), x = (k) => Array.from({ length: k }, (_, i) => 'x' + i), g = (funde, federn) => ({ garten: { funde: x(funde), federn: x(federn) } }), auf = (k) => ({ tasks: x(k).map((id) => ({ id, done: true })) }), fach = (...a) => ({ sessions: a.map((category) => S(5, { category })) }), se = (sessions) => ({ sessions });
+  const paare = { first: [se([S(5, { completed: false })]), se([S(5)])], ten: [se(tage(9)), se(tage(10))], five_h: [se(viele(299)), se(viele(300))], twentyfive_h: [se(viele(1499)), se(viele(1500))], fifty_h: [se(viele(2999)), se(viele(3000))], hundred_h: [se(viele(5999)), se(viele(6000))], break: [{ breaksTaken: 0 }, { breaksTaken: 1 }], streak3: [se(tage(2)), se(tage(3))], streak7: [se(tage(6)), se(tage(7))], long: [se([S(89)]), se([S(90)])], garden10: [se(viele(199)), se(viele(200))], cats3: [fach('a', 'b'), fach('a', 'b', 'c')], goal: [se([S(119)]), se([S(120)])], todo: [auf(4), auf(5)], early: [se([S(5, { start: um(8, 0) })]), se([S(5, { start: um(7, 59) })])], night: [se([S(5, { endedAt: um(20, 59) })]), se([S(5, { endedAt: um(21, 0) })])], geheim3: [g(2, 0), g(3, 0)], geheim9: [g(8, 0), g(9, 0)], feder5: [g(0, 4), g(0, 5)] };
+  assert.deepEqual(Object.keys(paare).sort(), C.ACHIEVEMENTS.map((a) => a.id).sort()); for (const [id, [davor, genau]] of Object.entries(paare)) { assert.equal(hat(davor, id), false, id); assert.equal(hat(genau, id), true, id); }
+});
+test('Serie und Wochenansicht über Zeitumstellung, Jahreswechsel und Schalttag', () => {
+  for (const [y, mo, d] of [[2026, 2, 31], [2026, 9, 28], [2027, 0, 3], [2028, 2, 2]]) { const s = Array.from({ length: 7 }, (_, i) => { const t = new Date(y, mo, d - i, 0, 30).getTime(); return S(5, { start: t, endedAt: t + 5 * M }); }); assert.equal(C.streak(s, new Date(y, mo, d, 23, 59).getTime()), 7); assert.equal(C.achievementContext({ ...C.defaultState(), sessions: s }).bestStreak, 7); assert.ok(C.lastDays(s, new Date(y, mo, d, 12).getTime()).every((q) => q.minutes === 5)); }
+});
+const alles = () => ({ ...C.defaultState(), settings: { ...C.defaultState().settings, name: 'Test „ä“ 🌸', dailyGoalMin: 77, theme: 'dark', haptics: false, categories: ['Q', 'Ü'], pomodoro: { focusMin: 33, breakMin: 7 }, lastDuration: 111, lastCategory: 'Q', strictWaitSec: 22, allowLearningVideos: true, allowedVideos: ['abcdefghijk'], blockWhen: 'focus' }, sessions: viele(3900).map((s, i) => ({ ...s, category: i % 2 ? 'Q' : 'Ü', strict: i % 3 === 0, pomodoro: i % 5 === 0 })), tasks: Array.from({ length: 300 }, (_, i) => ({ id: 'i' + i, text: 'Aufgabe ' + i, day: '2028-02-29', done: i % 2 === 0 })), exams: [{ id: 'p', text: 'b', ts: T }], deadlines: [{ id: 'q', text: 'c', ts: T }], notes: 'Zeile „ä“ 🌸\u2028\n'.repeat(500), breaksTaken: 4, unlocked: C.ACHIEVEMENTS.map((a) => a.id), messageIndex: 9, blockedCount: 12, garten: { funde: ['baum', 'brunnen', 'feder', 'katze', 'kerne', 'laterne', 'taube', 'teich', 'vogel'], federn: ['2026-01-01', '2026-01-02'] } });
+test('Sicherung: voller Garten, alle Erfolge und Geheimnisse, jedes Feld kommt gleich zurück', () => {
+  const v = alles(); assert.equal(C.gardenPlants(C.sumMinutes(v.sessions)).length, 194); assert.deepEqual(C.mergeState(C.parseBackup(JSON.stringify(v))), v); assert.equal(C.hasLoss(v, C.mergeState(v)), false);
+  const j = JSON.stringify({ ...v, notes: 'kurz', sessions: v.sessions.slice(0, 5), tasks: v.tasks.slice(0, 5) }); for (let i = 0; i < j.length; i++) assert.equal(C.parseBackup(j.slice(0, i)), null, 'abgeschnitten nach ' + i); assert.equal(C.istNeuer({ version: 3 }), true); assert.equal(C.istNeuer(v), false); assert.equal(C.istNeuer({}), false);
+});
+test('Schadwerte: unmögliche Zeiten fallen weg, doppelte Kennungen werden getrennt', () => {
+  const s = C.mergeState({ sessions: [S(5, { start: 1e300 }), S(5, { endedAt: 1e300 })], exams: [{ id: 'g', text: 'x', ts: 1e300 }], tasks: [{ id: 'd', text: '1' }, { id: 'd', text: '2' }, { id: 'd', text: '3' }], unlocked: ['first', 'first'], garten: { funde: ['a', 'a'], federn: [] }, activeRun: { id: 'r', start: 1, endAt: 1e300, plannedMin: 5 } });
+  assert.equal(s.sessions.length, 1); assert.equal(s.sessions[0].endedAt, T + 5 * M); assert.equal(s.exams.length, 0); assert.equal(new Set(s.tasks.map((t) => t.id)).size, 3); assert.deepEqual(s.unlocked, ['first']); assert.deepEqual(s.garten.funde, ['a']); assert.equal(s.activeRun, null); assert.deepEqual(C.mergeState(s), s, 'zweimal einlesen ändert nichts mehr');
+});
+test('Ein Tag, eine Woche, ein Monat, 100 Tage, ein Jahr, drei Jahre: Summen stimmen überall überein', () => {
+  for (const tage of [1, 7, 30, 100, 365, 1096]) {
+    const jetzt = new Date(2029, 5, 15, 20).getTime(), s = []; let soll = 0, heute = 0; for (let i = 0; i < tage; i++) for (const [h, m] of [[9, 25], [14, 45], [18, 10]]) { const d = new Date(jetzt); d.setDate(d.getDate() - i); d.setHours(h, 0, 0, 0); s.push(C.finishRun({ ...C.createRun({ now: d.getTime(), plannedMin: m, category: 'F' + h }) }, d.getTime() + m * M)); soll += m; if (!i) heute += m; }
+    const t = C.totals(s, jetzt); assert.equal(t.total, soll); assert.equal(t.today, heute); assert.equal(C.streak(s, jetzt), tage); assert.equal(C.gardenPlants(soll).length, Math.min(194, Math.floor(soll / 20))); assert.equal(C.gardenDates(s).length, C.gardenPlants(soll).length); assert.equal(C.byCategory(s).reduce((a, x) => a + x.minutes, 0), soll); assert.equal(C.lastDays(s, jetzt).reduce((a, x) => a + x.minutes, 0), 80 * Math.min(7, tage)); assert.deepEqual(C.mergeState({ ...C.defaultState(), sessions: s }).sessions, s);
+  }
+});

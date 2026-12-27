@@ -48,6 +48,7 @@ jobs:
       # Der Vorschaukanal zeigt den Garten aus diesem Stand statt den veröffentlichten.
       - name: Garten aus diesem Stand bereitstellen
         run: |
+          node app/scripts/garten-offline.mjs # die Datei für unterwegs, die sonst die Website liefert
           mkdir -p srv/luisa-focus && ln -s "$PWD/app/public" srv/luisa-focus/app
           nohup python3 -m http.server 8088 --bind 127.0.0.1 -d srv > srv.log 2>&1 &
       - run: |
@@ -77,6 +78,16 @@ jobs:
           bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
           bash oeffne.sh "$APP/--/garten?$Q"
           cd out && maestro --device $UDID test ../app/.maestro/garten.yaml
+      # Nur mit kanal=vorschau: Der Garten kommt dann von diesem Rechner, und ohne den kleinen Server ist er wirklich weg.
+      - name: Garten ohne Internet
+        if: ${{ matrix.teil == 'garten' && inputs.kanal == 'vorschau' && !cancelled() }}
+        run: |
+          sleep 30 # die App legt den Garten 10 Sekunden nach dem Öffnen ab
+          grep -c 'offline.html' srv.log
+          xcrun simctl terminate $UDID host.exp.Exponent || true
+          pkill -f 'http.server 8088'; ! curl -s -m 3 http://127.0.0.1:8088/ > /dev/null
+          bash oeffne.sh "$APP/--/garten?$Q"
+          cd out && maestro --device $UDID test ../app/.maestro/garten-offline.yaml
       # Nur wer kurz gelernt hat, bekommt die Mitteilung: 1 Minute lernen, App in den Hintergrund, Banner fotografieren.
       - name: Mitteilung am Ende der Lernzeit
         if: ${{ matrix.teil == 'ablauf' }}

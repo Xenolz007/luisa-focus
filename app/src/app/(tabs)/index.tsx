@@ -12,8 +12,8 @@ import { Bar, Bild, BLUME, Btn, Card, Chip, Field, Page, Schalter, T, useUI } fr
 const TIMES = [15, 25, 45, 60, 90, 120];
 
 export default function Learn() {
-  const { state, finished } = useStore();
-  return state.activeRun ? <Running /> : finished ? <Done /> : <Start />;
+  const { state, finished, fassung } = useStore();
+  return state.activeRun ? <Running /> : finished ? <Done /> : <Start key={fassung} />;
 }
 
 function Start() {
