@@ -5,12 +5,12 @@ import { useStore, type State } from './store';
 
 /** aktiv: nur dann läuft die Animation. Ist ein anderer Tab offen, steht der Garten still und behält Bilder und Ausschnitt. */
 export type GartenProps = { mini?: boolean; aktiv?: boolean };
-/** Alles, was die Garten-Seite wissen muss. Lernminuten, Tage und der Vorname für Garfields Sprüche, keine Fächer oder Notizen. Die Seite schickt nichts ins Netz. */
+/** Alles, was die Garten-Seite wissen muss. Lernminuten, Tage, ob gerade gelernt wird, und der Vorname für Garfields Sprüche, keine Fächer oder Notizen. Die Seite schickt nichts ins Netz. */
 export function useGarten(nativ: boolean) {
   const { state, update } = useStore();
   const { top: oben } = useSafeAreaInsets();
   const heute = new Date().toDateString(); // der Garten bleibt über Mitternacht bestehen, die Tage in Folge müssen dann neu zählen
-  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ, oben, name: state.settings.name } }), [state.sessions, state.garten, state.settings.name, nativ, oben, heute]);
+  const stand = useMemo(() => JSON.stringify({ stand: { minuten: C.sumMinutes(state.sessions as any), daten: C.gardenDates(state.sessions as any), serie: C.streak(state.sessions as any, Date.now()), funde: state.garten.funde, federn: state.garten.federn, nativ, oben, name: state.settings.name, laeuft: !!state.activeRun } }), [state.sessions, state.garten, state.settings.name, !!state.activeRun, nativ, oben, heute]);
   const nachricht = useCallback((roh: unknown): string | null => {
     let m: any; try { m = JSON.parse(String(roh)); } catch { return null; }
     if (m?.quelle !== 'garten') return null;
