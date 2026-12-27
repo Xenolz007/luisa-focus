@@ -33,8 +33,8 @@ Nur Recherche. **Auf einem echten iPhone ist davon noch nichts geprüft.** Testa
 
 | Frage | Antwort | Beleg |
 |---|---|---|
-| Automation „App wird geöffnet“ | Muster ist verbreitet: App öffnet, Fokus abfragen, zum Home-Bildschirm. Sie leitet um, sperrt aber nicht. Tempo und Endlosschleife ungeklärt. | [Back to Focus](https://github.com/non-fungible-human/back-to-focus) |
-| Automation per Link teilen | Ab iOS 27 offenbar möglich, kommt aber ausgeschaltet an. Keine Apple-Quelle gefunden. | [Back to Focus](https://github.com/non-fungible-human/back-to-focus), [Seaman](https://www.derekseaman.com/2026/07/perfect-shortcut-focus-mode-tracking-for-ios-27-and-ipados-27.html) |
+| Automation „App wird geöffnet“ | Muster ist verbreitet: App öffnet, Fokus abfragen, zum Home-Bildschirm. Sie leitet um, sperrt aber nicht. Tempo und Endlosschleife ungeklärt. | Die frühere Quelle „Back to Focus“ ist nicht mehr erreichbar (Stand 27.12.2026), das Muster selbst nicht belegt. |
+| Automation per Link teilen | Ab iOS 27 offenbar möglich. Ob sie eingeschaltet ankommt, ist ungeklärt. Keine Apple-Quelle gefunden. | [Seaman](https://www.derekseaman.com/2026/07/perfect-shortcut-focus-mode-tracking-for-ios-27-and-ipados-27.html) |
 | Safari-Erweiterungen in Web-Apps vom Home-Bildschirm | Laut MacRumors nein. Instagram müsste als normaler Safari-Tab öffnen. | [MacRumors](https://www.macrumors.com/how-to/save-safari-bookmark-web-app-iphone-home-screen/) |
 | Kleinstes App-Limit | 1 Minute wird überall genannt, bliebe also täglich offen. iOS 27 ersetzt App-Limits durch Zeitkontingente je Kategorie. | [fixsleep](https://fixsleep.app/blog/screen-time-app-limits-not-working), [detox](https://detox.so/blog/screen-time-downtime-not-working) |
 | Sperrt ein App-Limit auch instagram.com? | Drittquelle sagt nein, Webseiten müssen eigens gesperrt werden. | [detox](https://detox.so/blog/screen-time-loopholes) |
@@ -43,11 +43,11 @@ Nur Recherche. **Auf einem echten iPhone ist davon noch nichts geprüft.** Testa
 
 | App | Preis | Daten laut App Store | Urteil |
 |---|---|---|---|
-| [ScreenZen](https://apps.apple.com/de/app/screenzen-screen-time-control/id1541027222) | gratis, Käufe nur als Trinkgeld | nicht mit der Person verknüpft (Nutzung, Diagnose) | **empfohlen**: deutsch, 4,8 bei 8.666 Bewertungen |
+| [ScreenZen](https://apps.apple.com/de/app/screenzen-screen-time-control/id1541027222) | Sperren laut Hersteller gratis, Trinkgeld freiwillig. Die Zusatzfunktion „Practice“ kostet | nicht mit der Person verknüpft (Nutzung, Diagnose) | **empfohlen**: deutsch, 4,8 Sterne bei über 8.000 Bewertungen |
 | [FeedOff](https://apps.apple.com/de/app/feedoff-reels-shorts-sperren/id6815511380) | gratis, keine Käufe | keine Daten erfasst | Ersatz: kann beides, aber englisch und erst 7 Bewertungen |
 | [Nope](https://apps.apple.com/de/app/nope-reels-shorts-blocker/id6768192042) | gratis, keine Käufe | laut [Vergleichsliste](https://github.com/albertmajor/iphone-reels-shorts-blockers) mit der Person verknüpft | nur Instagram und YouTube |
 | minulo | Grundfunktion gratis, Abo 39,99 € im Jahr | Nutzung, Geräte-ID, Werbedaten | nein, Abo |
-| Foqos | seit Dezember 2026 mit Abo | nicht geprüft | **nein**: gerade an eine andere Firma [verkauft](https://github.com/foqos-community/foqos/issues/696) |
+| Foqos | nach Nutzerberichten seit Dezember 2026 mit Abo | nicht geprüft | **nein**: gerade an eine andere Firma [verkauft](https://github.com/foqos-community/foqos/issues/696) |
 
 ## Bekannte Lücken
 - Wer ScreenZen den Zugriff auf die Bildschirmzeit entzieht oder die App löscht, hebt die Sperre auf. Das ist zugleich der Notausstieg.
