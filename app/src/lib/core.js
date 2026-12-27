@@ -83,11 +83,10 @@ export function startOfDay(ts) {
   return d.getTime();
 }
 
+// Tagesgrenzen immer aus dem Kalendertag bilden: In manchen Ländern (etwa Ägypten) beginnt der Tag der Zeitumstellung erst um 1 Uhr.
 export function startOfWeek(ts) { // Montag
-  const d = new Date(startOfDay(ts));
-  const wd = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - wd);
-  return d.getTime();
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7).getTime();
 }
 
 export function startOfMonth(ts) {
@@ -181,7 +180,7 @@ export function sumMinutes(sessions, from = -Infinity, to = Infinity) {
 }
 
 export function totals(sessions, now) {
-  const dayStart = startOfDay(now), m = new Date(dayStart), morgen = m.setDate(m.getDate() + 1); // nach vorn verstellte Uhr: Künftiges zählt nicht zu heute
+  const dayStart = startOfDay(now), m = new Date(dayStart), morgen = new Date(m.getFullYear(), m.getMonth(), m.getDate() + 1).getTime(); // nach vorn verstellte Uhr: Künftiges zählt nicht zu heute
   return {
     today: sumMinutes(sessions, dayStart, morgen),
     week: sumMinutes(sessions, startOfWeek(now), morgen),
@@ -203,10 +202,9 @@ export function byCategory(sessions) {
 
 export function lastDays(sessions, now, n = 7) {
   const out = [];
-  const base = startOfDay(now);
+  const base = new Date(now);
   for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(base);
-    d.setDate(d.getDate() - i);
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
     const from = d.getTime();
     const to = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
     out.push({ key: dayKey(from), ts: from, minutes: sumMinutes(sessions, from, to) });
@@ -300,8 +298,8 @@ export function achievementContext(state, now = Date.now()) {
     const [y, m, d] = k.split('-').map(Number);
     const t = new Date(y, m - 1, d).getTime();
     if (prev !== null) {
-      const nd = new Date(prev); nd.setDate(nd.getDate() + 1);
-      cur = nd.getTime() === t ? cur + 1 : 1;
+      const nd = new Date(prev);
+      cur = new Date(nd.getFullYear(), nd.getMonth(), nd.getDate() + 1).getTime() === t ? cur + 1 : 1;
     } else cur = 1;
     best = Math.max(best, cur);
     prev = t;
@@ -387,7 +385,7 @@ export function mergeState(saved) {
       platforms: { ...d.settings.platforms, ...obj(st.platforms) },
     },
     sessions: liste(saved.sessions).filter((s) => zeitpunkt(s.start) && zahl(s.actualMin, -1, 0, 6000) >= 0).map((s, i) => ({ ...s, id: String(s.id ?? 's' + i), plannedMin: zahl(s.plannedMin, s.actualMin), completed: !!s.completed, category: typeof s.category === 'string' ? s.category : null, endedAt: zahl(s.endedAt, s.start + s.actualMin * 60000, 0, 8.64e15) })),
-    activeRun: zeitpunkt(r.start) && zeitpunkt(r.endAt) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
+    activeRun: zeitpunkt(r.start) && zeitpunkt(r.endAt) && r.endAt > r.start && zahl(r.plannedMin, 0) ? { ...r, id: String(r.id ?? 's' + r.start), category: typeof r.category === 'string' ? r.category : null, strict: !!r.strict, pomodoro: pomo(r.pomodoro, null) } : null,
     tasks: eintraege(saved.tasks).map((x) => ({ ...x, day: /^\d{4}-\d\d-\d\d$/.test(x.day) ? x.day : null })),
     exams: eintraege(saved.exams).filter((x) => zeitpunkt(x.ts)), deadlines: eintraege(saved.deadlines).filter((x) => zeitpunkt(x.ts)),
     notes: typeof saved.notes === 'string' ? saved.notes : '', unlocked: [...new Set(texte(saved.unlocked))],

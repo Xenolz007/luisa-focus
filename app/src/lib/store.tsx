@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as C from './core.js';
-import { cancelEnd, scheduleEnd } from './notify';
+import { cancelEnd, refreshEnd, scheduleEnd } from './notify';
 
 export type Service = 'instagram' | 'youtube' | 'tiktok';
 export type Session = { id: string; start: number; plannedMin: number; actualMin: number; completed: boolean; category: string | null; strict: boolean; pomodoro: boolean; endedAt: number };
@@ -46,6 +46,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [finished, setFinished] = useState<Finished>(null);
   const [fassung, setFassung] = useState(0);
   const ref = useRef<State | null>(null), nurLesen = useRef(false), zuletzt = useRef<string | null>(null), gesehen = useRef(0), offen = useRef(false), ungesichert = useRef<string | null>(null); // offen: Das letzte Speichern ist gescheitert. ungesichert: beschädigtes Original, dessen Kopie noch fehlt
+  const geschrieben = useRef<Promise<unknown>>(Promise.resolve()); // letztes Speichern, auch wenn es scheitert
 
   const uebernimm = useCallback((text: string) => { try { const alt = ref.current?.activeRun?.verschoben; ref.current = load(JSON.parse(text)); if (ref.current.activeRun?.verschoben !== alt) gesehen.current = Date.now(); /* das andere Fenster hat die Uhr schon ausgeglichen */ zuletzt.current = text; setState(ref.current); } catch {} }, []);
   // Web: Hat ein anderes Fenster gespeichert und dieses die Meldung verpasst (etwa im Schlaf), gilt dessen Stand.
@@ -59,7 +60,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (nurLesen.current) return;
     // Erst nach dem Speichern merken: Was nicht gespeichert wurde, darf der Abgleich nicht für veraltet halten.
     const j = JSON.stringify(ref.current), gut = () => { zuletzt.current = j; offen.current = false; setSpeicherFehler(false); }, schlecht = () => { offen.current = true; setSpeicherFehler('schreiben'); };
-    if (Platform.OS === 'web') { try { window.localStorage.setItem(KEY, j); gut(); } catch { schlecht(); } } else AsyncStorage.setItem(KEY, j).then(gut, schlecht);
+    if (Platform.OS === 'web') { try { window.localStorage.setItem(KEY, j); gut(); } catch { schlecht(); } } else geschrieben.current = AsyncStorage.setItem(KEY, j).then(gut, schlecht);
   }, [abgleich]);
 
   const finish = useCallback((at: number) => {
@@ -67,13 +68,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const s = ref.current, run = s?.activeRun;
     if (!s || !run) return;
     const session = C.finishRun(run as any, at) as Session;
+    if (!session.completed) cancelEnd(); // vor dem Speichern: Stürzt die App dazwischen ab, läuft die Lernzeit weiter und plant beim Start neu
     const cycle = run.pomodoro ? (run.pomodoro.focusMin + run.pomodoro.breakMin) * 60000 : 0;
     const breaks = cycle ? Math.floor((Math.min(at, run.endAt) - run.start) / cycle) : 0;
     const next: State = { ...s, activeRun: null, breaksTaken: s.breaksTaken + breaks, sessions: session.actualMin >= 1 && !s.sessions.some((x) => x.id === session.id) ? [...s.sessions, session] : s.sessions };
     next.unlocked = [...new Set([...s.unlocked, ...C.unlockedAchievements(next as any, at)])];
     update(() => next);
     setFinished(session.actualMin >= 1 ? { session, fresh: next.unlocked.filter((u) => !s.unlocked.includes(u)) } : null);
-    if (!session.completed) cancelEnd();
+    // Die Mitteilung am Ende darf noch erscheinen. Danach aufräumen: Wurde die Uhr vorgestellt, käme sonst später noch eine.
+    if (session.completed) setTimeout(() => { if (!ref.current?.activeRun) cancelEnd(); }, 5000);
   }, [update, abgleich]);
 
   const tick = useCallback(() => {
@@ -84,7 +87,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // Uhr zurückgestellt: Die laufende Lernzeit wandert mit, sonst ginge Gelerntes verloren.
     // Geschah das bei geschlossener App, ist der letzte Zeitpunkt unbekannt: Dann beginnt die Lernzeit jetzt, statt Stunden zu lange zu laufen.
     const r = ref.current?.activeRun, um = !gesehen.current && r && t < r.start ? t - r.start : t - gesehen.current; gesehen.current = t;
-    if (r && um < -60000) { const neu = { ...r, start: r.start + um, endAt: r.endAt + um, verschoben: t }; update((s) => ({ ...s, activeRun: neu })); scheduleEnd(neu, ref.current!.settings.name); }
+    if (r && um < -60000) { const neu = { ...r, start: r.start + um, endAt: r.endAt + um, verschoben: t }; update((s) => ({ ...s, activeRun: neu })); refreshEnd(neu, ref.current!.settings.name); }
+    else if (r && um > 60000 && t < r.endAt) refreshEnd(r, ref.current!.settings.name); // Neustart, lange Pause oder Uhr vorgestellt
     setSekunde(t); setNow((n) => (Math.abs(t - n) >= 25000 ? t : n));
     const run = ref.current?.activeRun;
     if (run && t >= run.endAt) finish(t);
@@ -99,9 +103,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const s = load(raw);
       if (text && C.hasLoss(raw, s)) try { await kopiere(text); } catch { ungesichert.current = text; nurLesen.current = true; setSpeicherFehler('lesen'); } // ohne Kopie wird das Original nicht angerührt
       zuletzt.current = text; ref.current = s; setState(s); tick();
+      if (!s.activeRun && !(nurLesen.current && !ungesichert.current)) cancelEnd(); // Reste einer Lernzeit, die es nicht mehr gibt
     };
     lies();
-    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') tick(); });
+    const sub = AppState.addEventListener('change', (s) => { if (s !== 'active') return; tick(); const r = ref.current?.activeRun; if (r) refreshEnd(r, ref.current!.settings.name); }); // vielleicht sind Mitteilungen inzwischen erlaubt
     // Web: Ein zweites offenes Fenster hat gespeichert. Dessen Stand übernehmen, statt ihn später zu überschreiben.
     const fremd = (e: StorageEvent) => { if (e.key === KEY && e.newValue) uebernimm(e.newValue); };
     if (Platform.OS === 'web') window.addEventListener('storage', fremd);
@@ -120,7 +125,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const run = C.createRun({ now: t, plannedMin: minutes, category: category as any, strict, pomodoro: pomodoro ? { ...state.settings.pomodoro } as any : null }) as unknown as Run;
       setSekunde(t); setNow(t); setFinished(null);
       update((s) => ({ ...s, activeRun: run, messageIndex: s.messageIndex + 1, settings: { ...s.settings, lastDuration: minutes, lastCategory: category } }));
-      scheduleEnd(run, state.settings.name);
+      scheduleEnd(run, state.settings.name, geschrieben.current);
     },
     stop: () => finish(Date.now()),
     closeFinished: () => setFinished(null),
