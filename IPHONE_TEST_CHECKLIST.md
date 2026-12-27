@@ -36,6 +36,11 @@ Alles hier braucht ein echtes iPhone. Simulator, Browser und automatische Tests 
 | 15 | Während einer kurzen Lernzeit ein YouTube-Video öffnen, Lernzeit enden lassen, „Zurück“ | keine alte Sperre bleibt stehen |
 | 16 | YouTube-Video mit Werbung ansehen (außerhalb der Lernzeit) | nach der Werbung geht das Video weiter |
 | 17 | TikTok: Profil suchen, Postfach öffnen | Profil sichtbar, Feed gesperrt. Ob TikTok Nachrichten im mobilen Web anbietet, entscheidet TikTok |
+| 17a | In einem Instagram-Chat einen YouTube-Link antippen | öffnet in Isi Focus mit Filter, „Schließen“ führt zurück zum Chat |
+| 17b | YouTube-Video im Vollbild ansehen (außerhalb der Lernzeit), Vollbild verlassen | Vollbild geht, Video läuft weiter |
+| 17c | Instagram: ein Reel aus einem Profil und eines aus einem Chat antippen, danach ein normales Foto | beide Reels gesperrt, Foto offen |
+| 17d | Instagram offen lassen, 10 Minuten andere Apps nutzen, zurückkehren. Dasselbe mit TikTok | Seite da oder lädt neu, Filter weiter aktiv |
+| 17e | „Nur beim Lernen“ wählen, YouTube öffnen, dann eine Lernzeit starten und YouTube wieder öffnen | erst offen, in der Lernzeit gesperrt |
 | 18 | Safari-Filter und Kurzbefehl, falls eingerichtet | Reels gesperrt; Kurzbefehl leitet um, sperrt aber nicht |
 
 ## Bedienungshilfen (freiwillig)
@@ -45,4 +50,4 @@ Alles hier braucht ein echtes iPhone. Simulator, Browser und automatische Tests 
 | 20 | VoiceOver: eine Lernzeit starten und beenden | jeder Knopf wird vorgelesen |
 | 21 | „Bewegung reduzieren“, Garten öffnen | Tiere sitzen oder stehen ruhig, Tippen geht |
 
-ScreenZen hat eine eigene kurze Anleitung: `site/test.html`.
+ScreenZen hat eine eigene kurze Anleitung: `site/test.html`. Neu dort: nachsehen, ob ScreenZen Aktionen in „Kurzbefehle“ anbietet. Bis das bestätigt ist, bleibt die ScreenZen-Karte in der App ausgeschaltet.

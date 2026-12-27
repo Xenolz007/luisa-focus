@@ -6,15 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import * as C from '../../lib/core.js';
 import { ENGINE_SOURCE } from '../../lib/engineSource';
-import { hostAllowed, istWeiterleitung, SERVICES } from '../../lib/services';
+import { dienstFuer, hostAllowed, istAppWerbung, istWeiterleitung, SERVICES, startAdresse } from '../../lib/services';
 import { useSekunde, useStore } from '../../lib/store';
 import { Btn, T, useUI } from '../../lib/ui';
 
 export default function Browser() {
   const { service, path } = useLocalSearchParams<{ service: string; path?: string }>();
   const x = SERVICES.find((e) => e.id === service) ?? SERVICES[0];
-  // Optionaler Startpfad per Link, z. B. aus einem Kurzbefehl. Bleibt immer auf der Domain des Dienstes.
-  const uri = path && /^\/(?!\/)/.test(path) ? new URL(x.url).origin + path : x.url;
+  // Optionaler Start per Link, z. B. aus einem Kurzbefehl oder einem anderen Dienst. Bleibt immer auf den Seiten des Dienstes.
+  const uri = startAdresse(x, path);
   const { state, update } = useStore(), now = useSekunde();
   const { c, s } = useUI();
   const ref = useRef<WebView<{}>>(null);
@@ -51,8 +51,8 @@ export default function Browser() {
         if (/^(mailto|tel):/i.test(r.url)) { if (r.navigationType === 'click') Linking.openURL(r.url).catch(() => {}); return false; }
         // Unverschlüsselte Links auf denselben Dienst bleiben hier beim Filter, statt nach Safari zu wandern.
         const sicher = r.url.replace(/^http:/i, 'https:'); if (hostAllowed(sicher, x.hosts)) { ref.current?.injectJavaScript(`location.href=${JSON.stringify(sicher).replace(/</g, '\\u003c')};true;`); return false; }
-        // Fremde Links in Safari öffnen; App-Links (instagram://) werden bewusst ignoriert.
-        if (/^https?:\/\//i.test(r.url) && (r.navigationType === 'click' || vorher) && !/applink\.|apps\.apple\.com|onelink/.test(r.url)) Linking.openURL(r.url).catch(() => {});
+        // Fremde Links in Safari öffnen; App-Links (instagram://) werden bewusst ignoriert. Links zu einem anderen Dienst behalten den Filter.
+        if (/^https?:\/\//i.test(r.url) && (r.navigationType === 'click' || vorher) && !istAppWerbung(r.url)) { const d = dienstFuer(sicher); if (d) router.push({ pathname: '/browser/[service]', params: { service: d.id, path: encodeURIComponent(sicher) } }); else Linking.openURL(r.url).catch(() => {}); }
         return false;
       }}
       setSupportMultipleWindows={false} sharedCookiesEnabled allowsBackForwardNavigationGestures allowsInlineMediaPlayback mediaPlaybackRequiresUserAction pullToRefreshEnabled startInLoadingState

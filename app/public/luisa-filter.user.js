@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Isi Focus: ohne Reels & Shorts
 // @namespace    luisa-focus
-// @version      2.3.0
+// @version      2.4.0
 // @description  Sperrt Instagram Reels, YouTube Shorts und den TikTok-Feed. Nachrichten, Profile und Suche bleiben.
 // @match        https://*.instagram.com/*
 // @match        https://*.youtube.com/*
@@ -16,33 +16,40 @@
  * Läuft unverändert an zwei Stellen: im WebView der App und als Nutzerskript in Safari.
  * Liest keine Nachrichten, Eingaben oder Zugangsdaten. Prüft nur Adresse und Seitenstruktur. */
 
+// Einheitlicher Pfad: entschlüsselt (Stück für Stück, ein kaputtes Stück verdeckt so keine Sperre), ohne doppelte und letzte Schrägstriche.
+function luisaPfad(p) {
+  return p.replace(/(%[0-9a-f]{2})+/gi, (t) => { try { return decodeURIComponent(t); } catch (e) { return t; } }).replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
+}
+function luisaHost(h) { return h.toLowerCase().replace(/\.$/, '').replace(/^(www|m|music)\./, ''); }
+
 // Entscheidet anhand der Adresse: null = erlaubt, sonst { service, reason }.
 function luisaDecide(href, opts) {
   if (!opts || !opts.active) return null;
   let u;
   try { u = new URL(href); } catch (e) { return null; }
-  const host = u.hostname.replace(/^(www|m|music)\./, '');
-  let path = u.pathname;
-  try { path = decodeURIComponent(path); } catch (e) {}
-  path = path.replace(/\/{2,}/g, '/').replace(/\/$/, '') || '/';
+  const host = luisaHost(u.hostname), path = luisaPfad(u.pathname);
 
-  if (host === 'instagram.com') {
-    if (/^\/(u\/)?(reels?|tv)(\/|$)/i.test(path)) return { service: 'instagram', reason: 'reels' };
+  if (host === 'instagram.com' || host === 'instagr.am') {
+    if (/^\/((u|explore)\/)?(reels?|tv)(\/|$)/i.test(path)) return { service: 'instagram', reason: 'reels' };
     if (/^\/[^/]+\/reels?(\/|$)/i.test(path) && !/^\/(direct|accounts|explore|stories|p)\//i.test(path)) return { service: 'instagram', reason: 'reels' };
     return null;
   }
   // Facebook ist für die Anmeldung bei Instagram offen, seine Reels bleiben ebenfalls zu.
-  if (/(^|\.)facebook\.com$/.test(host)) return /^\/(reels?|watch)(\/|$)/i.test(path) ? { service: 'instagram', reason: 'reels' } : null;
+  if (host === 'fb.watch') return { service: 'instagram', reason: 'reels' };
+  if (/(^|\.)facebook\.com$/.test(host)) return /^\/(reels?|watch|share\/[rv]|[^/]+\/(reels|videos))(\/|$)/i.test(path) ? { service: 'instagram', reason: 'reels' } : null;
   if (host === 'youtube.com' || host === 'youtu.be') {
-    if (/^\/shorts(\/|$)/i.test(path)) return { service: 'youtube', reason: 'shorts' };
+    // Auch die Shorts-Seite eines Kanals und Shorts zu einem Ton.
+    if (/^\/(@[^/]+\/|(c|channel|user|source)\/[^/]+\/)?shorts(\/|$)/i.test(path)) return { service: 'youtube', reason: 'shorts' };
     if (/^\/feed\/(trending|explore)/i.test(path)) return { service: 'youtube', reason: 'feed' };
-    const id = host === 'youtu.be' ? path.slice(1) : path === '/watch' ? u.searchParams.get('v') : (path.match(/^\/(?:embed|live|v|e|clip|watch)\/([\w-]+)/) || [])[1];
+    const id = host === 'youtu.be' ? path.slice(1) : /^\/watch(_popup)?$/i.test(path) ? u.searchParams.get('v') : (path.match(/^\/(?:embed|live|v|e|clip|watch)\/([\w-]+)/i) || [])[1];
     if (id && opts.focus && !opts.learnVideos && (opts.allowedVideos || []).indexOf(id) < 0) return { service: 'youtube', reason: 'video' };
     return null;
   }
   if (host === 'tiktok.com') {
     // Positivliste: alles, was kein Feed ist.
-    const p = path.replace(/^\/[a-z]{2}(-[A-Za-z]{2,4})?(?=\/|$)/, '') || '/';
+    const p = path.replace(/^\/[a-z]{2}(-[a-z]{2,4})*(?=\/|$)/i, '') || '/';
+    // /t/… ist ein Kurzlink und /link/… der Weg nach draußen: Beide leiten nur weiter, das Ziel wird wieder geprüft.
+    if (/^\/(t|link)\/./i.test(p)) return null;
     if (/^\/(login|signup|logout|inbox|messages|profile|search|setting|settings|legal|business|passport|about|community-guidelines)(\/|$)/i.test(p)) return null;
     if (/^\/@[^/]+$/.test(p)) return null;
     return { service: 'tiktok', reason: 'feed' };
@@ -67,7 +74,7 @@ function luisaInstall(initial) {
   const H = 'html[data-luisa]';
   const CSS = [
     // Instagram: Reels-Tab, Reels im Feed, Empfehlungsraster unter „Suche“
-    H + ' a[href="/reels/"]', H + ' a[href*="applink.instagram.com"]',
+    H + ' a[href="/reels/"]', H + ' a[href^="/reels/?"]', H + ' a[href$="instagram.com/reels/"]', H + ' a[href*="applink.instagram.com"]',
     H + '[data-luisa="ig-feed"] article:has(a[href*="/reel/"])', H + '[data-luisa="ig-feed"] article:has(video)',
     H + '[data-luisa="ig-explore"] a[href*="/p/"]', H + '[data-luisa="ig-explore"] a[href*="/reel/"]', H + '[data-luisa="ig-explore"] video',
     // Ergebnisse zu Hashtag, Ort oder Stichwort: gesucht statt empfohlen, nur Reels und Videos bleiben weg
@@ -85,13 +92,26 @@ function luisaInstall(initial) {
 
   function kind() {
     if (!opts.active) return null;
-    const h = location.hostname.replace(/^(www|m)\./, ''), p = location.pathname;
-    if (h === 'instagram.com') return p === '/' ? 'ig-feed' : /^\/explore\/(tags|locations|search\/keyword)\//.test(p) ? 'ig-suche' : /^\/explore(\/|$)/.test(p) ? 'ig-explore' : /^\/direct(\/|$)/.test(p) ? 'ig-chat' : 'ig';
-    if (h === 'youtube.com') return p === '/' ? 'yt-home' : p === '/watch' ? 'yt-watch' : 'yt';
+    const h = luisaHost(location.hostname), p = luisaPfad(location.pathname).toLowerCase();
+    if (h === 'instagram.com') return p === '/' ? 'ig-feed' : /^\/explore\/(tags\/|locations\/|search\/keyword)/.test(p) ? 'ig-suche' : /^\/explore(\/|$)/.test(p) ? 'ig-explore' : /^\/direct(\/|$)/.test(p) ? 'ig-chat' : 'ig';
+    if (h === 'youtube.com') return p === '/' ? 'yt-home' : /^\/(watch|live\/.+)$/.test(p) ? 'yt-watch' : 'yt';
     if (h === 'tiktok.com') return 'tt';
     return null;
   }
-  function pauseAll() { document.querySelectorAll('video,audio').forEach((v) => { try { v.pause(); } catch (e) {} }); }
+  // Ein Reel kann auch unter der Adresse eines Beitrags (/p/…) stehen. Verrät die Seite es selbst, gilt die Sperre. Der Code muss zur Adresse passen, sonst sind die Angaben noch von der vorigen Seite.
+  function reelAlsBeitrag() {
+    if (!opts.active || luisaHost(location.hostname) !== 'instagram.com') return false;
+    const id = (luisaPfad(location.pathname).match(/^\/(?:[^/]+\/)?p\/([\w-]+)/i) || [])[1];
+    return !!id && [...document.querySelectorAll('link[rel="canonical"],meta[property="og:url"]')].some((n) => new RegExp('/reels?/' + id + '(/|\\?|$)', 'i').test(n.href || n.content || ''));
+  }
+  // Hält alles an und verlässt Vollbild und Bild-in-Bild, die sonst über dem Hinweis lägen.
+  function pauseAll() {
+    document.querySelectorAll('video,audio').forEach((v) => {
+      try { v.pause(); } catch (e) {}
+      try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); if (v.webkitPresentationMode === 'picture-in-picture') v.webkitSetPresentationMode('inline'); } catch (e) {}
+    });
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
+  }
   function el(tag, css, text) { const n = document.createElement(tag); n.style.cssText = css; if (text) n.textContent = text; return n; }
   function restzeit() {
     if (!rest) return;
@@ -105,7 +125,7 @@ function luisaInstall(initial) {
     const t = TEXT[b.reason], home = HOME[b.service], font = 'font-family:-apple-system,system-ui,sans-serif;';
     overlay = el('div', 'position:fixed;inset:0;z-index:2147483647;background:#FFF6F1;color:#3A2A35;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;box-sizing:border-box;' + font);
     overlay.id = 'luisa-block';
-    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', t[0]);
     overlay.appendChild(el('div', 'font-size:24px;font-weight:700;margin-bottom:10px;', t[0]));
     const msgs = opts.messages || [];
     if (msgs.length) overlay.appendChild(el('div', 'font-size:17px;line-height:1.45;max-width:300px;margin-bottom:10px;', msgs[Math.floor(Math.random() * msgs.length)]));
@@ -117,6 +137,7 @@ function luisaInstall(initial) {
     overlay.appendChild(go);
     overlay.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     document.documentElement.appendChild(overlay);
+    try { go.focus({ preventScroll: true }); } catch (e) {} // nimmt der Seite dahinter Tastatur und Vorlesefunktion
   }
   function check(force) {
     const root = document.documentElement;
@@ -125,9 +146,10 @@ function luisaInstall(initial) {
     const k = kind();
     if (k) { if (root.dataset.luisa !== k) root.dataset.luisa = k; } else if (root.dataset.luisa) delete root.dataset.luisa;
     const changed = location.href !== last;
-    if (changed || force) {
+    let b = changed || force ? luisaDecide(location.href, opts) : blocked;
+    if (!b && reelAlsBeitrag()) b = { service: 'instagram', reason: 'reels' };
+    if (changed || force || b !== blocked) {
       last = location.href;
-      const b = luisaDecide(last, opts);
       if (b) {
         const fresh = !blocked; blocked = b; show(b);
         if (fresh && window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'blocked', service: b.service, reason: b.reason }));
@@ -144,7 +166,8 @@ function luisaInstall(initial) {
   window.addEventListener('pageshow', (e) => { if (e.persisted && window.ReactNativeWebView) window.ReactNativeWebView.postMessage('{"type":"optionen"}'); });
   document.addEventListener('play', (e) => { if (blocked) { try { e.target.pause(); } catch (x) {} } }, true);
   // Verhindert das automatische nächste Video.
-  window.addEventListener('ended', (e) => { if (opts.active && /youtube\.com$/.test(location.hostname)) e.stopImmediatePropagation(); }, true);
+  // Werbung ausgenommen: Ihr Ende braucht der Player, um das eigentliche Video zu starten.
+  window.addEventListener('ended', (e) => { if (e.target && e.target.closest && e.target.closest('.ad-showing,.ad-interrupting')) return; if (opts.active && /youtube\.com$/.test(location.hostname)) e.stopImmediatePropagation(); }, true);
   setInterval(check, 250); // Netz, falls die Seite ohne History-API umschaltet
   window.__luisaFilter = { update(o) { opts = o; check(true); }, state: () => blocked };
   check();
