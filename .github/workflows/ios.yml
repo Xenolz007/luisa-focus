@@ -58,16 +58,16 @@ jobs:
           mkdir -p out
           # oeffne.sh Adresse [Ablauf …]: Zuerst startet Maestro, dann öffnet es selbst die App. Andersherum findet Maestros Helfer
           # auf dem Rechner ohne Grafikkarte keine Rechenzeit mehr, sobald der Garten zu sehen ist, und gibt nach Minuten auf.
+          # Der Link kommt zweimal: Beim Kaltstart öffnet Expo Go nur die Startseite, erst in der laufenden App führt er zur Seite.
           cat > oeffne.sh <<'SH'
           cd "$GITHUB_WORKSPACE/out"; F=../app/.maestro; L=$F/lauf-$RANDOM.yaml
-          { printf 'appId: host.exp.Exponent\n---\n- openLink: "%s"\n- runFlow: %s.yaml\n' "$1" "${OEFFNE:-open}"; shift; for f in "$@"; do echo "- runFlow: $f.yaml"; done; } > $L; cat $L
+          { printf 'appId: host.exp.Exponent\n---\n'; for n in 1 2; do printf -- '- openLink: "%s"\n- runFlow: %s.yaml\n' "$1" "${OEFFNE:-open}"; done; shift; for f in "$@"; do echo "- runFlow: $f.yaml"; done; } > $L; cat $L
           for i in 1 2; do xcrun simctl terminate $UDID host.exp.Exponent || true; maestro --device $UDID test $L && exit 0; echo "Versuch $i fehlgeschlagen"; done; exit 1
           SH
       # Direktlink auf /reels/ im Filter-Browser der App.
       - name: Reels-Sperre
         if: ${{ matrix.teil == 'filter' }}
         run: |
-          bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
           bash oeffne.sh "$APP/--/browser/instagram?$Q&path=%2Freels%2F" reels
       - name: YouTube
         if: ${{ matrix.teil == 'filter' && !cancelled() }}
@@ -76,7 +76,6 @@ jobs:
       - name: Garten
         if: ${{ matrix.teil == 'garten' }}
         run: |
-          bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
           bash oeffne.sh "$APP/--/garten?$Q" garten
       # Nur mit kanal=vorschau: Der Garten kommt dann von diesem Rechner, und ohne den kleinen Server ist er wirklich weg.
       - name: Garten ohne Internet
@@ -91,7 +90,6 @@ jobs:
       - name: Mitteilung am Ende der Lernzeit
         if: ${{ matrix.teil == 'ablauf' }}
         run: |
-          bash oeffne.sh "$APP?$Q" # beim allerersten Start verliert Expo Go den Direktlink
           bash oeffne.sh "$APP?$Q" kurz
           cd out
           for i in $(seq 1 24); do xcrun simctl io $UDID screenshot mitteilung-$(printf %02d $i).png > /dev/null 2>&1; sleep 2; done
