@@ -3,5 +3,5 @@
 cd "$(dirname "$0")"; mkdir -p bilder; python plan.py
 python boden.py; ( ./b.sh garten.py 144 72 karte; ./b.sh garten.py 1024 128 symbol; ./b.sh garten.py 190 96 alle ) & 
 ( ./b.sh blumen.py 200 128; ./b.sh tiere.py 180 72 taube_weiss; ./b.sh tiere.py 180 72 taube_grau; ./b.sh tiere.py 200 32 falter_x ) &
-( for k in rot grau schwarz; do ./b.sh tiere.py 190 72 katze_$k; done; ./b.sh pflaume.py 190 72 alle ) & wait
+( for k in rot grau schwarz; do ./b.sh tiere.py 190 72 katze_$k; done; ./b.sh garfield.py 190 72 alle ) & wait
 python packen.py

@@ -23,17 +23,25 @@ def einzel(name, datei, ppu, fuss, q=86):
 for n in ('rose1', 'rose2', 'rose3', 'orchidee1', 'orchidee2', 'orchidee3', 'sonnenblume1', 'sonnenblume2', 'sonnenblume3', 'tulpen', 'gaensebluemchen', 'lavendel', 'keimling'): einzel(n, n, 200, .42)
 for n, f in FU.items(): einzel(n, 'bau_' + n, 190, f)
 for k in range(3): einzel(f'falter{k}', f'falter{k}', 200, .5)
-def bogen(name, dateien, ppu, fuss, breite=2400):
-    teile, x, y, zeile = [], 0, 0, 0
+def bogen(name, dateien, ppu, fuss, schatten=0):
+    # Bilder nach Höhe sortiert in Zeilen legen und die Breite mit der kleinsten Fläche nehmen: Jeder freie Fleck kostet Grafikspeicher.
+    C = []
     for d in dateien:
-        im = lade(d); b = schnitt(im); c = im.crop(b)
-        if x + c.width > breite: x, y, zeile = 0, y + zeile + 4, 0
-        teile.append((c, x, y, im.width / 2 - b[0], im.height - fuss * ppu - b[1])); x += c.width + 4; zeile = max(zeile, c.height)
-    S = Image.new('RGBA', (breite, y + zeile)); 
-    for c, x, y, _, _ in teile: S.paste(c, (x, y))
-    sichere(S, os.path.join(Z, name + '.webp'), quality=84, method=4); D['tiere'][name] = {'ppu': ppu, 'f': [[x, y, c.width, c.height, round(a, 1), round(b, 1)] for c, x, y, a, b in teile]}
+        im = lade(d)
+        if schatten: A = np.asarray(im).copy(); s = (A[..., :3].max(-1) < 14) & (A[..., 3] < 215); A[..., 3] = np.where(s, np.clip((A[..., 3].astype('f4') - schatten) * 215 / (215 - schatten), 0, 255), A[..., 3]); A[A[..., 3] == 0] = 0; im = Image.fromarray(A)   # hauchdünner Schatten weit außen kostet nur Fläche
+        b = schnitt(im); C.append((im.crop(b), im.width / 2 - b[0], im.height - fuss * ppu - b[1]))
+    def lege(breite):
+        ort, x, y, zeile, w = {}, 0, 0, 0, 0
+        for i in sorted(range(len(C)), key=lambda i: -C[i][0].height):
+            c = C[i][0]
+            if x + c.width > breite: x, y, zeile = 0, y + zeile + 3, 0
+            ort[i] = (x, y); w = max(w, x + c.width); x += c.width + 3; zeile = max(zeile, c.height)
+        return ort, w, y + zeile
+    ort, w, h = min((lege(b) for b in range(max(c[0].width for c in C), 2401, 20)), key=lambda l: l[1] * l[2] + (1e12 if l[2] > 2400 else 0)); S = Image.new('RGBA', (w, h))
+    for i, (x, y) in ort.items(): S.paste(C[i][0], (x, y))
+    sichere(S, os.path.join(Z, name + '.webp'), quality=84, method=4); D['tiere'][name] = {'ppu': ppu, 'f': [[*ort[i], c.width, c.height, round(a, 1), round(b, 1)] for i, (c, a, b) in enumerate(C)]}
 for k in ('rot', 'grau', 'schwarz'): bogen('katze_' + k, [f'katze_{k}_geh{i:02d}' for i in range(12)] + [f'katze_{k}_sitz{i:02d}' for i in range(6)] + [f'katze_{k}_schlaf{i:02d}' for i in range(2)], 190, .42)
-bogen('katze_pflaume', [f'pflaume_geh{i:02d}' for i in range(12)] + [f'pflaume_sitz{i:02d}' for i in range(6)] + [f'pflaume_schlaf{i:02d}' for i in range(2)], 190, .62)
+for t, n in (('geh', 12), ('sitz', 10), ('tun', 13), ('lieg', 15)): bogen('garfield_' + t, [f'garfield_{t}{i:02d}' for i in range(n)], 190, .72, 14)
 for k in ('weiss', 'grau'): bogen('taube_' + k, [f'taube_{k}_flug{i:02d}' for i in range(10)] + [f'taube_{k}_steh00', f'taube_{k}_pick00'], 180, .42)
 # Karte: eine kleine Fassung und Kacheln in voller Auflösung
 K = Image.open(os.path.join(B, 'karte.png')).convert('RGB'); G = 768; D['karte'] = [K.width, K.height, 144, G]
@@ -48,7 +56,7 @@ open(os.path.join(APP, 'src', 'lib', 'gartenarten.js'), 'w', encoding='utf-8').w
 def deko(name, datei, h=300):
     im = lade(datei); r, g, b, a = im.split(); 
     A = np.asarray(im).astype('i4'); sch = (A[..., :3].max(-1) < 14) & (A[..., 3] < 250); al = np.where(sch, 0, A[..., 3]); im.putalpha(Image.fromarray(al.astype('uint8'))); im = im.crop(schnitt(im)); im.resize((round(im.width * h / im.height), h), Image.LANCZOS).save(os.path.join(DEKO, name + '.png'), optimize=True)
-for n, d in (('rose', 'rose1'), ('orchidee', 'orchidee1'), ('sonnenblume', 'sonnenblume1'), ('tulpen', 'tulpen'), ('gaensebluemchen', 'gaensebluemchen'), ('lavendel', 'lavendel'), ('keimling', 'keimling'), ('katze', 'katze_rot_sitz00'), ('katze2', 'katze_grau_sitz00'), ('schlaf', 'katze_schwarz_schlaf00'), ('taube', 'taube_weiss_flug02'), ('taubegrau', 'taube_grau_steh00'), ('taubenhaus', 'bau_taubenhaus'), ('kirschbaum', 'bau_kirschbaum'), ('bogen', 'bau_bogen'), ('pavillon', 'bau_pavillon'), ('vogel', 'bau_vogel'), ('pflaume', 'pflaume_sitz01')): deko(n, d)
+for n, d in (('rose', 'rose1'), ('orchidee', 'orchidee1'), ('sonnenblume', 'sonnenblume1'), ('tulpen', 'tulpen'), ('gaensebluemchen', 'gaensebluemchen'), ('lavendel', 'lavendel'), ('keimling', 'keimling'), ('katze', 'katze_rot_sitz00'), ('katze2', 'katze_grau_sitz00'), ('schlaf', 'katze_schwarz_schlaf00'), ('taube', 'taube_weiss_flug02'), ('taubegrau', 'taube_grau_steh00'), ('taubenhaus', 'bau_taubenhaus'), ('kirschbaum', 'bau_kirschbaum'), ('bogen', 'bau_bogen'), ('pavillon', 'bau_pavillon'), ('vogel', 'bau_vogel'), ('garfield', 'garfield_sitz00')): deko(n, d)
 # App-Symbol
 S = Image.open(os.path.join(B, 'symbol.png')).convert('RGB'); I = os.path.join(APP, 'public', 'icons'); os.makedirs(I, exist_ok=True); S.resize((4096, 4096), Image.LANCZOS).save(os.path.join(HIER, 'symbol-4096.jpg'), quality=93); s = lambda n: S.resize((n, n), Image.LANCZOS)
 s(1024).save(os.path.join(APP, 'assets', 'icon.png')); s(96).save(os.path.join(APP, 'assets', 'favicon.png')); s(512).save(os.path.join(HIER, '..', 'site', 'icon.png'))
