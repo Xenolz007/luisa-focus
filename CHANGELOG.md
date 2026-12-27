@@ -1,6 +1,7 @@
 # Changelog
-## Noch nicht veröffentlicht
+## 3.4.0
 - Die rote Katze heißt jetzt Florence, die schwarz-weiße Amy.
+- Neu im Garten: Kater Knödel, rund und verschlafen, ab 25 Stunden, und sein Freund, der Hund Krümel, ab 35 Stunden. Wer schon so viel gelernt hat, sieht sie sofort.
 - Behoben: Auf Geräten ohne schnelle Grafikkarte konnten Blumen, Tiere und Brunnen aus dem Garten verschwinden, wenn das System den Grafikprozess beendet hatte. Sie kommen jetzt von selbst zurück.
 
 ## 3.3.0

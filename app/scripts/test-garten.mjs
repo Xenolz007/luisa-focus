@@ -61,6 +61,13 @@ const T = {
     const art = await f.evaluate(() => __garten.maler().art), vor = await farben(); await f.evaluate(() => { window.__v = __garten.maler().verliere(); __v.loseContext(); }); await f.waitForTimeout(500); await f.evaluate(() => __v.restoreContext()); await f.waitForTimeout(300); await da(); await f.waitForTimeout(1500); const nach = await farben(); ok('Grafikkarte weg und zurück: Garten ist wieder da', art === 'gl' && nach > vor * .8, `${art}, ${vor} → ${nach} Farbwerte`);
     await f.evaluate(() => { __garten.maler().verliere().loseContext(); }); await f.waitForURL(/2d/, { timeout: 10000 }); await f.waitForFunction(() => window.setzeStand); await f.evaluate(() => setzeStand({ minuten: 2000 })); await da(); ok('Grafikkarte bleibt weg: weiter mit Canvas 2D', await f.evaluate(() => __garten.maler().art) === 'flach' && await farben() > vor * .8); await c.close();
   },
+  // Knödel und Krümel ziehen zur richtigen Zeit ein. Krümel bleibt in seiner Nähe und schläft mit. Eine Stunde im Zeitraffer.
+  async freunde() {
+    const c = await b.newContext({ viewport: { width: 393, height: 700 } }), f = await c.newPage(), errs = []; f.on('pageerror', (e) => errs.push(e.message)); await f.addInitScript(() => { window.ReactNativeWebView = { postMessage() {} }; }); await f.goto(U + 'lerngarten/index.html');
+    const wer = (m) => f.evaluate((m) => { setzeStand({ minuten: m }); return __garten.katzen().map((k) => k.name).join(' '); }, m), l = [await wer(1499), await wer(1500), await wer(2100), await wer(2400)]; ok('Alle ziehen zur richtigen Zeit ein', l.join('|') === 'Florence Nebel|Florence Nebel Knödel|Florence Nebel Knödel Krümel|Florence Nebel Knödel Krümel Amy', l.join(' | '));
+    const r = await f.evaluate(() => { const K = (n) => __garten.katzen().find((k) => k.f === n), a = K('knoedel'), h = K('kruemel'); let nah = 0, mit = 0, schlaf = 0, geht = 0; for (let i = 0; i < 7200; i++) { __garten.vorlauf(.5); if (Math.hypot(a.x - h.x, a.y - h.y) < 2.5) nah++; if (a.zustand === 'schlaf') { schlaf++; if (h.zustand === 'schlaf') mit++; } if (a.zustand === 'geh') geht++; } return { nah: nah / 7200, mit: mit / schlaf, schlaf: schlaf / 7200, geht: geht / 7200 }; });
+    ok('Krümel bleibt bei Knödel und schläft mit', r.nah > .7 && r.mit > .6 && r.schlaf > .1 && r.geht > .2, Object.entries(r).map(([k, v]) => k + ' ' + Math.round(v * 100) + ' %').join(', ')); ok('Freunde ohne Fehler', !errs.length, errs[0]); await c.close();
+  },
   // Das System darf den Grafikprozess jederzeit beenden. In einem eigenen Browser, damit es die anderen Tests nicht trifft.
   async absturz() {
     const leser = await b.newPage(); await Promise.all(['2d', 'gl'].map(async (art) => {
