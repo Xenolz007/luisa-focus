@@ -32,6 +32,16 @@ const bereit = (p) => knopf(p, 'Lernzeit starten').waitFor({ timeout: 15000 });
 const sitz = (n, min = 45) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, start: now - (i + 1) * D / 3, plannedMin: min, actualMin: min, completed: true, category: 'Didaktik', strict: false, pomodoro: false, endedAt: now - (i + 1) * D / 3 + min * M }));
 const voll = { version: 2, settings: { name: 'Isi' }, sessions: sitz(20), unlocked: ['first', 'ten'], tasks: [{ id: 'a', text: 'Kapitel 3 lesen', day: '2026-12-29' }, { id: 'b', text: 'Fertig', done: true }], exams: [{ id: 'e', text: 'Pädagogik', ts: now + 9 * D }], notes: 'Notiz' };
 const T = {
+  // Start vom Homescreen-Symbol: mit der Adresse aus dem Manifest, mit und ohne Internet, Daten bleiben
+  async symbolstart() {
+    const m = JSON.parse(readFileSync(join(site, 'app/manifest.webmanifest'), 'utf8')), s = await server();
+    for (const [n, pfad] of [['Startadresse aus dem Manifest', m.start_url], ['alte Symbole mit index.html', 'index.html'], ['Ordner', '']]) {
+      const p = await open({ stand: voll, pfad }); await bereit(p).catch(() => {}); const t = await p.locator('body').innerText();
+      ok(`Symbol öffnet die Startseite: ${n}`, /Lernzeit starten/.test(t) && !/Nicht gefunden/.test(t) && !p.errs.length && (await stand(p)).sessions.length === 20, p.url()); await p.context().close();
+    }
+    const p = await open({ t: chromium, url: s.url, stand: voll, pfad: 'index.html' }); await bereit(p); await p.evaluate(() => navigator.serviceWorker.ready); s.zu();
+    await p.goto(s.url + 'index.html'); await bereit(p).catch(() => {}); ok('Symbol öffnet die Startseite ohne Internet', await knopf(p, 'Lernzeit starten').isVisible() && (await stand(p)).tasks.length === 2); await p.context().close();
+  },
   // Homescreen-App: Statusleiste und Ränder tragen überall die Farbe der Seite. Welche Regeln iOS anwendet, steht in src/lib/rand.web.tsx.
   async nahtlos() {
     const rgb = (h) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ')})`, FARBE = { light: '#FFF6F1', dark: '#221823' }, GRUEN = '#5fa443';

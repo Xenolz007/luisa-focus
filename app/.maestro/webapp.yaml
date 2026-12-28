@@ -10,7 +10,7 @@ appId: com.apple.springboard
 - takeScreenshot: ${ART}-0-symbol
 - tapOn: { point: "${X}%,${Y}%" } # aus symbol.py
 - waitForAnimationToEnd: { timeout: 15000 }
-- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 20000, optional: true }
+- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 60000 }
 - takeScreenshot: ${ART}-1-lernen
 - tapOn: { point: "30%,93%" }
 - waitForAnimationToEnd: { timeout: 6000 }

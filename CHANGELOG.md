@@ -1,4 +1,8 @@
 # Changelog
+## 3.8.2
+
+- Behoben: Vom Homescreen-Symbol aus öffnete die Web-App „Nicht gefunden“ statt der Startseite. Vorhandene Symbole funktionieren wieder, ohne sie neu anzulegen. Lernzeiten und Aufgaben waren nicht betroffen.
+
 ## 3.8.1
 - Web-App vom Homescreen ohne weißen Balken: Die Statusleiste trägt die Farbe der Seite, hell wie dunkel, im Garten grün und im Dialog mit abgedunkelt. Auch die Fläche am Home-Balken gehört zur Seite. Das vorhandene Symbol bleibt, nichts muss neu hinzugefügt werden.
 - Beim Öffnen steht sofort die richtige Hintergrundfarbe, im Web und in Expo Go.
