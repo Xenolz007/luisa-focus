@@ -160,7 +160,8 @@ jobs:
         id: symbol
         run: |
           for i in 1 2 3 4; do xcrun simctl openurl $UDID "$U" && break; sleep 15; done; sleep 20; cd out
-          maestro --device $UDID test -e ALTES_IOS=${{ matrix.runner == 'macos-15' && 'ja' || 'nein' }} ../app/.maestro/homescreen.yaml || { maestro --device $UDID hierarchy > baum.json; exit 1; }
+          # Safaris Teilen-Menü klemmt im Simulator manchmal: dann Safari neu öffnen und das Anlegen wiederholen. Die Prüfungen danach haben nur einen Versuch.
+          for v in 1 2 3; do maestro --device $UDID test -e ALTES_IOS=${{ matrix.runner == 'macos-15' && 'ja' || 'nein' }} ../app/.maestro/homescreen.yaml && break; maestro --device $UDID hierarchy > baum.json || true; [ $v = 3 ] && exit 1; xcrun simctl terminate $UDID com.apple.mobilesafari || true; sleep 5; xcrun simctl openurl $UDID "$U"; sleep 20; done
           cat > start.sh <<'SH'
           # start.sh Name: Symbol suchen, dann die Web-App öffnen und alle Seiten fotografieren
           for v in 1 2 3; do maestro --device $UDID test ../app/.maestro/seite2.yaml > /dev/null; xcrun simctl io $UDID screenshot seite2.png; P=$(python3 ../app/.maestro/symbol.py seite2.png) && break; done; [ -n "$P" ] || exit 1; echo "$P"
