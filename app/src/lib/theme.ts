@@ -4,6 +4,8 @@ const dark: typeof light = { dunkel: true, bg: '#221823', card: '#2F2330', soft:
 export type Colors = typeof light;
 export const useColors = () => (useColorScheme() === 'dark' ? dark : light);
 export const GARTEN = '#5fa443'; // Rasen am Rand der Gartenkarte
+/** Derselbe Rasen bei Dunkelheit (0 bis 1), gefärbt wie in zeichne() in public/lerngarten/garten.js. */
+export const rasen = (nacht: number) => '#' + [[95, 150], [164, 128], [67, 62]].map(([f, ab]) => Math.round(f * (1 - ab / 255 * nacht)).toString(16).padStart(2, '0')).join('');
 /** Farbe unter dem Schleier eines Dialogs (45 % Schwarz). */
 export const gedimmt = (hex: string) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.55).toString(16).padStart(2, '0')).join('');
 export const F = { n: 'Fredoka_400Regular', m: 'Fredoka_500Medium', b: 'Fredoka_600SemiBold' };

@@ -429,14 +429,16 @@ void main(){ vec4 c; if(va.x>-.5) { c=hole(va.x,vp); if(va.y>0.) c*=(1.-va.y)/ma
     if (tour && t > tour.n) tour.los(); if (fisch && zeit - fisch.t > 1.1) fisch = null; neu = false; bild(); if (blasen) stelleBlase();
     if (!gezeigt) oeffne(t);
   }
-  function bild() { if (maler.verloren) return; zeichne(maler, { u: cam.u, v: cam.v, z: cam.z * dpr }, cv.width, cv.height, !gezeigt); if (maler.rest) neu = true; }
+  // Die App färbt die Statusleiste passend zum Garten und muss dafür wissen, wie dunkel er gerade ist.
+  let licht = -1; const meldeLicht = () => { const n = nacht(); if (aktiv && n !== licht) melde({ typ: 'licht', nacht: licht = n }); };
+  function bild() { if (maler.verloren) return; meldeLicht(); zeichne(maler, { u: cam.u, v: cam.v, z: cam.z * dpr }, cv.width, cv.height, !gezeigt); if (maler.rest) neu = true; }
   // Der Garten erscheint erst, wenn alles Sichtbare da ist. Zuerst zählen Pflanzen, Häuser und Tiere. Auf den feinen Boden wartet er höchstens eine halbe Sekunde, der wird sonst sanft schärfer.
   function oeffne(t) { if (!bilder.karte?.da || !bereit) return; oeffnung ||= t; if (fehlend && t - oeffnung < 4000) return; pflanzenDa ||= t; if ((offeneKacheln || maler.rest) && t - pflanzenDa < 500) return; gezeigt = true; $('laden').style.opacity = 0; neu = true; if (MINI) setTimeout(vorab, 2500); }
   // Die Vorschau auf der Startseite holt schon den Boden, den der große Garten beim Öffnen zeigt.
   function vorab() { const b = Math.min(screen.width, 700), z = Math.max(screen.width / W, screen.height / H, 34 * b / 390), x0 = Math.floor((u(0) - screen.width / 2 / z) * KP / KG), x1 = (u(0) + screen.width / 2 / z) * KP / KG, y0 = Math.floor((v(-.8) - screen.height / 2 / z) * KP / KG), y1 = (v(-.8) + screen.height / 2 / z) * KP / KG; for (let j = Math.max(0, y0); j < Math.min(y1, KH / KG); j++) for (let i = Math.max(0, x0); i < Math.min(x1, KW / KG); i++) { const q = new Image(); q.fetchPriority = 'low'; q.src = pfad('k' + i + '_' + j); } }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend?.(); return aus(); } an(); warteAufs(); if (maler.verloren) maler.beiVerlust(); });
   // Die App meldet, ob der Garten gerade zu sehen ist. Beim Weggehen endet, was nur für diesen Besuch galt.
-  window.setzeAktiv = (ja) => { if (aktiv === ja) return; aktiv = ja; if (ja) { if (innerWidth && innerHeight && (innerWidth !== B || innerHeight !== HH)) groesse(); minutenTakt(); if (bereit) werk(); warteAufs(); return an(); } aus(); ac?.suspend?.(); finger.clear(); schwung = ziel = tour = null; nachtHand = null; ton = false; if ($('brief').classList.contains('an')) briefZu(); if (blasen) { blasen.e.remove(); blasen = null; } if (vorschau) { vorschau = false; baue(); banner(); } };
+  window.setzeAktiv = (ja) => { if (aktiv === ja) return; aktiv = ja; if (ja) { licht = -1; if (innerWidth && innerHeight && (innerWidth !== B || innerHeight !== HH)) groesse(); minutenTakt(); if (bereit) werk(); warteAufs(); return an(); } aus(); ac?.suspend?.(); finger.clear(); schwung = ziel = tour = null; nachtHand = null; ton = false; if ($('brief').classList.contains('an')) briefZu(); if (blasen) { blasen.e.remove(); blasen = null; } if (vorschau) { vorschau = false; baue(); banner(); } };
   // Nimmt iOS die Grafikkarte weg und gibt sie nicht zurück, geht es mit Canvas 2D weiter.
   maler.beiVerlust = () => setTimeout(() => { if (maler.verloren && !document.hidden) aufFlach(); }, 3000); maler.beiRueckkehr = () => { gezeigt = false; oeffnung = pflanzenDa = 0; neu = true; };
   // Hängt das Netz, sagt es der Garten der App, die dann den abgelegten zeigt. Die Uhr läuft nur, solange er zu sehen ist.

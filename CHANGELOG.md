@@ -1,4 +1,7 @@
 # Changelog
+## 3.8.3
+- Web-App: Abends und nachts wird die Statusleiste zusammen mit dem Garten dunkler, auch beim Lichtschalter. Vorher blieb dort ein hellgrüner Streifen stehen.
+
 ## 3.8.2
 
 - Behoben: Vom Homescreen-Symbol aus öffnete die Web-App „Nicht gefunden“ statt der Startseite. Vorhandene Symbole funktionieren wieder, ohne sie neu anzulegen. Lernzeiten und Aufgaben waren nicht betroffen.

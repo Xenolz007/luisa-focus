@@ -21,10 +21,11 @@ async function server(eingriff = () => null) {
 const haupt = await server(), U = haupt.url; let bad = 0;
 const ok = (n, c, x = '') => { console.log(c ? 'OK  ' : 'FEHL', n, x); if (!c) bad++; };
 const browser = {}; const start = (t) => (browser[t.name()] ??= t.launch());
-async function open({ t = webkit, pfad = '', stand, roh, url = U, ...o } = {}) {
+async function open({ t = webkit, pfad = '', stand, roh, url = U, stunde, ...o } = {}) {
   const c = await (await start(t)).newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: url === U ? 'block' : 'allow', ...o }), p = await c.newPage();
   p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('dialog', (d) => d.accept());
   const v = roh ?? (stand && JSON.stringify(stand)); if (v) await p.addInitScript(([k, v]) => { if (location.protocol.startsWith('http') && !localStorage.getItem(k)) localStorage.setItem(k, v); }, [K, v]);
+  if (stunde !== undefined) await p.addInitScript((h) => { Date.prototype.getHours = () => h; Date.prototype.getMinutes = () => 0; }, stunde); // gilt auch im Garten
   await p.goto(url + pfad); return p;
 }
 const stand = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), K), knopf = (p, name, exact = true) => p.getByRole('button', { name, exact }), tab = (p, n) => p.getByRole('tab', { name: n }).or(p.getByRole('link', { name: n, exact: true })).first();
@@ -51,13 +52,23 @@ const T = {
     const passt = (x, f, seite = f) => x.gross && x.kante === rgb(f) && x.meta === f && x.html === rgb(seite) && x.body === rgb(seite);
     for (const art of ['dark', 'light']) {
       const o = await open({ colorScheme: art, javaScriptEnabled: false }), v = await lies(o); ok(`${art}: Farbe steht schon vor dem Programmstart`, passt(v, FARBE[art]), JSON.stringify(v)); await o.context().close();
-      const p = await open({ stand: { ...voll, activeRun: { id: 'r', start: now - 5 * M, endAt: now + 40 * M, plannedMin: 45, category: null, strict: false, pomodoro: null } }, colorScheme: art }); await knopf(p, 'Beenden').waitFor();
+      const p = await open({ stand: { ...voll, activeRun: { id: 'r', start: now - 5 * M, endAt: now + 40 * M, plannedMin: 45, category: null, strict: false, pomodoro: null } }, colorScheme: art, stunde: 12 }); await knopf(p, 'Beenden').waitFor();
       const f = FARBE[art], aus = []; for (const n of ['Lernen', 'Social', 'Garten', 'Planer', 'Erfolge']) { await tab(p, n).click(); await p.waitForTimeout(250); const x = await lies(p); if (!passt(x, n === 'Garten' ? GRUEN : f, f)) aus.push(n + JSON.stringify(x)); }
       for (const n of ['settings', 'setup', 'gibtsnicht']) { await p.goto(U + n); await p.waitForTimeout(600); const x = await lies(p); if (!passt(x, f)) aus.push(n + JSON.stringify(x)); }
       ok(`${art}: Statusleiste passt auf jeder Seite`, !aus.length, aus.join(' ').slice(0, 400));
       await p.goto(U); await knopf(p, 'Beenden').click(); await p.waitForTimeout(500); const d = await lies(p), soll = '#' + [1, 3, 5].map((i) => Math.round(parseInt(f.slice(i, i + 2), 16) * .55).toString(16).padStart(2, '0')).join('');
       await knopf(p, 'Weiterlernen').click(); await p.waitForTimeout(600); const z = await lies(p); ok(`${art}: Dialog dunkelt die Leiste mit ab und gibt sie zurück`, d.gross && d.kante === rgb(soll) && passt(z, f), JSON.stringify([d, z]).slice(0, 300));
       const g = art === 'dark' ? 'light' : 'dark'; await p.emulateMedia({ colorScheme: g }); await p.waitForTimeout(400); ok(`${art} → ${g}: Leiste folgt bei offener App`, passt(await lies(p), FARBE[g])); await p.context().close();
+    }
+  },
+  // Abends wird der Garten dunkel: Die Leiste geht mit, auch beim Lichtschalter, und hat dieselbe Farbe wie der Rasen darunter.
+  async abendgarten() {
+    const leiste = (p) => p.evaluate(() => [getComputedStyle([...document.querySelectorAll('.rand')].at(-1)).backgroundColor.match(/\d+/g).map(Number), document.querySelector('meta[name=theme-color]').content]);
+    for (const [n, stunde, soll] of [['Tag', 12, [95, 164, 67]], ['Dämmerung', 20, [67, 123, 59]], ['Nacht', 23, [39, 82, 51]]]) {
+      const p = await open({ stand: voll, stunde, pfad: 'garten' }); let f; for (let q = 0; q < 200 && !(f = p.frames().find((x) => /lerngarten/.test(x.url()))); q++) await p.waitForTimeout(50); await f.waitForFunction(() => window.__garten?.gezeigt(), null, { timeout: 30000 }); await p.waitForTimeout(300);
+      const passt = ([k, m], s) => k.every((x, i) => Math.abs(x - s[i]) <= 1) && m === '#' + k.map((x) => x.toString(16).padStart(2, '0')).join(''), l = await leiste(p); ok(`Statusleiste im Garten: ${n}`, passt(l, soll), JSON.stringify(l));
+      const hell = stunde <= 20; await f.getByRole('button', { name: hell ? 'Nacht machen' : 'Tag machen' }).click(); await p.waitForTimeout(400); const s = await leiste(p); ok(`Lichtschalter nimmt die Leiste mit: ${n}`, passt(s, hell ? [39, 82, 51] : [95, 164, 67]), JSON.stringify(s));
+      await tab(p, 'Planer').click(); await p.waitForTimeout(300); const w = await leiste(p); await tab(p, 'Garten').click(); await p.waitForTimeout(500); const z = await leiste(p); ok(`Andere Seite in Seitenfarbe, zurück im Garten wieder nach der Uhr: ${n}`, w[1].toLowerCase() === '#fff6f1' && passt(z, soll) && !p.errs.length, JSON.stringify([w, z])); await p.context().close();
     }
   },
   // Abstände zu Uhr, Dynamic Island und Home-Balken: genau einmal, im Hoch- und Querformat
