@@ -7,7 +7,10 @@ felder = {}
 for y in range(h):
     for x in range(w):
         if gruen(k.getpixel((x, y))): felder.setdefault((min(3, x * 4 // w), y * 18 // h), []).append((x, y))
-bestes = max(felder.values(), key=len, default=[])
+# Der goldene Phönix gehört dazu, sonst wäre auch das Karten-Widget grün genug.
+gold = lambda p: p[0] > 130 and p[0] > p[1] + 25 and p[1] > p[2] + 25
+mit_gold = lambda f: sum(gold(k.getpixel((x, y))) for x in range(min(p[0] for p in f), max(p[0] for p in f) + 1) for y in range(min(p[1] for p in f), max(p[1] for p in f) + 1)) >= 4
+bestes = max((f for f in felder.values() if len(f) >= 25 and mit_gold(f)), key=len, default=[])
 if len(bestes) < 25: sys.exit(f'Symbol nicht gefunden ({len(bestes)} Punkte)')
 x = sum(p[0] for p in bestes) / len(bestes); y = sum(p[1] for p in bestes) / len(bestes)
 print(f'-e X={round(100 * x / w)} -e Y={round(100 * y / h)}')

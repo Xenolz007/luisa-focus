@@ -163,8 +163,7 @@ jobs:
           maestro --device $UDID test -e ALTES_IOS=${{ matrix.runner == 'macos-15' && 'ja' || 'nein' }} ../app/.maestro/homescreen.yaml || { maestro --device $UDID hierarchy > baum.json; exit 1; }
           cat > start.sh <<'SH'
           # start.sh Name: Symbol suchen, dann die Web-App öffnen und alle Seiten fotografieren
-          maestro --device $UDID test ../app/.maestro/seite2.yaml > /dev/null; xcrun simctl io $UDID screenshot seite2.png
-          P=$(python3 ../app/.maestro/symbol.py seite2.png) || exit 1; echo "$P"
+          for v in 1 2 3; do maestro --device $UDID test ../app/.maestro/seite2.yaml > /dev/null; xcrun simctl io $UDID screenshot seite2.png; P=$(python3 ../app/.maestro/symbol.py seite2.png) && break; done; [ -n "$P" ] || exit 1; echo "$P"
           xcrun simctl terminate $UDID com.apple.webapp || true
           maestro --device $UDID test $P -e ART=$1 ../app/.maestro/webapp.yaml
           SH
@@ -181,6 +180,7 @@ jobs:
       - name: Update unter demselben Symbol
         if: ${{ matrix.stand == 'vorher' && !cancelled() && steps.symbol.outcome == 'success' }}
         run: |
+          find site/ -type f -exec touch {} + # der Testserver vergleicht nur Dateidaten, GitHub Pages prüft den Inhalt
           ln -sfn "$PWD/site" srv/luisa-focus; curl -s "$U" | grep -c 'id="rand"'
           cd out; echo '--- Update' >> ../srv.log
           bash start.sh update-start || echo 'Erstes Öffnen: noch die alte Fassung aus dem Zwischenspeicher' # darf sein, ab dem zweiten Öffnen nicht mehr
