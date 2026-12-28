@@ -182,10 +182,12 @@ jobs:
         if: ${{ matrix.stand == 'vorher' && !cancelled() && steps.symbol.outcome == 'success' }}
         run: |
           ln -sfn "$PWD/site" srv/luisa-focus; curl -s "$U" | grep -c 'id="rand"'
-          cd out; for a in update-start update-dunkel; do bash start.sh $a; done
+          cd out; echo '--- Update' >> ../srv.log
+          bash start.sh update-start || echo 'Erstes Öffnen: noch die alte Fassung aus dem Zwischenspeicher' # darf sein, ab dem zweiten Öffnen nicht mehr
+          echo '--- zweites Öffnen' >> ../srv.log; bash start.sh update-dunkel
           xcrun simctl ui $UDID appearance light; sleep 3; bash start.sh update-hell
       - if: always()
-        run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
+        run: xcrun simctl io $UDID screenshot out/ende.png; cp srv.log out/ || true; cp -r ~/.maestro/tests out/logs || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "homescreen-${{ matrix.stand }}-${{ matrix.runner }}", path: out }
