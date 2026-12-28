@@ -1,4 +1,11 @@
 # Changelog
+## 3.8.1
+- Web-App vom Homescreen ohne weißen Balken: Die Statusleiste trägt die Farbe der Seite, hell wie dunkel, im Garten grün und im Dialog mit abgedunkelt. Auch die Fläche am Home-Balken gehört zur Seite. Das vorhandene Symbol bleibt, nichts muss neu hinzugefügt werden.
+- Beim Öffnen steht sofort die richtige Hintergrundfarbe, im Web und in Expo Go.
+- Schlanker: kleinere Abstände, dünnere Rahmen, einheitliche Rundungen, flachere Reiterleiste. Einstellungen laufen bis zum unteren Rand.
+- Querformat: Die Knöpfe im Garten liegen nicht mehr unter der Dynamic Island.
+- Planer mit sehr vielen Aufgaben öffnet schneller.
+
 ## 3.8.0
 - Garfield zieht ein (ab 25 Stunden, statt Pflaume): Luisas orange Katze, rund und kurzbeinig, mit eigenen Bewegungen zum Watscheln, Sitzen, Gähnen, Strecken, Lecken, Fressen, Einrollen und Auf-dem-Rücken-Liegen. Er ist ständig hungrig und hat 58 eigene Sprüche. Antippen, mit dem Finger kraulen oder ein Leckerli geben, alles freiwillig und ohne Einfluss auf den Fortschritt.
 - Garten braucht weniger Grafikspeicher: Bilder außer Sicht werden freigegeben, der Boden kommt ohne unnötige Bildstufen aus. Katzen wechseln weich zwischen ihren Bildern.

@@ -45,7 +45,7 @@ Eine zweite, nur lesende Prüfung aller Änderungen fand keinen ernsten Fehler, 
 | Linting mit den Expo-Regeln | 14 Meldungen wie in 3.7, Stilregeln zu bewussten Mustern |
 | GitHub Actions, alle Reihen | bestanden (Lauf 52143444717), danach nur noch Simulatorablauf und Berichte geändert |
 | Alle Seiten hell und dunkel in 375 Pixel Breite | angesehen, in Ordnung |
-| iOS-Simulator (Expo Go 58) | Bestanden: Reels-Sperre, YouTube, Ablauf, Neustart während der Lernzeit (Lauf 52145178920) und alle Seiten hell, dunkel, mit großer Schrift (Lauf 52141374670). Mitteilung „Geschafft, Isi“ im Bild zu sehen (Lauf 52141374670), im zweiten Lauf begann die Aufnahme erst nach dem Ende. Instagram selbst wies die Testrechner mit Fehler 429 ab, die App zeigt dafür eine verständliche Meldung. Im ersten Lauf scheiterte der Filterteil am Testablauf (Expo Go verliert den Direktlink beim Kaltstart), das ist berichtigt. Der Gartenteil lief bei der Veröffentlichung noch |
+| iOS-Simulator (Expo Go 58) | Bestanden: Reels-Sperre, YouTube, Ablauf, Neustart während der Lernzeit (Lauf 52145178920) und alle Seiten hell, dunkel, mit großer Schrift (Lauf 52141374670). Mitteilung „Geschafft, Isi“ im Bild zu sehen (Lauf 52141374670), im zweiten Lauf begann die Aufnahme erst nach dem Ende. Instagram selbst wies die Testrechner mit Fehler 429 ab, die App zeigt dafür eine verständliche Meldung. Im ersten Lauf scheiterte der Filterteil am Testablauf (Expo Go verliert den Direktlink beim Kaltstart), das ist berichtigt. Der Gartenteil erreichte im Simulator die Zeitgrenze von 80 Minuten und ist dort nicht bestätigt |
 
 Im ersten Durchgang gab es Zeitüberschreitungen, wenn mehrere Reihen gleichzeitig liefen. Einzeln bestanden dieselben Prüfungen.
 
