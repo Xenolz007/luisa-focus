@@ -7,7 +7,8 @@ import { Garten } from '../../lib/garten';
 import { ARTEN } from '../../lib/gartenarten.js';
 import { abgelehnt } from '../../lib/notify';
 import { useSekunde, useStore } from '../../lib/store';
-import { F } from '../../lib/theme';
+import { Rand } from '../../lib/rand';
+import { F, GARTEN, gedimmt } from '../../lib/theme';
 import { Bar, Bild, BLUME, Btn, Card, Chip, Field, Page, Schalter, T, useUI } from '../../lib/ui';
 
 const TIMES = [15, 25, 45, 60, 90, 120];
@@ -37,9 +38,9 @@ function Start() {
   return <Page>
     <T v="title">{C.greeting(new Date(now), st.name)}</T>
     <T style={{ color: c.muted, marginTop: -8 }}>{C.messageAt(state.messageIndex, state.settings.name)}</T>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}. ${blumen} ${blumen === 1 ? 'Blume' : 'Blumen'}, Garten öffnen`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 30, overflow: 'hidden', height: hoch < 660 ? 128 : hoch < 740 ? 150 : 196, backgroundColor: '#5fa443', opacity: pressed ? 0.9 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}. ${blumen} ${blumen === 1 ? 'Blume' : 'Blumen'}, Garten öffnen`} onPress={() => router.push('/garten')} style={({ pressed }) => ({ borderRadius: 26, overflow: 'hidden', height: hoch < 660 ? 128 : hoch < 740 ? 150 : 196, backgroundColor: GARTEN, opacity: pressed ? 0.9 : 1 })}>
       <Garten mini aktiv={offen} />
-      <View style={{ position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: c.card, borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <View style={{ position: 'absolute', left: 8, right: 8, bottom: 8, backgroundColor: c.card, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Bild name={art ? BLUME[art].bild : 'rose'} size={46} />
         <View style={{ flex: 1, gap: 5 }}><T v="head" accessibilityRole="none" maxFontSizeMultiplier={1.3} style={{ fontSize: 16.5, lineHeight: 21 }}>{art ? `Noch ${next.minutesLeft} Min. bis: ${BLUME[art].name}` : 'Dein Garten ist komplett'}</T><Bar value={art ? next.progress : 1} farbe={c.blatt} /></View>
         <Ionicons name="chevron-forward" size={20} color={c.muted} />
@@ -83,7 +84,7 @@ function Running() {
   const total = C.sumMinutes(state.sessions as any), gelernt = total + C.learnedMs(run as any, now) / 60000, blumen = Math.min(ARTEN.length, Math.floor(gelernt / C.GARDEN_STEP_MIN)), komplett = blumen >= ARTEN.length, q = komplett ? 1 : (gelernt % C.GARDEN_STEP_MIN) / C.GARDEN_STEP_MIN, art = BLUME[ARTEN[blumen] ?? 'r'], schon = blumen - C.gardenPlants(total).length;
   const elapsed = C.finishRun(run as any, now).actualMin;
   return <Page>
-    <View style={{ alignItems: 'center', gap: flach ? 8 : 14, paddingVertical: flach ? 0 : 14 }}>
+    <View style={{ alignItems: 'center', gap: flach ? 8 : 14, paddingVertical: flach ? 0 : 8 }}>
       <T v="muted" style={{ textAlign: 'center' }}>{run.category ?? 'Lernzeit'}{run.strict ? ' · Streng' : ''}</T>
       <View><View accessible accessibilityRole="image" accessibilityLabel={komplett ? 'Dein Garten ist komplett' : `Hier wächst: ${art.name}`} style={{ width: 270 * k, height: 270 * k, borderRadius: 135 * k, backgroundColor: c.wiese, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
         <View style={{ position: 'absolute', bottom: -350 * k, width: 420 * k, height: 420 * k, borderRadius: 210 * k, backgroundColor: '#7A5038' }} />
@@ -99,6 +100,7 @@ function Running() {
     <Btn title="Beenden" kind="plain" onPress={() => { setWait(run.strict ? state.settings.strictWaitSec : 0); setAsk(true); }} />
     {stumm && <T v="muted" style={{ textAlign: 'center' }}>Mitteilungen sind aus. Am Ende erscheint keine, deine Zeit zählt trotzdem. Erlauben kannst du sie in den iPhone-Einstellungen.</T>}
     <Modal aria-label="Jetzt beenden?" visible={ask} transparent animationType="fade" onRequestClose={() => setAsk(false)}>
+      {ask && <Rand vorn farbe={gedimmt(c.bg)} />}
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.45)', justifyContent: 'center', padding: 24 }}><View style={[s.card, { width: '100%', maxWidth: 420, alignSelf: 'center', padding: 20 }]}>
         <T v="head">Jetzt beenden?</T>
         <T>{elapsed === 1 ? 'Deine Minute zählt trotzdem.' : elapsed > 1 ? `Deine ${elapsed} Min. zählen trotzdem.` : 'Unter einer Minute wird nichts gespeichert.'}</T>

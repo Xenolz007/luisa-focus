@@ -1,0 +1,25 @@
+# Startet das Symbol vom Homescreen und fotografiert alle Seiten der installierten Web-App.
+appId: com.apple.springboard
+---
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { text: "Isi Focus", retryTapIfNoChange: true }
+- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 60000 }
+- takeScreenshot: ${ART}-1-lernen
+- tapOn: "Social.*"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: ${ART}-2-social
+- tapOn: "Garten"
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: ${ART}-3-garten
+- tapOn: "Planer.*"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: ${ART}-4-planer
+- tapOn: "Erfolge.*"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: ${ART}-5-erfolge
+- tapOn: "Lernen.*"
+- scrollUntilVisible: { element: "Einstellungen", direction: DOWN, timeout: 20000 }
+- tapOn: "Einstellungen"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: ${ART}-6-einstellungen

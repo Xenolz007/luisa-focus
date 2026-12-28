@@ -1,0 +1,19 @@
+# Legt die geöffnete Seite in Safari als Web-App auf den Homescreen (iOS 18 und 26, englische Oberfläche).
+appId: com.apple.mobilesafari
+---
+- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 120000 }
+- takeScreenshot: safari-tab
+- tapOn: { id: "MoreMenuButton|.*[Mm]ore.*", optional: true }
+- tapOn: { text: "Share", optional: true }
+- tapOn: { id: "ShareButton", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: teilen
+- tapOn: { text: "More|View More", optional: true }
+- scrollUntilVisible: { element: "Add to Home Screen", direction: DOWN, timeout: 40000 }
+- tapOn: "Add to Home Screen"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: hinzufuegen
+- tapOn: { id: "Add", optional: true }
+- tapOn: { text: "Add", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: danach

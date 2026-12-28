@@ -1,5 +1,6 @@
 name: iOS-Simulator
 # Öffnet die App in Expo Go auf mehreren iOS-Simulatoren. kanal=vorschau prüft eine Fassung, bevor sie veröffentlicht wird.
+# kanal=homescreen prüft stattdessen die Web-App, wie sie über „Zum Home-Bildschirm“ läuft: die veröffentlichte (vorher) und die aus diesem Stand (nachher).
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +10,7 @@ on:
 permissions: { contents: read }
 jobs:
   simulator:
+    if: ${{ inputs.kanal != 'homescreen' }}
     strategy:
       fail-fast: false
       matrix:
@@ -116,3 +118,57 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "ios-${{ inputs.kanal }}-${{ matrix.teil }}", path: out }
+  homescreen:
+    if: ${{ inputs.kanal == 'homescreen' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        stand: [vorher, nachher]
+        runner: [macos-26, macos-15]
+    name: homescreen-${{ matrix.stand }}-${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    env: { MAESTRO_CLI_NO_ANALYTICS: "1", MAESTRO_DRIVER_STARTUP_TIMEOUT: "400000" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Simulator, Maestro und Seite
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,re,sys
+          d=json.load(sys.stdin)['devices']; v=lambda k:[int(n) for n in re.findall(r'\d+',k)]
+          a=[(k,x) for k in sorted((k for k in d if 'iOS' in k),key=v) for x in d[k]]
+          m=[e for e in a if re.fullmatch(r'iPhone \d+ Pro',e[1]['name'])]
+          print('Gerät:',m[-1][1]['name'],m[-1][0].split('.')[-1],file=sys.stderr); print(m[-1][1]['udid'])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot $UDID &
+          (curl -fsSL https://get.maestro.mobile.dev | bash) > /dev/null &
+          if [ ${{ matrix.stand }} = nachher ]; then (cd app && npm ci --no-audit --no-fund > /dev/null && npm run build:web | tail -2); fi
+          wait
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+          mkdir -p srv out && ln -s "$PWD/site" srv/luisa-focus
+          nohup python3 -m http.server 8088 --bind 127.0.0.1 -d srv > srv.log 2>&1 &
+          [ ${{ matrix.stand }} = nachher ] && U=http://localhost:8088/luisa-focus/app/ || U=https://xenolz007.github.io/luisa-focus/app/
+          echo "U=$U" >> $GITHUB_ENV
+          xcrun simctl bootstatus $UDID -b
+      - name: Zum Home-Bildschirm
+        run: |
+          xcrun simctl openurl $UDID "$U"; sleep 15; cd out
+          maestro --device $UDID test ../app/.maestro/homescreen.yaml || { maestro --device $UDID hierarchy > baum.json; exit 1; }
+      - name: Web-App hell
+        run: cd out && maestro --device $UDID test -e ART=hell ../app/.maestro/webapp.yaml
+      # Umschalten bei offener App, dann ein frischer Start
+      - name: Web-App dunkel
+        if: ${{ !cancelled() }}
+        run: |
+          xcrun simctl ui $UDID appearance dark; sleep 4; xcrun simctl io $UDID screenshot out/umgeschaltet.png
+          (for i in $(seq 1 40); do xcrun simctl io $UDID screenshot out/start-$(printf %02d $i).png > /dev/null 2>&1; done) &
+          cd out && maestro --device $UDID test -e ART=dunkel ../app/.maestro/webapp.yaml
+      - if: always()
+        run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "homescreen-${{ matrix.stand }}-${{ matrix.runner }}", path: out }

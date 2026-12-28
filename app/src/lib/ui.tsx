@@ -1,16 +1,16 @@
 import { type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type ImageStyle, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap, useStore } from './store';
 import { F, useColors, type Colors } from './theme';
 
 export const make = (c: Colors) => StyleSheet.create({
-  page: { padding: 18, paddingBottom: 44, gap: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  card: { backgroundColor: c.card, borderRadius: 26, padding: 18, gap: 12, borderWidth: 1.5, borderBottomWidth: 5, borderColor: c.line },
+  page: { padding: 16, paddingTop: 12, paddingBottom: 28, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  card: { backgroundColor: c.card, borderRadius: 26, padding: 16, gap: 12, borderWidth: 1, borderBottomWidth: 3, borderColor: c.line },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  input: { backgroundColor: c.bg, color: c.ink, borderRadius: 18, borderWidth: 1.5, borderColor: c.line, paddingHorizontal: 16, minHeight: 48, fontSize: 16, fontFamily: F.n },
+  input: { backgroundColor: c.bg, color: c.ink, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingHorizontal: 16, minHeight: 48, fontSize: 16, fontFamily: F.n },
 });
 // Einmal je Farbwelt, nicht je Baustein: Lange Listen legten sonst Hunderte gleicher Vorlagen an.
 const vorlagen = new Map<object, ReturnType<typeof make>>();
@@ -28,18 +28,18 @@ export function Bild({ name, size, style }: { name: Deko; size: number; style?: 
 type V = 'title' | 'head' | 'body' | 'muted' | 'big';
 export function T({ v = 'body', style, ...p }: TextProps & { v?: V }) {
   const c = useColors();
-  const m = { title: { fontSize: 29, lineHeight: 35, fontFamily: F.b }, head: { fontSize: 19, lineHeight: 25, fontFamily: F.m }, body: { fontSize: 16, lineHeight: 23, fontFamily: F.n }, muted: { fontSize: 14.5, lineHeight: 20, color: c.muted, fontFamily: F.n }, big: { fontSize: 21, fontFamily: F.b } } as const;
+  const m = { title: { fontSize: 27, lineHeight: 33, fontFamily: F.b }, head: { fontSize: 19, lineHeight: 25, fontFamily: F.m }, body: { fontSize: 16, lineHeight: 23, fontFamily: F.n }, muted: { fontSize: 14.5, lineHeight: 20, color: c.muted, fontFamily: F.n }, big: { fontSize: 21, fontFamily: F.b } } as const;
   return <Text accessibilityRole={v === 'title' || v === 'head' ? 'header' : undefined} {...p} style={[{ color: c.ink }, m[v], style]} />;
 }
 /** lesen: Seite ohne Bedienelemente; im Web lässt sie sich dann mit der Tastatur scrollen. */
 export function Page({ children, edges = ['top'] as const, lesen }: { children: ReactNode; edges?: readonly ('top' | 'bottom')[]; lesen?: boolean }) {
-  const { c, s } = useUI(), { speicherFehler } = useStore();
-  return <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{speicherFehler && <Card><T accessibilityLiveRegion="polite" style={{ color: c.rose }}>{speicherFehler === 'lesen' ? 'Deine Daten lassen sich gerade nicht lesen oder sichern. Damit nichts verloren geht, wird nichts überschrieben. Schaffe Speicherplatz und lass die App offen. Hilft das nicht, öffne sie neu.' : 'Gerade lässt sich nichts speichern. Schaffe Speicherplatz und lass die App offen, sie versucht es weiter.'}</T></Card>}{children}</ScrollView></SafeAreaView>;
+  const { c, s } = useUI(), { speicherFehler } = useStore(), unten = useSafeAreaInsets().bottom, bisUnten = edges.includes('bottom'); // ohne Reiter: Der Inhalt läuft hinter den Home-Balken, nur das Ende hält Abstand
+  return <SafeAreaView edges={edges.filter((e) => e !== 'bottom')} style={{ flex: 1, backgroundColor: c.bg }}><ScrollView {...(lesen && Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={[s.page, bisUnten && { paddingBottom: 28 + unten }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{speicherFehler && <Card><T accessibilityLiveRegion="polite" style={{ color: c.rose }}>{speicherFehler === 'lesen' ? 'Deine Daten lassen sich gerade nicht lesen oder sichern. Damit nichts verloren geht, wird nichts überschrieben. Schaffe Speicherplatz und lass die App offen. Hilft das nicht, öffne sie neu.' : 'Gerade lässt sich nichts speichern. Schaffe Speicherplatz und lass die App offen, sie versucht es weiter.'}</T></Card>}{children}</ScrollView></SafeAreaView>;
 }
 /** Bunter Seitenkopf: Wiese mit Figuren, die über den Rand schauen. */
 export function Kopf({ title, text, bilder, farbe }: { title: string; text?: string; bilder: [Deko, number][]; farbe?: string }) {
   const { c } = useUI(), k = useWindowDimensions().width < 350 ? 0.72 : 1; // schmale Geräte: Überschrift bleibt in einer Zeile
-  return <View style={{ backgroundColor: farbe ?? c.wiese, borderRadius: 30, minHeight: 132, padding: 20, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+  return <View style={{ backgroundColor: farbe ?? c.wiese, borderRadius: 26, minHeight: 116, paddingVertical: 12, paddingLeft: 18, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
     <View style={{ flex: 1, gap: 4 }}><T v="title" maxFontSizeMultiplier={1.3}>{title}</T>{!!text && <T>{text}</T>}</View>
     <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>{bilder.map(([b, n], i) => <Bild key={b} name={b} size={n * k} style={{ marginLeft: i ? -n * k * 0.3 : 0 }} />)}</View>
   </View>;
@@ -47,9 +47,9 @@ export function Kopf({ title, text, bilder, farbe }: { title: string; text?: str
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) { const { s } = useUI(); return <View style={[s.card, style]}>{children}</View>; }
 export function Btn({ title, onPress, kind = 'main', disabled }: { title: string; onPress: () => void; kind?: 'main' | 'soft' | 'plain'; disabled?: boolean }) {
   const { c } = useUI();
-  const bg = kind === 'main' ? c.accent : kind === 'soft' ? c.soft : 'transparent', dick = kind === 'plain' ? 0 : 5;
+  const bg = kind === 'main' ? c.accent : kind === 'soft' ? c.soft : 'transparent', dick = kind === 'plain' ? 0 : 4;
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }}
-    style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 22, minHeight: kind === 'plain' ? 44 : 56, paddingHorizontal: 18, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1, borderBottomWidth: pressed ? 0 : dick, marginTop: pressed ? dick : 0, borderColor: kind === 'main' ? c.kante : c.line })}>
+    style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 18, minHeight: kind === 'plain' ? 44 : 52, paddingHorizontal: 18, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1, borderBottomWidth: pressed ? 0 : dick, marginTop: pressed ? dick : 0, borderColor: kind === 'main' ? c.kante : c.line })}>
     <Text style={{ color: kind === 'main' ? c.onAccent : kind === 'soft' ? c.ink : c.accent, fontSize: 18, fontFamily: F.m, textAlign: 'center' }}>{title}</Text></Pressable>;
 }
 export function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {

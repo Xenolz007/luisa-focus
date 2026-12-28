@@ -9,7 +9,7 @@ export default function TabLayout() {
   const c = useColors();
   const { bottom } = useSafeAreaInsets();
   const icon = (name: ComponentProps<typeof Ionicons>['name']) => ({ color, size }: { color: any; size: number }) => <Ionicons name={name} color={color} size={size} />;
-  return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted, tabBarLabelStyle: { fontFamily: F.m, fontSize: 11.5 }, tabBarAllowFontScaling: false, tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line, ...(Platform.OS === 'web' ? { height: 62 + bottom, paddingBottom: 6 + bottom } : null) } }}>
+  return <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg }, tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted, tabBarLabelStyle: { fontFamily: F.m, fontSize: 11.5 }, tabBarAllowFontScaling: false, tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.line, ...(Platform.OS === 'web' ? { height: 56 + bottom, paddingBottom: 4 + bottom } : null) } }}>
     <Tabs.Screen name="index" options={{ title: 'Lernen', tabBarIcon: icon('timer-outline') }} />
     <Tabs.Screen name="social" options={{ title: 'Social', tabBarIcon: icon('chatbubble-outline') }} />
     <Tabs.Screen name="garten" options={{ title: 'Garten', tabBarIcon: icon('flower-outline') }} />
