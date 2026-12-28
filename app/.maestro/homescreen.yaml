@@ -17,7 +17,9 @@ appId: com.apple.mobilesafari
       - extendedWaitUntil: { visible: "Share", timeout: 60000 }
       - tapOn: "Share"
       - extendedWaitUntil: { visible: "View More", timeout: 60000 }
-      - tapOn: "View More" # „More“ allein wäre die App-Auswahl
+      - waitForAnimationToEnd: { timeout: 8000 } # tippt man, solange das Menü noch hochfährt, schließt es sich
+      - tapOn: { point: "83%,89%" } # Pfeil „View More“. Seine Beschriftung selbst reagiert nicht.
+      - extendedWaitUntil: { visible: "Add to Home Screen|Find on Page|Print", timeout: 60000 }
 - waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: aktionen
 # Nur im unteren Teil wischen: Weiter oben beginnt die Seite, dort schlösse sich das Menü.

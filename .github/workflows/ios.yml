@@ -122,6 +122,7 @@ jobs:
     if: ${{ inputs.kanal == 'homescreen' }}
     strategy:
       fail-fast: false
+      max-parallel: 2 # GitHub hat oft zu wenige Macs. „vorher“ zuerst, es enthält auch das Update.
       matrix:
         stand: [vorher, nachher]
         runner: [macos-26, macos-15]

@@ -3,6 +3,12 @@ appId: com.apple.springboard
 ---
 - pressKey: Home
 - waitForAnimationToEnd: { timeout: 3000 }
+- repeat: # neue Symbole landen auf der zweiten Seite
+    times: 3
+    while: { notVisible: "Isi Focus" }
+    commands:
+      - swipe: { start: "85%,65%", end: "15%,65%", duration: 400 }
+      - waitForAnimationToEnd: { timeout: 3000 }
 - tapOn: { text: "Isi Focus", retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 60000 }
 - takeScreenshot: ${ART}-1-lernen
