@@ -32,7 +32,16 @@ appId: com.apple.mobilesafari
 - tapOn: "Add to Home Screen"
 - waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: hinzufuegen
-- extendedWaitUntil: { visible: "Add", timeout: 60000 }
-- tapOn: "Add"
+- runFlow:
+    when: { true: "${ALTES_IOS == 'ja'}" }
+    commands:
+      - tapOn: "Add"
+- runFlow: # Hinweis zur Tastatur wegtippen. Solange die Tastatur offen ist, sieht Maestro nur sie, deshalb Stellen statt Namen.
+    when: { true: "${ALTES_IOS != 'ja'}" }
+    commands:
+      - tapOn: { point: "50%,95%" }
+      - waitForAnimationToEnd: { timeout: 4000 }
+      - takeScreenshot: ohne-hinweis
+      - tapOn: { point: "88%,12%" }
 - waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: danach

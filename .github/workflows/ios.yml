@@ -151,6 +151,7 @@ jobs:
           if [ ${{ matrix.stand }} = vorher ]; then git fetch -q --depth 1 origin $ALT && git worktree add -q alt $ALT && (cd alt/app && npm ci --no-audit --no-fund > /dev/null && npm run build:web | tail -1); fi
           wait
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+          python3 -m pip install -q --break-system-packages pillow || pip3 install -q pillow
           mkdir -p srv out && ln -s "$PWD/$([ ${{ matrix.stand }} = vorher ] && echo alt/site || echo site)" srv/luisa-focus
           nohup python3 -m http.server 8088 --bind 127.0.0.1 -d srv > srv.log 2>&1 &
           echo "U=http://localhost:8088/luisa-focus/app/" >> $GITHUB_ENV
@@ -160,22 +161,29 @@ jobs:
         run: |
           for i in 1 2 3 4; do xcrun simctl openurl $UDID "$U" && break; sleep 15; done; sleep 20; cd out
           maestro --device $UDID test -e ALTES_IOS=${{ matrix.runner == 'macos-15' && 'ja' || 'nein' }} ../app/.maestro/homescreen.yaml || { maestro --device $UDID hierarchy > baum.json; exit 1; }
+          cat > start.sh <<'SH'
+          # start.sh Name: Symbol suchen, dann die Web-App öffnen und alle Seiten fotografieren
+          maestro --device $UDID test ../app/.maestro/seite2.yaml > /dev/null; xcrun simctl io $UDID screenshot seite2.png
+          P=$(python3 ../app/.maestro/symbol.py seite2.png) || exit 1; echo "$P"
+          xcrun simctl terminate $UDID com.apple.webapp || true
+          maestro --device $UDID test $P -e ART=$1 ../app/.maestro/webapp.yaml
+          SH
       - name: Web-App hell
-        run: cd out && maestro --device $UDID test -e ART=hell ../app/.maestro/webapp.yaml
+        run: cd out && bash start.sh hell
       # Umschalten bei offener App, dann ein frischer Start
       - name: Web-App dunkel
         if: ${{ !cancelled() && steps.symbol.outcome == 'success' }}
         run: |
           xcrun simctl ui $UDID appearance dark; sleep 4; xcrun simctl io $UDID screenshot out/umgeschaltet.png
           (for i in $(seq 1 40); do xcrun simctl io $UDID screenshot out/start-$(printf %02d $i).png > /dev/null 2>&1; done) &
-          cd out && maestro --device $UDID test -e ART=dunkel ../app/.maestro/webapp.yaml
+          cd out && bash start.sh dunkel
       # Das Symbol stammt noch von 3.8.0, die Seite dahinter wird zur neuen Fassung. Zweimal öffnen, wie bei jedem Update.
       - name: Update unter demselben Symbol
         if: ${{ matrix.stand == 'vorher' && !cancelled() && steps.symbol.outcome == 'success' }}
         run: |
           ln -sfn "$PWD/site" srv/luisa-focus; curl -s "$U" | grep -c 'id="rand"'
-          cd out; for a in update-start update-dunkel; do xcrun simctl terminate $UDID com.apple.webapp || true; maestro --device $UDID test -e ART=$a ../app/.maestro/webapp.yaml; done
-          xcrun simctl ui $UDID appearance light; sleep 3; xcrun simctl terminate $UDID com.apple.webapp || true; maestro --device $UDID test -e ART=update-hell ../app/.maestro/webapp.yaml
+          cd out; for a in update-start update-dunkel; do bash start.sh $a; done
+          xcrun simctl ui $UDID appearance light; sleep 3; bash start.sh update-hell
       - if: always()
         run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
       - if: always()

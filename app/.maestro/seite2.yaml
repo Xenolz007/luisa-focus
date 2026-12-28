@@ -1,0 +1,9 @@
+# Blättert zur zweiten Homescreen-Seite, dort liegt das neue Symbol.
+appId: com.apple.springboard
+---
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 3000 }
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 3000 }
+- swipe: { start: "85%,65%", end: "15%,65%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 3000 }

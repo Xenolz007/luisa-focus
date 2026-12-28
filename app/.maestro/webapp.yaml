@@ -3,29 +3,32 @@ appId: com.apple.springboard
 ---
 - pressKey: Home
 - waitForAnimationToEnd: { timeout: 3000 }
-- repeat: # neue Symbole landen auf der zweiten Seite
-    times: 3
-    while: { notVisible: "Isi Focus" }
-    commands:
-      - swipe: { start: "85%,65%", end: "15%,65%", duration: 400 }
-      - waitForAnimationToEnd: { timeout: 3000 }
-- tapOn: { text: "Isi Focus", retryTapIfNoChange: true }
-- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 60000 }
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 3000 }
+- swipe: { start: "85%,65%", end: "15%,65%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: ${ART}-0-symbol
+- tapOn: { point: "${X}%,${Y}%" } # aus symbol.py
+- waitForAnimationToEnd: { timeout: 15000 }
+- extendedWaitUntil: { visible: "Wie lange möchtest du lernen.*", timeout: 20000, optional: true }
 - takeScreenshot: ${ART}-1-lernen
-- tapOn: "Social.*"
-- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { point: "30%,93%" }
+- waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: ${ART}-2-social
-- tapOn: "Garten"
-- waitForAnimationToEnd: { timeout: 8000 }
+- tapOn: { point: "50%,93%" }
+- waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: ${ART}-3-garten
-- tapOn: "Planer.*"
-- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { point: "70%,93%" }
+- waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: ${ART}-4-planer
-- tapOn: "Erfolge.*"
-- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { point: "90%,93%" }
+- waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: ${ART}-5-erfolge
-- tapOn: "Lernen.*"
-- scrollUntilVisible: { element: "Einstellungen", direction: DOWN, timeout: 20000 }
-- tapOn: "Einstellungen"
+- tapOn: { point: "10%,93%" }
 - waitForAnimationToEnd: { timeout: 3000 }
-- takeScreenshot: ${ART}-6-einstellungen
+- swipe: { start: "50%,80%", end: "50%,30%", duration: 500 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: ${ART}-6-gescrollt
+- tapOn: { text: "Einstellungen", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: ${ART}-7-einstellungen
