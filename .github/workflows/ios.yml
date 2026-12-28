@@ -1,6 +1,6 @@
 name: iOS-Simulator
 # Öffnet die App in Expo Go auf mehreren iOS-Simulatoren. kanal=vorschau prüft eine Fassung, bevor sie veröffentlicht wird.
-# kanal=homescreen prüft stattdessen die Web-App, wie sie über „Zum Home-Bildschirm“ läuft: die veröffentlichte (vorher) und die aus diesem Stand (nachher).
+# kanal=homescreen prüft stattdessen die Web-App, wie sie über „Zum Home-Bildschirm“ läuft: 3.8.0 (vorher) und dieser Stand (nachher). Bei „vorher“ kommt danach das Update unter dasselbe Symbol.
 on:
   workflow_dispatch:
     inputs:
@@ -127,8 +127,8 @@ jobs:
         runner: [macos-26, macos-15]
     name: homescreen-${{ matrix.stand }}-${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
-    env: { MAESTRO_CLI_NO_ANALYTICS: "1", MAESTRO_DRIVER_STARTUP_TIMEOUT: "400000" }
+    timeout-minutes: 60
+    env: { MAESTRO_CLI_NO_ANALYTICS: "1", MAESTRO_DRIVER_STARTUP_TIMEOUT: "400000", ALT: ca06a4656d34ceb64c8200affc4f57c0e3134afe } # ALT: 3.8.0, letzte Fassung mit weißem Balken
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -140,19 +140,19 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json,re,sys
           d=json.load(sys.stdin)['devices']; v=lambda k:[int(n) for n in re.findall(r'\d+',k)]
-          a=[(k,x) for k in sorted((k for k in d if 'iOS' in k),key=v) for x in d[k]]
+          a=[(k,x) for k in sorted((k for k in d if 'iOS' in k and ('${{ matrix.runner }}'=='macos-26' or v(k)[0]<=18)),key=v) for x in d[k]]
           m=[e for e in a if re.fullmatch(r'iPhone \d+ Pro',e[1]['name'])]
           print('Gerät:',m[-1][1]['name'],m[-1][0].split('.')[-1],file=sys.stderr); print(m[-1][1]['udid'])")
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot $UDID &
           (curl -fsSL https://get.maestro.mobile.dev | bash) > /dev/null &
-          if [ ${{ matrix.stand }} = nachher ]; then (cd app && npm ci --no-audit --no-fund > /dev/null && npm run build:web | tail -2); fi
+          (cd app && npm ci --no-audit --no-fund > /dev/null && npm run build:web | tail -1)
+          if [ ${{ matrix.stand }} = vorher ]; then git fetch -q --depth 1 origin $ALT && git worktree add -q alt $ALT && (cd alt/app && npm ci --no-audit --no-fund > /dev/null && npm run build:web | tail -1); fi
           wait
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-          mkdir -p srv out && ln -s "$PWD/site" srv/luisa-focus
+          mkdir -p srv out && ln -s "$PWD/$([ ${{ matrix.stand }} = vorher ] && echo alt/site || echo site)" srv/luisa-focus
           nohup python3 -m http.server 8088 --bind 127.0.0.1 -d srv > srv.log 2>&1 &
-          [ ${{ matrix.stand }} = nachher ] && U=http://localhost:8088/luisa-focus/app/ || U=https://xenolz007.github.io/luisa-focus/app/
-          echo "U=$U" >> $GITHUB_ENV
+          echo "U=http://localhost:8088/luisa-focus/app/" >> $GITHUB_ENV
           xcrun simctl bootstatus $UDID -b
       - name: Zum Home-Bildschirm
         run: |
@@ -167,6 +167,13 @@ jobs:
           xcrun simctl ui $UDID appearance dark; sleep 4; xcrun simctl io $UDID screenshot out/umgeschaltet.png
           (for i in $(seq 1 40); do xcrun simctl io $UDID screenshot out/start-$(printf %02d $i).png > /dev/null 2>&1; done) &
           cd out && maestro --device $UDID test -e ART=dunkel ../app/.maestro/webapp.yaml
+      # Das Symbol stammt noch von 3.8.0, die Seite dahinter wird zur neuen Fassung. Zweimal öffnen, wie bei jedem Update.
+      - name: Update unter demselben Symbol
+        if: ${{ matrix.stand == 'vorher' && !cancelled() }}
+        run: |
+          ln -sfn "$PWD/site" srv/luisa-focus; curl -s "$U" | grep -c 'id="rand"'
+          cd out; for a in update-start update-dunkel; do xcrun simctl terminate $UDID com.apple.webapp || true; maestro --device $UDID test -e ART=$a ../app/.maestro/webapp.yaml; done
+          xcrun simctl ui $UDID appearance light; sleep 3; xcrun simctl terminate $UDID com.apple.webapp || true; maestro --device $UDID test -e ART=update-hell ../app/.maestro/webapp.yaml
       - if: always()
         run: xcrun simctl io $UDID screenshot out/ende.png; cp -r ~/.maestro/tests out/logs || true
       - if: always()
